@@ -322,18 +322,17 @@ function MovingBlock({ pos, w, d, color, dir, onDrop, done, speedMult }) {
     if (!doneRef.current) onDropRef.current(p.current.x)
   }, [])
   return (
-    <mesh ref={ref} position={p.current} castShadow receiveShadow onClick={click} onPointerDown={click}>
+    <mesh ref={ref} position={p.current} castShadow receiveShadow>
       <boxGeometry args={[w, C.bh, d]} />
       <meshStandardMaterial color={color} roughness={0.3} metalness={0.1} />
     </mesh>
   )
 }
 
-function Game({ onOver, onScore, onPerfect, done, onPlace, onSlice, onSliceHeavy, onGameOver, paused }) {
+function Game({ onOver, onScore, onPerfect, done, onPlace, onSlice, onSliceHeavy, onGameOver, paused, started, onTap }) {
   const [blocks, setBlocks] = useState([])
   const [mv, setMv] = useState(null)
   const [dir, setDir] = useState(1)
-  const [started, setStarted] = useState(false)
   const [falling, setFalling] = useState([])
   const [perfect, setPerfect] = useState(null)
   const [streak, setStreak] = useState(0)
@@ -459,13 +458,22 @@ function Game({ onOver, onScore, onPerfect, done, onPlace, onSlice, onSliceHeavy
     const h = (e) => {
       if (e.code === 'Space' || e.code === 'Enter') {
         e.preventDefault()
-        if (!started) setStarted(true)
-        else if (mv && !dropping.current) drop()
+        onTap?.()
       }
     }
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
-  }, [started, mv, drop])
+  }, [onTap])
+
+  // Listen for canvas-level tap-to-drop signal (mobile: onPointerDown on wrapper)
+  useEffect(() => {
+    const onDrop = () => {
+      if (!started || over || dropping.current || !mv) return
+      drop()
+    }
+    window.addEventListener('tower-drop', onDrop)
+    return () => window.removeEventListener('tower-drop', onDrop)
+  }, [started, over, mv, drop])
 
   return (
     <>
@@ -525,8 +533,20 @@ export default function App() {
     }
   }, [])
 
+  // Tap handler for the canvas — starts game or drops block (zero 300ms delay, no mesh dependency)
+  const onTap = useCallback(() => {
+    try { initAudio() } catch {}
+    if (!started) {
+      setStarted(true)
+    } else if (started && !over) {
+      // Game is running — drop the block (handled inside Game via its own drop logic)
+      // We signal the Game component by dispatching a custom event it listens for
+      window.dispatchEvent(new CustomEvent('tower-drop'))
+    }
+  }, [started, over, initAudio])
+
   const handleMuteToggle = useCallback(() => {
-    initAudio()
+    try { initAudio() } catch {}
     setIsMuted(toggleMute())
   }, [initAudio])
 
@@ -546,7 +566,6 @@ export default function App() {
     setStarted(false)
     setBlockCount(0)
     setMaxCombo(0)
-    setCurrentCombo(0)
     setPaused(false)
     setCooldown(400)
     audioInitRef.current = false
@@ -568,7 +587,7 @@ export default function App() {
 
   const handlePlace = useCallback((isPerfect, streak) => {
     playPlace(isPerfect, streak)
-    if (isPerfect) initAudio()
+    if (isPerfect) { try { initAudio() } catch {} }
     if (isPerfect) {
       setMaxCombo(prev => Math.max(prev, streak))
     }
@@ -688,7 +707,10 @@ export default function App() {
         {/* Mute toggle */}
         <button
           className="mute-btn"
-          onClick={handleMuteToggle}
+          onClick={(e) => {
+            e.stopPropagation()
+            handleMuteToggle()
+          }}
           aria-label={isMuted ? 'Unmute' : 'Mute'}
         >
           {isMuted ? '🔇' : '🔊'}
@@ -710,6 +732,7 @@ export default function App() {
         camera={{ position: C.cam, fov: 50 }}
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         className="game-canvas"
+        onPointerDown={onTap}
       >
         <ambientLight intensity={0.4} />
         <directionalLight
@@ -741,14 +764,14 @@ export default function App() {
           />
         )}
 
-        {/* Game controls */}
+        {/* Game controls — disabled during gameplay so canvas onPointerDown fires immediately */}
         {started && !over && (
           <OrbitControls
             enableZoom={false}
             enablePan={false}
             maxPolarAngle={Math.PI / 2.2}
             minPolarAngle={Math.PI / 6}
-            enabled={!paused}
+            enabled={false}
           />
         )}
 
@@ -759,9 +782,10 @@ export default function App() {
           onPlace={handlePlace}
           onSlice={() => playSlice()}
           onSliceHeavy={() => triggerShake(false)}
-          onGameOver={() => {}}
           done={over}
           paused={paused}
+          started={started}
+          onTap={onTap}
         />
       </Canvas>
     </div>
