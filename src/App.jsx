@@ -16,11 +16,22 @@ class ErrorBoundary extends React.Component {
   }
   render() {
     if (this.state.hasError) {
+      const isWebGL = this.state.error?.message?.includes('WebGL') || this.state.error?.message?.includes('context lost') || this.state.error?.code === 'WEBGL_CONTEXT_LOST'
       return (
         <div className="error-overlay">
           <div className="error-card">
             <h2>⚠ Graphics Error</h2>
-            <p>Your device's GPU may have reset. Please refresh the page.</p>
+            <p style={{ marginBottom: '0.75rem' }}>Your device's GPU may have reset. Please refresh the page.</p>
+            {this.state.error && this.state.error.message && (
+              <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.45)', marginBottom: '1rem', wordBreak: 'break-all', fontFamily: 'monospace', lineHeight: 1.4 }}>
+                {this.state.error.message}
+              </p>
+            )}
+            {!isWebGL && !this.state.error?.message?.includes('WebGL') && (
+              <p style={{ fontSize: '0.8rem', color: '#ff6b6b', marginBottom: '1rem' }}>
+                ⚠ This is a JavaScript error, not a GPU issue.
+              </p>
+            )}
             <button className="play-btn" onClick={() => window.location.reload()}>
               ↻ Refresh
             </button>
@@ -329,7 +340,7 @@ function MovingBlock({ pos, w, d, color, dir, onDrop, done, speedMult }) {
   )
 }
 
-function Game({ onOver, onScore, onPerfect, done, onPlace, onSlice, onSliceHeavy, onGameOver, paused, started, onTap }) {
+function Game({ onOver, onScore, onPerfect, done, onPlace, onSlice, onSliceHeavy, paused, started, onTap }) {
   const [blocks, setBlocks] = useState([])
   const [mv, setMv] = useState(null)
   const [dir, setDir] = useState(1)
@@ -425,7 +436,6 @@ function Game({ onOver, onScore, onPerfect, done, onPlace, onSlice, onSliceHeavy
 
     if (nw <= 0.3) {
       onOver()
-      onGameOver()
       dropping.current = false
       return
     }
@@ -441,7 +451,7 @@ function Game({ onOver, onScore, onPerfect, done, onPlace, onSlice, onSliceHeavy
     setMv({ x: nx, y: cy + C.bh, z: 0, w: nw, d: nd })
     setDir(d => -d)
     dropping.current = false
-  }, [blocks, mv, cw, cd, cy, streak, onOver, onScore, onPlace, onSlice, onSliceHeavy, onGameOver])
+  }, [blocks, mv, cw, cd, cy, streak, onOver, onScore, onPlace, onSlice, onSliceHeavy])
 
   const removeFalling = useCallback((id) => {
     setFalling(prev => prev.filter(p => p.id !== id))
@@ -468,12 +478,12 @@ function Game({ onOver, onScore, onPerfect, done, onPlace, onSlice, onSliceHeavy
   // Listen for canvas-level tap-to-drop signal (mobile: onPointerDown on wrapper)
   useEffect(() => {
     const onDrop = () => {
-      if (!started || over || dropping.current || !mv) return
+      if (!started || done || dropping.current || !mv) return
       drop()
     }
     window.addEventListener('tower-drop', onDrop)
     return () => window.removeEventListener('tower-drop', onDrop)
-  }, [started, over, mv, drop])
+  }, [started, done, mv, drop])
 
   return (
     <>
@@ -524,6 +534,14 @@ export default function App() {
   })
   const [maxCombo, setMaxCombo] = useState(0)
   const [cooldown, setCooldown] = useState(0)
+  const [webglLost, setWebglLost] = useState(false)
+
+  // Listen for WebGL context lost events (mobile GPU memory exhaustion)
+  useEffect(() => {
+    const handler = () => setWebglLost(true)
+    document.addEventListener('webgl-context-lost', handler)
+    return () => document.removeEventListener('webgl-context-lost', handler)
+  }, [])
 
   // Initialize/resume AudioContext on first user interaction (mobile autoplay rule)
   const initAudio = useCallback(() => {
@@ -607,6 +625,18 @@ export default function App() {
   return (
     <ErrorBoundary>
     <div className="game-container">
+      {/* WebGL context lost overlay */}
+      {webglLost && (
+        <div className="error-overlay">
+          <div className="error-card">
+            <h2>⚠ Graphics Error</h2>
+            <p>Your device's GPU ran out of memory. The page will refresh.</p>
+            <button className="play-btn" onClick={() => window.location.reload()}>
+              ↻ Refresh
+            </button>
+          </div>
+        </div>
+      )}
       {/* ─── Title Screen Overlay ─── */}
       {!started && !over && (
         <div className="title-overlay" onClick={initAudio}>
@@ -728,11 +758,23 @@ export default function App() {
       {/* ─── 3D Canvas ─── */}
       <Canvas
         shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         camera={{ position: C.cam, fov: 50 }}
-        gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+        gl={{ antialias: true, alpha: false, powerPreference: 'default' }}
         className="game-canvas"
         onPointerDown={onTap}
+        onCreated={({ gl, eventPrefix }) => {
+          gl.domElement.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault()
+            console.error('[Game] WebGL context lost — showing recovery UI')
+            // Trigger a React state update to show the error overlay
+            document.dispatchEvent(new CustomEvent('webgl-context-lost'))
+          })
+          gl.domElement.addEventListener('webglcontextrestored', () => {
+            console.log('[Game] WebGL context restored — reloading page')
+            window.location.reload()
+          })
+        }}
       >
         <ambientLight intensity={0.4} />
         <directionalLight
