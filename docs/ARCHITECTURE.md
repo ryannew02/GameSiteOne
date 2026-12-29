@@ -1,29 +1,20 @@
-# Architecture Overview
+# Architecture Overview — Multi-Project Web Platform
 
-## Single Source of Truth + Pluggable Features
-All state lives in one headless `gameEngine` (`src/game/engine.ts`). Future features plug into `src/features/` without editing core files (`App.tsx`, `TowerScene.tsx`, `HUD.tsx`, `GameOverlays.tsx`, `engine.ts`, `audio.ts`, or `storage.ts`).
+## Strict Project Isolation
+Each project lives in its own sandbox under `src/projects/<slug>/` and is lazy-loaded by a thin Platform Shell (`src/platform/`). Projects **cannot** import from each other and **cannot** leak global CSS (`html`/`body` scroll locks).
 
 ```mermaid
-flowchart LR
-  Input["Canvas Tap / Keyboard / Buttons"] --> Engine["gameEngine (src/game/engine.ts)"]
-  Moving["MovingBlock useFrame (60fps)"] -- "setLiveMovingPos()" --> Engine
-  Engine -- "pure math" --> Logic["resolveDrop() (src/game/logic.ts)"]
-  Engine -- "hooks & featureState" --> Plugins["Feature Plugins (src/features/registry.ts)"]
-  Engine -- "useGameSnapshot()" --> UI["HUD / GameOverlays / TowerScene"]
-  Plugins -- "auto-mounted FeatureSlots" --> UI
+flowchart TD
+  Shell["src/platform/PlatformShell.tsx (Hash Router + Nav + ErrorBoundary)"]
+  Shell --> Home["#/ Home Hub"]
+  Shell --> Cat["#/games, #/apps, #/community"]
+  Shell -- "React.lazy()" --> TB["src/projects/tower-builder/ (Fullscreen 3D Game)"]
+  Shell -- "React.lazy() + subpath" --> RV["src/projects/<your-web-app>/ (e.g. RV Rentals)"]
+  Shell -- "React.lazy() + subpath" --> Forum["src/projects/<your-forum>/ (e.g. Community Forum)"]
 ```
 
-## Layer Boundaries (Enforced by `npm run verify`)
-1. **`src/game/` (Pure Domain — zero React, zero Three.js)**
-   - `types.ts`, `featureTypes.ts`, `engineTypes.ts`: All shared TypeScript contracts.
-   - `themes.ts` & `modes.ts`: 1-file data-driven registries (`satisfies`).
-   - `storage.ts`: Centralized `localStorage` + generic `getJson`/`setJson` for features.
-   - `logic.ts`, `featureRunner.ts`, `engine.ts`: Headless engine runnable in Node/Vitest.
-   - `audio.ts`: Event-driven Web Audio + reusable `playTone()` primitive for features.
-2. **`src/features/` (Zero-Core-Touch Extension Layer)**
-   - `types.ts`, `registry.ts`, `FeatureSlots.tsx`: Auto-mounts `HudSlot`, `TitleSlot`, `GameOverSlot`, and `SceneSlot`.
-   - Each new feature lives in `src/features/<slug>/` (created via `npm run new:feature <slug>`).
-3. **`src/components/` & `src/components/pieces/` (Thin Views)**
-   - Small, single-component files (~20–160 lines each) reading from `useGameSnapshot()`.
-4. **`src/styles/` (Split CSS)**
-   - `base.css`, `hud.css`, `overlays.css`.
+## Automated Isolation Firewalls (`scripts/verify-repo.mjs`)
+1. **No cross-project imports**: `src/projects/<A>/` cannot import from `src/projects/<B>/`.
+2. **Mandatory lazy code-splitting**: `src/platform/registry.ts` may only import `manifest.ts` from each project—heavy deps like Three.js never load on normal webpages.
+3. **CSS isolation**: Project CSS must be scoped (`.proj-<slug>` / `.tb-root`), never global `html`/`body`.
+4. **Compact files (≤ 240 lines)**, pure `game/` or `domain/` folders, centralized `storage.ts`, and zero `: any` / `@ts-ignore` escapes.

@@ -1,6 +1,5 @@
-# Workflow: Add a Game Mode (1-File Change)
+# Workflow: Add a Game Mode to 3D Tower Builder (1-File Change)
 
-1. Read `src/game/modes.ts`.
-2. Add a new entry to `GAME_MODES` matching `GameModeDefinition` (`id`, `label`, `description`, `baseSpeed`, `speedStep`, `maxSpeedMult`, `perfectThreshold`, `comboThreshold`, `comboExpansion`, `scoreMultiplier`).
-3. Do NOT edit `types.ts`, `GameOverlays.tsx`, or `engine.ts` — they pick up the new mode automatically.
-4. Run `npm run check` until all 5 gates pass.
+1. Read `src/projects/tower-builder/game/modes.ts`.
+2. Add a new entry to `GAME_MODES` matching `GameModeDefinition`.
+3. Run `npm run check` until all 5 gates pass.

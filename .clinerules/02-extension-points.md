@@ -1,16 +1,17 @@
-# Extension Points (Touch Minimal Files)
+# Extension Points (Zero Cross-Project Bleeding)
 
-Use the built-in extension points for every new feature:
-
-| Goal | Command / File(s) to Touch | Core Files Touched |
+| Goal | Command / File(s) to Touch | Other Projects Touched |
 |---|---|---|
-| **New gameplay feature, power-up, HUD badge, or 3D FX** | Run `npm run new:feature <slug>`, edit `src/features/<slug>/index.tsx` & `<slug>.test.ts` | **0** (auto-registered in `src/features/registry.ts`) |
-| **New visual theme** | Add an entry to `THEMES` in `src/game/themes.ts` | **0** |
-| **New game mode / difficulty** | Add an entry to `GAME_MODES` in `src/game/modes.ts` | **0** |
-| **Custom sound effect inside a feature** | Call `ctx.playTone({ freq, endFreq, duration, type })` | **0** |
-| **Persist feature data** | Call `ctx.storage.getJson(key, fallback)` / `ctx.storage.setJson(key, val)` | **0** |
-| **Read feature state in UI/3D slot** | Call `useFeatureState(id, fallback)` from `src/hooks/useGameStore.ts` | **0** |
+| **New web app (e.g. RV rental site)** | `npm run new:project <slug> apps` → edit inside `src/projects/<slug>/` | **0** |
+| **New game in Games section** | `npm run new:project <slug> games` → edit inside `src/projects/<slug>/` | **0** |
+| **New forum / community page** | `npm run new:project <slug> community` → edit inside `src/projects/<slug>/` | **0** |
+| **Multi-page routing inside any project** | Read `{ subpath, navigate }` props passed to your project's root component | **0** |
+| **New feature plugin in Tower Builder** | `npm run new:feature <slug>` → edit `src/projects/tower-builder/features/<slug>/` | **0** |
+| **New theme in Tower Builder** | Edit `src/projects/tower-builder/game/themes.ts` | **0** |
+| **New mode in Tower Builder** | Edit `src/projects/tower-builder/game/modes.ts` | **0** |
 
-## Available `GameFeature` Hooks & Slots
-- Logic hooks: `initialState`, `onRunStart(ctx)`, `getSwingSpeedMultiplier(ctx)`, `getScoreBonus(ctx, res)`, `onEvent(event, ctx)`
-- UI / 3D slots (auto-mounted): `HudSlot`, `TitleSlot`, `GameOverSlot`, `SceneSlot`
+## Project Sub-Routing Example (RV Rentals, Forum, etc.)
+Every project root component receives `{ subpath, navigate }: PlatformProjectProps`:
+- URL `#/apps/rv-rentals` → `subpath === ""`
+- URL `#/apps/rv-rentals/listings/42` → `subpath === "/listings/42"`
+- Call `navigate('/apps/rv-rentals/listings/42')` to switch sub-pages cleanly.

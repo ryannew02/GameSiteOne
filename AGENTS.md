@@ -1,23 +1,20 @@
-# AGENTS.md — 3D Tower Builder
+# AGENTS.md — Multi-Project Web Platform
 
-Quick guide for any AI coding agent (Cline, Qwen, Cursor, Antigravity, etc.).
+Quick guide for any AI coding agent (Cline, Qwen, Cursor, Antigravity).
 
-## 1. Orient Fast
+## 1. Orient Without Burning Context
 ```bash
-npm run map          # Compact file, line-count, and export index (~40 lines)
+npm run map                  # Platform overview (lists projects)
+npm run map <project-slug>   # Zoom into ONE project's files & exports
 ```
 
-## 2. Extend Without Touching Core Files
-- **New gameplay/UI/3D feature**: `npm run new:feature <slug>` → edit `src/features/<slug>/index.tsx` + `<slug>.test.ts`
-- **New visual theme**: edit `src/game/themes.ts` (1 file)
-- **New game mode**: edit `src/game/modes.ts` (1 file)
-- **Custom SFX inside a feature**: `ctx.playTone({ freq, endFreq, duration })`
-- **Persist feature data**: `ctx.storage.getJson(key, fallback)` / `ctx.storage.setJson(key, val)`
+## 2. Build Isolated Projects (Zero Cross-Project Interference)
+- **New web app (e.g. RV rental site)**: `npm run new:project <slug> apps`
+- **New game (Games section)**: `npm run new:project <slug> games`
+- **New forum / community page**: `npm run new:project <slug> community`
+- **New Tower Builder feature plugin**: `npm run new:feature <slug>`
 
-## 3. Verify Everything
-```bash
-npm run check:fast   # ~2s: guardrails + tsc + eslint + vitest
-npm run check        # full gate: check:fast + vite build
-```
-
-See `.clinerules/` and `docs/UPGRADE_GUIDE.md` for full rules and recipes.
+## 3. Rules & Verification
+- Stay strictly inside `src/projects/<slug>/` when working on a project.
+- Never import from another project or style global `html`/`body` in project CSS.
+- Always run `npm run check` before finishing (`verify` + `tsc` + `eslint` + `vitest` + `vite build`).

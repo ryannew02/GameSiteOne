@@ -1,18 +1,16 @@
 # Guardrails & Verification
 
 ## Enforced Automatically by `npm run verify`
-1. **Max 240 lines per file** in `src/`. Split helpers or subcomponents instead of growing monoliths.
-2. **Pure `src/game/` core**: Never import `react`, `react-dom`, `three`, or `@react-three/*` inside `src/game/`.
-3. **Storage boundary**: Never reference `localStorage` outside `src/game/storage.ts`.
-4. **No type escapes**: Never use `: any`, `as any`, `@ts-ignore`, or `@ts-expect-error`.
-5. **R3F safety**:
-   - Never pass `args` to `<primitive>` — use `geometry={UNIT_BOX}` + `scale={[w, h, d]}` on `<mesh>`.
-   - Never use `<Environment preset="...">` (external CDN fetch).
-   - Never use `window.dispatchEvent(new CustomEvent(...))`.
-   - Never hardcode `* 0.016` — always use `Math.min(rawDelta, 0.05)` and freeze when `phase === 'paused'`.
-   - Never share one mutated material across differently colored meshes.
-6. **Feature registration**: Every folder in `src/features/<slug>/` must be imported in `src/features/registry.ts`.
+1. **Hard project isolation**: Files in `src/projects/<A>/` MUST NEVER import from `src/projects/<B>/`.
+2. **Lazy platform loading**: `src/platform/registry.ts` may ONLY import `manifest.ts` from projects.
+3. **CSS isolation**: Project `.css` files MUST NEVER style global `html`, `body`, or `#root` (scope all styles under `.proj-<slug>` or `.tb-root` so normal webpages scroll freely).
+4. **Max 240 lines per file** in `src/`. Split helpers, domain logic, and subcomponents cleanly.
+5. **Pure domain folders**: Any `game/` or `domain/` folder stays React-free and Three.js-free.
+6. **Storage boundary**: Wrap `localStorage` inside a dedicated `storage.ts` module.
+7. **No type escapes**: Never use `: any`, `as any`, `@ts-ignore`, or `@ts-expect-error`.
+8. **Registration integrity**: Every folder in `src/projects/<slug>/` needs `manifest.ts` registered in `src/platform/registry.ts`.
 
-## Mandatory Commands
+## Verification Commands
+- Single-project fast test: `npx vitest run src/projects/<slug>`
 - Fast inner loop (~2s): `npm run check:fast` (`verify` + `tsc` + `eslint` + `vitest`)
 - Required before finishing: `npm run check` (`check:fast` + `vite build`)

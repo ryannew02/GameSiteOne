@@ -17,25 +17,28 @@ const title = slug
   .join(' ')
 
 const ROOT = process.cwd()
-const featureDir = path.join(ROOT, 'src', 'features', slug)
+const tbDir = path.join(ROOT, 'src', 'projects', 'tower-builder')
+const featureDir = path.join(tbDir, 'features', slug)
 const indexFile = path.join(featureDir, 'index.tsx')
 const testFile = path.join(featureDir, `${slug}.test.ts`)
-const registryFile = path.join(ROOT, 'src', 'features', 'registry.ts')
+const registryFile = path.join(tbDir, 'features', 'registry.ts')
 
 if (fs.existsSync(featureDir)) {
-  console.error(`Feature folder already exists: src/features/${slug}`)
+  console.error(`Feature folder already exists: src/projects/tower-builder/features/${slug}`)
   process.exit(1)
 }
 
 fs.mkdirSync(featureDir, { recursive: true })
 
+const stateType = `${title.replaceAll(' ', '')}State`
+
 const indexContent = `import type { GameFeature } from '../types.ts'
 
-export interface ${title.replaceAll(' ', '')}State {
+export interface ${stateType} {
   active: boolean
 }
 
-const INITIAL_STATE: ${title.replaceAll(' ', '')}State = {
+const INITIAL_STATE: ${stateType} = {
   active: false,
 }
 
@@ -47,13 +50,6 @@ export const ${featureVar}: GameFeature = {
   onRunStart(ctx) {
     ctx.setState(INITIAL_STATE)
   },
-
-  // Optional hooks:
-  // getSwingSpeedMultiplier(ctx) { return ctx.getState(INITIAL_STATE).active ? 0.6 : 1 },
-  // getScoreBonus(ctx, resolution) { return resolution.isPerfect ? 5 : 0 },
-  // onEvent(event, ctx) { if (event.type === 'BLOCK_PLACED') { ... } },
-  // HudSlot: () => { const state = useFeatureState('${slug}', INITIAL_STATE); return null },
-  // SceneSlot: () => null,
 }
 `
 
@@ -81,7 +77,6 @@ describe('${title} feature', () => {
 fs.writeFileSync(indexFile, indexContent, 'utf8')
 fs.writeFileSync(testFile, testContent, 'utf8')
 
-// Register feature automatically in src/features/registry.ts
 const registrySrc = fs.readFileSync(registryFile, 'utf8')
 const importLine = `import { ${featureVar} } from './${slug}/index.tsx'\n`
 if (!registrySrc.includes(importLine.trim())) {
@@ -97,8 +92,7 @@ if (!registrySrc.includes(importLine.trim())) {
   fs.writeFileSync(registryFile, updated, 'utf8')
 }
 
-console.log(`Created feature "${title}":`)
-console.log(`  - src/features/${slug}/index.tsx`)
-console.log(`  - src/features/${slug}/${slug}.test.ts`)
-console.log(`  - Registered ${featureVar} in src/features/registry.ts`)
-console.log('\nNext: implement hooks/slots in index.tsx, add assertions in the test, then run `npm run check`.')
+console.log(`Created Tower Builder feature "${title}":`)
+console.log(`  - src/projects/tower-builder/features/${slug}/index.tsx`)
+console.log(`  - src/projects/tower-builder/features/${slug}/${slug}.test.ts`)
+console.log(`  - Registered ${featureVar} in src/projects/tower-builder/features/registry.ts`)
