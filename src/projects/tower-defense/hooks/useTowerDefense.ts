@@ -1,9 +1,17 @@
 // src/projects/tower-defense/hooks/useTowerDefense.ts
 
-import { useRef, useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { ensureTdAudio, handleTdAudioEvent } from '../game/audio.ts'
 import { RESTART_COOLDOWN_MS } from '../game/constants.ts'
-import { handleTdAudioEvent, ensureTdAudio } from '../game/audio.ts'
 import { tdEngine } from '../game/engine.ts'
+import type { TdPhase, TowerTypeId } from '../game/types.ts'
+
+const BUILD_HOTKEYS: Readonly<Record<string, TowerTypeId>> = {
+  Digit1: 'arrow',
+  Digit2: 'cannon',
+  Digit3: 'frost',
+  Digit4: 'laser',
+}
 
 export function useTdSnapshot() {
   return useSyncExternalStore(
@@ -13,50 +21,50 @@ export function useTdSnapshot() {
 }
 
 /**
- * Connects browser inputs, audio events, RAF loop, cooldown, and keyboard
- * shortcuts to the headless TowerDefenseEngine in one place.
+ * Connects browser audio, RAF simulation loop, end-screen restart cooldown,
+ * visibility auto-pause, and keyboard shortcuts to the headless engine.
  */
-export function useTdLoop() {
-  const rafRef = useRef<number | null>(null)
-  const lastTime = useRef<number>(0)
-  const cooldownEnd = useRef<number>(0)
-  const audioSub = useRef<(() => void) | null>(null)
+export function useTdLoop(phase: TdPhase) {
+  const [remainingMs, setRemainingMs] = useState(0)
+  const cooldownMs = phase === 'victory' || phase === 'gameover' ? remainingMs : 0
 
-  // Subscribe to engine events for audio playback
+  // Audio event subscription
   useEffect(() => {
-    audioSub.current = tdEngine.onEvent((evt) => {
+    return tdEngine.onEvent((evt) => {
       handleTdAudioEvent(evt, tdEngine.getSnapshot().muted)
     })
-    return () => { audioSub.current?.() }
   }, [])
 
-  // RAF loop: tick engine while playing
+  // Simulation RAF loop (runs only while actively playing)
   useEffect(() => {
-    const tick = (now: number) => {
-      if (lastTime.current === 0) lastTime.current = now
-      const dt = Math.min((now - lastTime.current) / 1000, 0.05)
-      lastTime.current = now
+    if (phase !== 'playing') return undefined
+    let lastTime = performance.now()
+    let rafId = 0
+
+    const step = (now: number) => {
+      const dt = Math.min(Math.max(0, (now - lastTime) / 1000), 0.05)
+      lastTime = now
       tdEngine.tick(dt)
-      rafRef.current = requestAnimationFrame(tick)
+      rafId = requestAnimationFrame(step)
     }
-    rafRef.current = requestAnimationFrame(tick)
-    return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
-      lastTime.current = 0
-    }
-  }, [])
+    rafId = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(rafId)
+  }, [phase])
 
-  // Cooldown timer for victory / gameover screens
+  // Restart cooldown bar animation on Victory / Game Over
   useEffect(() => {
-    const snap = tdEngine.getSnapshot()
-    if (snap.phase !== 'victory' && snap.phase !== 'gameover') {
-      cooldownEnd.current = 0
-      return
+    if (phase !== 'victory' && phase !== 'gameover') return undefined
+    const endAt = performance.now() + RESTART_COOLDOWN_MS
+    let rafId = 0
+
+    const tickCooldown = () => {
+      const left = Math.max(0, endAt - performance.now())
+      setRemainingMs(left)
+      if (left > 0) rafId = requestAnimationFrame(tickCooldown)
     }
-    if (cooldownEnd.current === 0) {
-      cooldownEnd.current = performance.now() + RESTART_COOLDOWN_MS
-    }
-  }, [])
+    rafId = requestAnimationFrame(tickCooldown)
+    return () => cancelAnimationFrame(rafId)
+  }, [phase])
 
   // Auto-pause when tab is backgrounded
   useEffect(() => {
@@ -70,62 +78,74 @@ export function useTdLoop() {
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      // Prevent default for game keys
-      const gameKeys = ['Digit1','Digit2','Digit3','Digit4','KeyU','KeyS',
-                        'Escape','KeyP','KeyR','Space','Enter']
-      if (gameKeys.includes(e.code)) e.preventDefault()
-
+      if (e.repeat) return
+      const target = e.target as HTMLElement | null
+      const onInteractiveControl = Boolean(target?.closest('button, select, input'))
       const snap = tdEngine.getSnapshot()
       const inGame = snap.phase === 'playing' || snap.phase === 'paused'
-      const cooldownOk = performance.now() >= cooldownEnd.current
 
-      // Tower build keys 1-4
-      if (e.code === 'Digit1') { tdEngine.selectBuildType('arrow'); return }
-      if (e.code === 'Digit2') { tdEngine.selectBuildType('cannon'); return }
-      if (e.code === 'Digit3') { tdEngine.selectBuildType('frost'); return }
-      if (e.code === 'Digit4') { tdEngine.selectBuildType('laser'); return }
-
-      // Escape: clear selection or toggle pause
       if (e.code === 'Escape') {
-        if (snap.selectedBuildType !== null || snap.selectedTowerId !== null) {
+        if (snap.phase === 'playing' && (snap.selectedBuildType !== null || snap.selectedTowerId !== null)) {
+          e.preventDefault()
           tdEngine.selectBuildType(null)
           tdEngine.selectTower(null)
           return
         }
-        if (inGame) { tdEngine.togglePause(); return }
+        if (inGame) {
+          e.preventDefault()
+          tdEngine.togglePause()
+        }
         return
       }
 
-      // P: toggle pause
-      if (e.code === 'KeyP' && inGame) { tdEngine.togglePause(); return }
-
-      // R: restart (no modifier keys)
-      if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        if (inGame) { ensureTdAudio(); tdEngine.restart(); return }
+      if (e.code === 'KeyP' && inGame) {
+        e.preventDefault()
+        tdEngine.togglePause()
+        return
       }
 
-      // U: upgrade selected tower
-      if (e.code === 'KeyU' && inGame) { tdEngine.upgradeSelectedTower(); return }
-
-      // S: sell selected tower
-      if (e.code === 'KeyS' && inGame) { tdEngine.sellSelectedTower(); return }
-
-      // Space / Enter: primary action
-      if (e.code === 'Space' || e.code === 'Enter') {
+      if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && !e.altKey && inGame) {
+        e.preventDefault()
         ensureTdAudio()
-        if (snap.phase === 'title') { tdEngine.start(); return }
-        if ((snap.phase === 'victory' || snap.phase === 'gameover') && cooldownOk) {
-          tdEngine.restart(); return
+        tdEngine.restart()
+        return
+      }
+
+      if (snap.phase === 'playing') {
+        const buildType = BUILD_HOTKEYS[e.code]
+        if (buildType) {
+          e.preventDefault()
+          tdEngine.selectBuildType(snap.selectedBuildType === buildType ? null : buildType)
+          return
         }
-        if (snap.phase === 'playing' && !snap.waveActive) { tdEngine.sendNextWave(); return }
+        if (e.code === 'KeyU') {
+          e.preventDefault()
+          tdEngine.upgradeSelectedTower()
+          return
+        }
+        if (e.code === 'KeyS') {
+          e.preventDefault()
+          tdEngine.sellSelectedTower()
+          return
+        }
+      }
+
+      if ((e.code === 'Space' || e.code === 'Enter') && !onInteractiveControl) {
+        e.preventDefault()
+        ensureTdAudio()
+        if (snap.phase === 'title') {
+          tdEngine.start()
+        } else if ((snap.phase === 'victory' || snap.phase === 'gameover') && cooldownMs <= 0) {
+          tdEngine.restart()
+        } else if (snap.phase === 'playing' && !snap.waveActive) {
+          tdEngine.sendNextWave()
+        }
       }
     }
+
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [cooldownMs])
 
-  const restartCooldownRemaining = Math.max(0, cooldownEnd.current - performance.now())
-  const restartCooldownReady = restartCooldownRemaining === 0
-
-  return { restartCooldownRemaining, restartCooldownReady }
+  return { cooldownMs }
 }

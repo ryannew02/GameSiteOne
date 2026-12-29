@@ -1,100 +1,163 @@
 // src/projects/tower-defense/components/BuildBar.tsx
-// Tower shop pills + selected tower inspector (Upgrade/Sell/Target).
 
-import { type FC } from 'react'
+import type { PointerEvent } from 'react'
+import { ensureTdAudio } from '../game/audio.ts'
+import { EARLY_WAVE_BONUS_GOLD, MAX_TOWER_LEVEL } from '../game/constants.ts'
 import { tdEngine } from '../game/engine.ts'
-import { TOWERS, getUpgradeCost } from '../game/towers.ts'
-import { MAX_TOWER_LEVEL } from '../game/constants.ts'
+import { TOWERS, getSellValue, getTowerStatsForLevel, getUpgradeCost } from '../game/towers.ts'
 import type { TdSnapshot, TowerTypeId } from '../game/types.ts'
 
 interface BuildBarProps {
   snap: TdSnapshot
 }
 
-const BTN = {
-  padding: '6px 14px',
-  borderRadius: '999px',
-  border: '1px solid var(--pf-border-strong)',
-  background: 'var(--pf-surface)',
-  color: 'var(--pf-ink)',
-  fontSize: '0.82rem',
-  fontWeight: 600,
-  cursor: 'pointer',
-}
+const SHOP_ORDER: readonly TowerTypeId[] = ['arrow', 'cannon', 'frost', 'laser']
 
-export const BuildBar: FC<BuildBarProps> = ({ snap }) => {
-  const { phase, gold, selectedBuildType, selectedTowerId } = snap
+const PRIORITY_LABELS = {
+  first: 'First',
+  closest: 'Closest',
+  strongest: 'Strongest',
+} as const
 
-  const selectedTower = snap.towers.find((t) => t.id === selectedTowerId)
+export function BuildBar({ snap }: BuildBarProps) {
+  const { phase, gold, selectedBuildType, selectedTowerId, waveActive, waveCountdown } = snap
+  const selectedTower =
+    phase === 'playing' && selectedTowerId !== null
+      ? snap.towers.find((t) => t.id === selectedTowerId) ?? null
+      : null
   const towerDef = selectedTower ? TOWERS[selectedTower.typeId] : null
+  const leveledStats =
+    selectedTower && towerDef ? getTowerStatsForLevel(towerDef, selectedTower.level) : null
+  const upgradeCost =
+    selectedTower && towerDef ? getUpgradeCost(towerDef, selectedTower.level) : -1
+  const sellRefund = selectedTower ? getSellValue(selectedTower) : 0
+
+  const stop = (e: PointerEvent<HTMLButtonElement>) => e.stopPropagation()
+
+  if (phase !== 'playing') return null
 
   return (
-    <div className="proj-td-buildbar">
-      {/* Tower shop pills */}
-      {phase === 'playing' && (
-        <div className="proj-td-shop">
-          {(['arrow', 'cannon', 'frost', 'laser'] as TowerTypeId[]).map((typeId) => {
+    <div className="td-bottom-dock">
+      {selectedTower && towerDef && leveledStats && (
+        <div className="td-inspector" role="region" aria-label="Selected tower inspector">
+          <div className="td-inspector-head">
+            <span className="td-swatch" style={{ background: towerDef.color }} />
+            <strong>{towerDef.name}</strong>
+            <span className="td-lv-badge">Lv.{selectedTower.level}</span>
+            <span className="td-inspector-stats">
+              DMG {leveledStats.damage} · RNG {leveledStats.range.toFixed(1)} · {leveledStats.fireRate.toFixed(1)}/s
+            </span>
+          </div>
+
+          <div className="td-inspector-actions">
+            <button
+              type="button"
+              className="td-pill-btn"
+              onPointerDown={stop}
+              onClick={(e) => {
+                e.stopPropagation()
+                tdEngine.cycleSelectedTargetPriority()
+              }}
+              title="Cycle target priority"
+            >
+              Target: {PRIORITY_LABELS[selectedTower.targetPriority]}
+            </button>
+
+            {selectedTower.level < MAX_TOWER_LEVEL ? (
+              <button
+                type="button"
+                className="td-pill-btn td-pill-primary"
+                disabled={gold < upgradeCost}
+                onPointerDown={stop}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  ensureTdAudio()
+                  tdEngine.upgradeSelectedTower()
+                }}
+              >
+                ↑ Upgrade ({upgradeCost}g)
+              </button>
+            ) : (
+              <span className="td-max-badge">MAX</span>
+            )}
+
+            <button
+              type="button"
+              className="td-pill-btn td-pill-danger"
+              onPointerDown={stop}
+              onClick={(e) => {
+                e.stopPropagation()
+                ensureTdAudio()
+                tdEngine.sellSelectedTower()
+              }}
+            >
+              Sell (+{sellRefund}g)
+            </button>
+
+            <button
+              type="button"
+              className="td-close-btn"
+              aria-label="Deselect tower"
+              onPointerDown={stop}
+              onClick={(e) => {
+                e.stopPropagation()
+                tdEngine.selectTower(null)
+              }}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="td-buildbar">
+        <div className="td-shop" role="group" aria-label="Tower shop">
+          {SHOP_ORDER.map((typeId, index) => {
             const def = TOWERS[typeId]
-            const canAfford = gold >= def.cost
-            const isSelected = selectedBuildType === typeId
+            const active = selectedBuildType === typeId
+            const affordable = gold >= def.cost
             return (
               <button
                 key={typeId}
-                className={isSelected ? 'proj-td-build-btn proj-td-build-btn-active' : 'proj-td-build-btn'}
-                style={{
-                  ...BTN,
-                  opacity: canAfford ? 1 : 0.5,
-                  borderColor: isSelected ? 'var(--pf-accent)' : undefined,
-                  background: isSelected ? 'var(--pf-accent)' : undefined,
-                  color: isSelected ? '#fff' : undefined,
+                type="button"
+                className={`td-shop-btn${active ? ' active' : ''}`}
+                disabled={!affordable && !active}
+                onPointerDown={stop}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  ensureTdAudio()
+                  tdEngine.selectBuildType(active ? null : typeId)
                 }}
-                onClick={() => tdEngine.selectBuildType(typeId)}
-                title={`${def.name} (${def.cost}g)`}
+                aria-pressed={active}
+                aria-label={`${def.name}, ${def.cost} gold, key ${index + 1}`}
               >
-                {def.name} ({def.cost})
+                <span className="td-hotkey">{index + 1}</span>
+                <span className="td-swatch" style={{ background: def.color }} />
+                <span className="td-shop-name">{def.name}</span>
+                <span className="td-shop-cost">{def.cost}g</span>
               </button>
             )
           })}
         </div>
-      )}
 
-      {/* Selected Tower Inspector */}
-      {selectedTower && towerDef && (
-        <div className="proj-td-inspector">
-          <span className="proj-td-inspector-title">
-            {towerDef.name} Lv.{selectedTower.level}
-          </span>
-          <div className="proj-td-inspector-stats">
-            <span>DMG: {towerDef.damage}</span>
-            <span>RNG: {towerDef.range}</span>
-            <span>Rate: {towerDef.fireRate}s</span>
-          </div>
-          <div className="proj-td-inspector-actions">
-            <button style={BTN} onClick={() => tdEngine.cycleSelectedTargetPriority()}>
-              {selectedTower.targetPriority}
-            </button>
-            {selectedTower.level < MAX_TOWER_LEVEL ? (
-              (() => {
-                const cost = getUpgradeCost(towerDef, selectedTower.level)
-                const canAfford = gold >= cost
-                return (
-                  <button
-                    style={{ ...BTN, opacity: canAfford ? 1 : 0.5 }}
-                    onClick={() => tdEngine.upgradeSelectedTower()}
-                  >
-                    Upgrade ({cost}g)
-                  </button>
-                )
-              })()
-            ) : (
-              <span style={{ ...BTN, opacity: 0.6, cursor: 'default' }}>Max</span>
-            )}
-            <button style={BTN} onClick={() => tdEngine.sellSelectedTower()}>
-              Sell
-            </button>
-          </div>
-        </div>
-      )}
+        <button
+          type="button"
+          className="td-wave-btn"
+          disabled={waveActive}
+          onPointerDown={stop}
+          onClick={(e) => {
+            e.stopPropagation()
+            ensureTdAudio()
+            tdEngine.sendNextWave()
+          }}
+        >
+          {waveActive
+            ? `Wave ${snap.wave} Active`
+            : waveCountdown > 0
+              ? `▶ Send Wave (+${EARLY_WAVE_BONUS_GOLD}g) · ${Math.ceil(waveCountdown)}s`
+              : '▶ Send Wave'}
+        </button>
+      </div>
     </div>
   )
 }

@@ -1,154 +1,144 @@
 // src/projects/tower-defense/components/Overlays.tsx
-// Title screen, Pause overlay, Victory/Gameover screens.
 
-import { type FC } from 'react'
+import { ensureTdAudio } from '../game/audio.ts'
+import { RESTART_COOLDOWN_MS } from '../game/constants.ts'
 import { tdEngine } from '../game/engine.ts'
 import { MAP_LIST } from '../game/maps.ts'
-import type { TdSnapshot, TdMapId } from '../game/types.ts'
+import type { TdSnapshot } from '../game/types.ts'
+import { PauseOverlay } from './PauseOverlay.tsx'
 
 interface OverlaysProps {
   snap: TdSnapshot
-  onSubpathChange: (path: string) => void
+  cooldownMs: number
 }
 
-export const Overlays: FC<OverlaysProps> = ({ snap, onSubpathChange }) => {
-  const { phase, waveCountdown, wave, waveActive } = snap
+export function Overlays({ snap, cooldownMs }: OverlaysProps) {
+  const { phase, mapId, wave, score, lives, bestScore, bestWave } = snap
+  const cooling = cooldownMs > 0
+  const cooldownPct = ((RESTART_COOLDOWN_MS - cooldownMs) / RESTART_COOLDOWN_MS) * 100
 
-  const handleStart = () => {
-    tdEngine.start()
-    onSubpathChange('/games/tower-defense')
-  }
-
-  const handleResume = () => {
-    tdEngine.resume()
-  }
-
-  const handleRestart = () => {
-    tdEngine.restart()
-    onSubpathChange('/games/tower-defense')
-  }
-
-  const handleContinueEndless = () => {
-    tdEngine.continueEndless()
-    onSubpathChange('/games/tower-defense')
-  }
-
-  const handleExit = () => {
-    onSubpathChange('/games')
-  }
-
-  const handleMapChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    tdEngine.selectMap(e.target.value as TdMapId)
-  }
-
-  // Title screen
   if (phase === 'title') {
     return (
-      <div className="proj-td-overlay proj-td-overlay-fade">
-        <div className="proj-td-overlay-card">
-          <h1 className="proj-td-title">Tower Defense</h1>
-          <p className="proj-td-subtitle">
-            Build towers. Defend the path. Survive the waves.
-          </p>
+      <div className="td-overlay td-overlay-title" onClick={() => ensureTdAudio()}>
+        <div className="td-card td-card-title-screen" onClick={(e) => e.stopPropagation()}>
+          <h1 className="td-title">Tower Defense</h1>
+          <p className="td-subtitle">Build · Upgrade · Defend</p>
 
-          <div className="proj-td-section">
-            <label htmlFor="td-map-select" className="proj-td-label">Map</label>
-            <select
-              id="td-map-select"
-              className="proj-td-select"
-              value={snap.mapId}
-              onChange={handleMapChange}
-            >
-              {MAP_LIST.map((m: { id: string; name: string }) => (
-                <option key={m.id} value={m.id}>{m.name}</option>
-              ))}
-            </select>
+          <div className="td-picker" role="group" aria-label="Select map">
+            {MAP_LIST.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={`td-choice-btn${m.id === mapId ? ' active' : ''}`}
+                onClick={() => tdEngine.selectMap(m.id)}
+              >
+                {m.name}
+              </button>
+            ))}
           </div>
 
-          <button className="proj-td-btn proj-td-btn-primary" onClick={handleStart}>
-            Play
-          </button>
-
-          <div className="proj-td-tips">
-            <p><strong>Quick start:</strong></p>
-            <ul>
-              <li>Select a tower type, then click the grid</li>
-              <li>Click towers to select, upgrade, or sell</li>
-              <li><kbd>1-4</kbd> tower types · <kbd>U</kbd> upgrade · <kbd>Space</kbd> wave</li>
-            </ul>
+          <div className="td-best-summary">
+            <span>Best Wave: <strong>{bestWave > 0 ? bestWave : '—'}</strong></span>
+            <span>Best Score: <strong>{bestScore > 0 ? bestScore : '—'}</strong></span>
           </div>
 
-          <button className="proj-td-btn proj-td-btn-ghost" onClick={handleExit}>
-            Back to Games
+          <button
+            type="button"
+            className="td-btn td-btn-start"
+            onClick={() => {
+              ensureTdAudio()
+              tdEngine.start()
+            }}
+          >
+            ▶ Start Defense
           </button>
+
+          <p className="td-hint">1–4 Build · U Upgrade · S Sell · P Pause · R Restart</p>
         </div>
       </div>
     )
   }
 
-  // Pause overlay
   if (phase === 'paused') {
-    return (
-      <div className="proj-td-overlay proj-td-overlay-fade">
-        <div className="proj-td-overlay-card">
-          <h2>Paused</h2>
-          <button className="proj-td-btn proj-td-btn-primary" onClick={handleResume}>
-            Resume
-          </button>
-          <button className="proj-td-btn proj-td-btn-ghost" onClick={handleRestart}>
-            Restart
-          </button>
-          <button className="proj-td-btn proj-td-btn-ghost" onClick={handleExit}>
-            Exit to Menu
-          </button>
-        </div>
-      </div>
-    )
+    return <PauseOverlay snap={snap} />
   }
 
-  // Wave countdown badge
-  if (waveActive === false && (phase === 'playing' || phase === 'victory') && waveCountdown > 0) {
+  if (phase === 'victory' || phase === 'gameover') {
+    const isVictory = phase === 'victory'
     return (
-      <div className="proj-td-countdown-badge">
-        Next wave in {Math.ceil(waveCountdown)}s
-      </div>
-    )
-  }
+      <div className="td-overlay td-overlay-end">
+        <div className="td-card" onClick={(e) => e.stopPropagation()}>
+          <h2 className={`td-card-title ${isVictory ? 'is-win' : 'is-loss'}`}>
+            {isVictory ? '🏆 Victory!' : 'Game Over'}
+          </h2>
 
-  // Victory screen
-  if (phase === 'victory') {
-    return (
-      <div className="proj-td-overlay proj-td-overlay-fade">
-        <div className="proj-td-overlay-card">
-          <h2>Victory!</h2>
-          <p>Wave {wave} cleared.</p>
-          <button className="proj-td-btn proj-td-btn-primary" onClick={handleContinueEndless}>
-            Continue Endless
-          </button>
-          <button className="proj-td-btn proj-td-btn-ghost" onClick={handleRestart}>
-            Restart
-          </button>
-          <button className="proj-td-btn proj-td-btn-ghost" onClick={handleExit}>
-            Exit to Menu
-          </button>
-        </div>
-      </div>
-    )
-  }
+          <div className="td-stats-grid">
+            <div className="td-stat-box">
+              <span className="td-stat-label">{isVictory ? 'Final Score' : 'Wave Reached'}</span>
+              <span className="td-stat-val">{isVictory ? score : wave}</span>
+            </div>
+            <div className="td-stat-box">
+              <span className="td-stat-label">{isVictory ? 'Lives Left' : 'Final Score'}</span>
+              <span className="td-stat-val">{isVictory ? lives : score}</span>
+            </div>
+            <div className="td-stat-box">
+              <span className="td-stat-label">Best Score</span>
+              <span className="td-stat-val is-best">{bestScore}</span>
+            </div>
+            <div className="td-stat-box">
+              <span className="td-stat-label">Best Wave</span>
+              <span className="td-stat-val is-best">{bestWave}</span>
+            </div>
+          </div>
 
-  // Gameover screen
-  if (phase === 'gameover') {
-    return (
-      <div className="proj-td-overlay proj-td-overlay-fade">
-        <div className="proj-td-overlay-card">
-          <h2>Game Over</h2>
-          <p>Survived to wave {wave}.</p>
-          <button className="proj-td-btn proj-td-btn-primary" onClick={handleRestart}>
-            Restart
-          </button>
-          <button className="proj-td-btn proj-td-btn-ghost" onClick={handleExit}>
-            Exit to Menu
-          </button>
+          {cooling && (
+            <div className="td-cooldown-bar">
+              <div className="td-cooldown-fill" style={{ width: `${cooldownPct}%` }} />
+            </div>
+          )}
+
+          <div className="td-actions">
+            {isVictory && (
+              <button
+                type="button"
+                className="td-btn td-btn-primary"
+                disabled={cooling}
+                onClick={() => {
+                  ensureTdAudio()
+                  tdEngine.continueEndless()
+                }}
+              >
+                {cooling ? 'Get Ready…' : '∞ Continue Endless'}
+              </button>
+            )}
+
+            <button
+              type="button"
+              className={`td-btn ${isVictory ? 'td-btn-secondary' : 'td-btn-primary'}`}
+              disabled={cooling}
+              onClick={() => {
+                ensureTdAudio()
+                tdEngine.restart()
+              }}
+            >
+              {cooling ? 'Get Ready…' : isVictory ? '↻ Play Again' : '↻ Try Again'}
+            </button>
+
+            <button
+              type="button"
+              className="td-btn td-btn-ghost"
+              onClick={() => {
+                ensureTdAudio()
+                tdEngine.returnToTitle()
+              }}
+            >
+              ⌂ Title Screen
+            </button>
+          </div>
+
+          {!cooling && (
+            <p className="td-hint">Press Space to play again</p>
+          )}
         </div>
       </div>
     )

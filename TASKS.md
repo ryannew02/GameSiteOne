@@ -203,7 +203,7 @@ src/projects/tower-defense/
     - Projectiles (including brief laser beam flash), hit particles, and rising floating gold/damage texts.
   - **Verify**: `npm run check:fast`
 
--- [x] **T11 — Build responsive HiDPI `GameCanvas.tsx`**
+- [x] **T11 — Build responsive HiDPI `GameCanvas.tsx`**
   - Create `src/projects/tower-defense/components/GameCanvas.tsx`:
     - Uses `ResizeObserver` + `window.devicePixelRatio` (capped at `2`) for sharp `12:8` scaling on desktop and mobile.
     - Converts pointer/touch coordinates cleanly into `(col, row)` grid coordinates.
@@ -214,21 +214,21 @@ src/projects/tower-defense/
 
 ## Phase 4: TD Menus, HUD & Exit Paths (Match Tower Builder)
 
--- [x] **T12 — Build compact `TopBar.tsx` HUD**
+- [x] **T12 — Build compact `TopBar.tsx` HUD**
   - Create `src/projects/tower-defense/components/TopBar.tsx`:
     - Displays Gold (`💰`), Lives (`❤️`), Wave (`Wave X / 12` or `Endless W`), and Score.
     - Action controls matching Tower Builder: Speed (`1×`/`2×`), Pause & Settings (`⏸`/`▶`), Quick Restart (`↻`), and Mute (`🔊`/`🔇`).
     - All controls call `stopPropagation()` on `onPointerDown` and `onClick`, with clear `aria-label`s and `title` tooltips (e.g., `"Restart Map (R)"`).
   - **Verify**: `npm run check:fast`
 
--- [x] **T13 — Build `BuildBar.tsx` tower shop & selected tower inspector**
+- [x] **T13 — Build `BuildBar.tsx` tower shop & selected tower inspector**
   - Create `src/projects/tower-defense/components/BuildBar.tsx`:
     - Bottom dock showing all 4 tower buttons (name, cost, color swatch, hotkey `1–4`, disabled styling when `gold < cost`, active highlight when selected).
     - Right-hand "Next Wave" button (shows countdown or `▶ Send Wave (+20g)` when early-send is available).
     - When a placed tower is selected, shows a crisp Inspector strip with tower name + level, stats (`DMG`, `RNG`, `RATE`), **Upgrade** (cost or `MAX`), **Target** cycle (`First` / `Closest` / `Strongest`), and **Sell** (exact refund gold).
   - **Verify**: `npm run check:fast`
 
--- [x] **T14 — Build `PauseOverlay.tsx` and `Overlays.tsx` (follow Menus & Exit Paths Standard)**
+- [x] **T14 — Build `PauseOverlay.tsx` and `Overlays.tsx` (follow Menus & Exit Paths Standard)**
   - Create `src/projects/tower-defense/components/PauseOverlay.tsx` (`z-index: 40`):
     - Backdrop click resumes (`tdEngine.resume()`); card stops propagation.
     - Displays `⏸ Paused`, active map badge, live **Settings** controls (`1×`/`2×` Speed toggle + Mute toggle), plus `▶ Resume`, `↻ Restart Map`, and `⌂ Title Screen` (`tdEngine.returnToTitle()`).
@@ -240,7 +240,7 @@ src/projects/tower-defense/
     - Note: Keep every overlay below `z-index: 80` so the platform `← Games` pill remains clickable on all screens.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T15 — Assemble `index.tsx` and scoped `styles.css`**
+- [x] **T15 — Assemble `index.tsx` and scoped `styles.css`**
   - Update `src/projects/tower-defense/index.tsx` to mount `.proj-tower-defense` with `TopBar`, `GameCanvas`, `BuildBar`, and `Overlays`, wiring `useTdLoop()` and auto-pausing `tdEngine.pause()` on unmount.
   - Update `src/projects/tower-defense/styles.css` (≤ 220 lines, strictly scoped under `.proj-tower-defense`, clean modern slate/light-accented tactical palette cohesive with Project Hub, respecting safe-area insets and keeping bottom-left ~`120×48px` clear for `#floating-back-btn` `← Games`).
   - **Verify**: `npm run check`
