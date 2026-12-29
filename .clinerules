@@ -1,32 +1,37 @@
 # Project Rules for Cline (3D Tower Builder)
 
-## Architecture Map (open only the file you need)
+## Architecture Map (open only the 1–2 files you need)
 - `src/game/constants.js` — Tunable numbers (`C`), `blockY()`, `hslColor()`.
-- `src/game/logic.js` — Pure stacking/slicing/scoring/combo math (`resolveDrop`). No React or Three.js.
-- `src/game/logic.test.js` — Unit tests for `logic.js` (`npm test`).
-- `src/game/audio.js` — Web Audio sound synth + safe `localStorage` mute state.
+- `src/game/themes.js` — Data-driven visual themes registry (`THEMES`, `THEME_LIST`).
+- `src/game/storage.js` — Safe `localStorage` getters/setters (`storage`).
+- `src/game/reducer.js` — Pure app state machine (`PHASES`, `gameReducer`).
+- `src/game/reducer.test.js` — Unit tests for `reducer.js` & `themes.js`.
+- `src/game/logic.js` — Pure stacking/slicing/combo/scoring math (`resolveDrop`). No React/Three.
+- `src/game/logic.test.js` — Unit tests for `logic.js`.
+- `src/game/audio.js` — Web Audio synth (`playPlace`, `playSlice`, `playGameOver`).
+- `src/hooks/useGameControls.js` — Keyboard shortcuts, auto-pause, restart cooldown.
+- `src/components/SceneEnvironment.jsx` — `DynamicBackground`, `CameraRig`, `SceneLights`.
 - `src/components/ScenePieces.jsx` — 3D meshes (`Platform`, `Tower`, `MovingBlock`, `FallingPiece`, `PerfectPulse`).
-- `src/components/TowerScene.jsx` — Lights, background, `CameraRig`, and gameplay loop.
+- `src/components/TowerScene.jsx` — 3D gameplay loop.
 - `src/components/HUD.jsx` — In-game score, combo/perfect badges, pause & mute buttons.
-- `src/components/GameOverlays.jsx` — Title, Pause, Game Over, and WebGL-lost overlays.
-- `src/components/ErrorBoundary.jsx` — Top-level crash/WebGL error boundary.
-- `src/App.jsx` — Thin state coordinator & keyboard/canvas input wiring.
-- `src/index.css` — All styles (keep multi-line, readable formatting).
+- `src/components/GameOverlays.jsx` — Title (theme picker), Pause, Game Over, WebGL-lost overlays.
+- `src/components/ErrorBoundary.jsx` — Top-level crash/WebGL boundary.
+- `src/App.jsx` — Thin top-level coordinator.
+- `docs/UPGRADE_GUIDE.md` — Recipes for adding themes, mechanics, audio, and 3D effects.
 
-## Hard Engineering Guardrails
-1. **Keep files small (<280 lines).** Do not merge modules back into `App.jsx`. Put new game math in `src/game/logic.js` and test it in `src/game/logic.test.js`.
-2. **Never pass `args` to `<primitive>`.** R3F ignores `args` on pre-built geometries. Use `geometry={UNIT_BOX}` + `scale={[w, h, d]}` on `<mesh>`.
-3. **Never share one mutated material across differently colored meshes.** Give each colored block its own `<meshStandardMaterial color={...} />` (or use `InstancedMesh` with `setColorAt`).
-4. **Keep per-frame 3D positions in refs, not React state.** `MovingBlock` updates `movingPosRef.current` inside `useFrame`, and `TowerScene` reads it on drop. Do not use `window.CustomEvent` hacks to bridge components.
-5. **Always use clamped `delta` (`Math.min(rawDelta, 0.05)`) in `useFrame`.** Never hardcode `0.016`, and never multiply `clock.getElapsedTime()` by a changing speed (accumulate phase in a ref instead).
-6. **Respect `paused` everywhere** (`MovingBlock`, `FallingPiece`, `PerfectPulse`, and input handlers).
-7. **No external CDN runtime fetches.** Do not use `<Environment preset="..." />` from drei (it downloads remote HDR files). Use local lights or procedural lighting.
-8. **Wrap `localStorage` and `AudioContext` calls in `try/catch`.**
-9. **Never duplicate `<Game>` / `<TowerScene>` reset logic manually** — restarting increments `gameKey` in `App.jsx` to remount `TowerScene` cleanly.
+## Hard Guardrails
+1. **Keep every JS/JSX file under ~200 lines.** Never merge modules back into `App.jsx`.
+2. **Use `PHASES` + `gameReducer`** for app lifecycle state—never add loose `started`/`over`/`paused` booleans.
+3. **Never pass `args` to `<primitive>`.** Use `geometry={UNIT_BOX}` + `scale={[w, h, d]}` on `<mesh>`.
+4. **Never share one mutated material across differently colored meshes.** Give each colored block its own `<meshStandardMaterial color={...} />`.
+5. **Keep per-frame 3D positions in refs (`movingPosRef`), not React state.** Never use `window.CustomEvent` hacks.
+6. **Always use clamped `delta` (`Math.min(rawDelta, 0.05)`) in `useFrame`.** Never hardcode `0.016` or multiply `clock.getElapsedTime()` by a changing speed.
+7. **Respect `paused` in all animations and input handlers.**
+8. **No external CDN runtime fetches** (do not use `<Environment preset="..." />`).
+9. **Use `storage.*` in `src/game/storage.js`** for persistence—never call `localStorage` directly in components.
 
-## Verification (run after every edit)
-Always run both commands before finishing a task:
+## Mandatory Verification (run after every edit)
 ```bash
-npm test && npm run build
+npm run check
 ```
-If you change game math in `src/game/logic.js`, add or update a test in `src/game/logic.test.js`.
+This runs ESLint (`no-undef`, `no-unused-vars`, `react-hooks`), all unit tests (`node --test`), and `vite build`. Fix every error before finishing.

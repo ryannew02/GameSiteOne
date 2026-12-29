@@ -1,19 +1,21 @@
 import React from 'react'
 import { C } from '../game/constants.js'
+import { PHASES } from '../game/reducer.js'
+import { THEME_LIST } from '../game/themes.js'
 
 export default function GameOverlays({
   webglLost,
-  started,
-  over,
-  paused,
+  phase,
   score,
   bestScore,
   maxCombo,
   blocksBuilt,
+  themeId,
   cooldownMs,
   onStart,
   onResume,
   onRestart,
+  onSelectTheme,
   onInitAudio,
 }) {
   const cooldownProgress =
@@ -33,11 +35,28 @@ export default function GameOverlays({
         </div>
       )}
 
-      {!started && !over && (
+      {phase === PHASES.TITLE && (
         <div className="title-overlay" onClick={onInitAudio}>
           <div className="title-content">
             <h1 className="title-text">Tower Builder</h1>
             <p className="title-subtitle">Stack · Perfect · Combo</p>
+
+            <div className="theme-picker" role="group" aria-label="Visual Theme">
+              {THEME_LIST.map((theme) => (
+                <button
+                  key={theme.id}
+                  type="button"
+                  className={`theme-pill${theme.id === themeId ? ' active' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onSelectTheme(theme.id)
+                  }}
+                >
+                  {theme.label}
+                </button>
+              ))}
+            </div>
+
             <button
               className="play-btn"
               onClick={(e) => {
@@ -51,7 +70,7 @@ export default function GameOverlays({
         </div>
       )}
 
-      {paused && started && !over && (
+      {phase === PHASES.PAUSED && (
         <div className="pause-overlay" onClick={onResume}>
           <div className="pause-content">
             <h2>⏸ Paused</h2>
@@ -60,7 +79,7 @@ export default function GameOverlays({
         </div>
       )}
 
-      {over && (
+      {phase === PHASES.GAME_OVER && (
         <div
           className="game-over-overlay"
           onClick={() => {

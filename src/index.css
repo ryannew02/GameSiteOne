@@ -84,6 +84,9 @@ html, body, #root {
 }
 
 .title-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   padding: 2rem;
   padding-top: var(--safe-top);
@@ -106,10 +109,42 @@ html, body, #root {
 .title-subtitle {
   font-size: clamp(0.9rem, 2.5vw, 1.15rem);
   color: rgba(255, 255, 255, 0.55);
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
   font-weight: 400;
   letter-spacing: 0.15em;
   text-transform: uppercase;
+}
+
+.theme-picker {
+  display: inline-flex;
+  gap: 8px;
+  margin-bottom: 2rem;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.theme-pill {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-pill:hover {
+  color: white;
+}
+
+.theme-pill.active {
+  background: rgba(102, 126, 234, 0.45);
+  color: white;
 }
 
 .play-btn {

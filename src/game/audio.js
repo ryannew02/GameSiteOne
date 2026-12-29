@@ -1,16 +1,8 @@
+import { storage } from './storage.js'
+
 // Self-contained Web Audio sound effects (zero external assets)
-
-const STORAGE_KEY_MUTED = 'tower_muted'
 let audioCtx = null
-let muted = readMutedFlag()
-
-function readMutedFlag() {
-  try {
-    return typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY_MUTED) === 'true'
-  } catch {
-    return false
-  }
-}
+let muted = storage.getMuted()
 
 export function ensureAudio() {
   try {
@@ -97,11 +89,7 @@ export function playGameOver() {
 
 export function toggleMute() {
   muted = !muted
-  try {
-    localStorage.setItem(STORAGE_KEY_MUTED, String(muted))
-  } catch {
-    // Ignore storage failures in restricted contexts
-  }
+  storage.setMuted(muted)
   return muted
 }
 
