@@ -19,7 +19,7 @@ export function advanceEnemyAlongPath(
   const effectiveSpeed = enemy.speed * slowMult
   const dist = effectiveSpeed * dt
 
-  let remaining = dist
+  const remaining = dist
   let progress = enemy.pathProgress
 
   // Find current segment
