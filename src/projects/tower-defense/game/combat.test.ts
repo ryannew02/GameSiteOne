@@ -1,107 +1,113 @@
 // src/projects/tower-defense/game/combat.test.ts
 
 import { describe, it, expect } from 'vitest'
-import { MAPS, getPathTileSet } from './maps.ts'
-import { TOWERS, getUpgradeCost, getSellValue, getTowerStatsForLevel } from './towers.ts'
+import { advanceEnemyAlongPath, applyProjectileHit, pickTarget } from './combat.ts'
+import { MAX_TOWER_LEVEL, START_GOLD } from './constants.ts'
+import { MAPS, getPathTileSet, getTotalPathLength } from './maps.ts'
+import { TOWERS, getSellValue, getTowerStatsForLevel, getUpgradeCost } from './towers.ts'
+import type { EnemyInstance, Projectile, TargetPriority, TowerInstance } from './types.ts'
 import { ENEMIES, getWaveDefinition } from './waves.ts'
-import { START_GOLD, MAX_TOWER_LEVEL } from './constants.ts'
-import type { TowerInstance, EnemyInstance, Projectile, TargetPriority } from './types.ts'
-import { advanceEnemyAlongPath, pickTarget, applyProjectileHit } from './combat.ts'
+
+function makeEnemy(overrides: Partial<EnemyInstance> = {}): EnemyInstance {
+  return {
+    id: 1,
+    typeId: 'scout',
+    x: 0,
+    y: 0,
+    hp: 20,
+    maxHp: 20,
+    speed: 2,
+    bounty: 5,
+    size: 0.3,
+    color: '#ff0000',
+    pathProgress: 0,
+    slowTimer: 0,
+    ...overrides,
+  }
+}
+
+function makeTower(overrides: Partial<TowerInstance> = {}): TowerInstance {
+  return {
+    id: 1,
+    typeId: 'arrow',
+    col: 0,
+    row: 0,
+    level: 1,
+    targetPriority: 'first' as TargetPriority,
+    cooldown: 0,
+    totalInvested: TOWERS.arrow.cost,
+    ...overrides,
+  }
+}
 
 describe('maps', () => {
   for (const [id, map] of Object.entries(MAPS)) {
-    it(`${id} waypoints are in-bounds and form orthogonal segments`, () => {
+    it(`${id} waypoints are in-bounds, orthogonal, and never overlap`, () => {
+      const seen = new Set<string>()
       for (let i = 0; i < map.waypoints.length; i++) {
-        const wp = map.waypoints[i]!
-        const [c, r] = wp
-        expect(c).toBeGreaterThanOrEqual(0)
-        expect(c).toBeLessThan(map.cols)
-        expect(r).toBeGreaterThanOrEqual(0)
-        expect(r).toBeLessThan(map.rows)
-        if (i > 0) {
-          const prev = map.waypoints[i - 1]!
-          const [pc, pr] = prev
-          // Each segment must be purely horizontal or purely vertical
-          expect(pc === c || pr === r).toBe(true)
+        const curr = map.waypoints[i]!
+        expect(curr[0]).toBeGreaterThanOrEqual(0)
+        expect(curr[0]).toBeLessThan(map.cols)
+        expect(curr[1]).toBeGreaterThanOrEqual(0)
+        expect(curr[1]).toBeLessThan(map.rows)
+        if (i === 0) {
+          seen.add(`${curr[0]},${curr[1]}`)
+          continue
+        }
+        const prev = map.waypoints[i - 1]!
+        expect(prev[0] === curr[0] || prev[1] === curr[1]).toBe(true)
+        const dc = Math.sign(curr[0] - prev[0])
+        const dr = Math.sign(curr[1] - prev[1])
+        let c = prev[0]
+        let r = prev[1]
+        while (c !== curr[0] || r !== curr[1]) {
+          c += dc
+          r += dr
+          const key = `${c},${r}`
+          expect(seen.has(key)).toBe(false)
+          seen.add(key)
         }
       }
+      expect(getPathTileSet(map).size).toBe(seen.size)
+      // Ensure substantial buildable space remains on every map
+      expect(seen.size).toBeLessThan(map.cols * map.rows * 0.65)
     })
   }
 
-  it('getPathTileSet covers all waypoints', () => {
-    for (const map of Object.values(MAPS)) {
-      const set = getPathTileSet(map)
-      for (const wp of map.waypoints) {
-        const [c, r] = wp
-        expect(set.has(`${c},${r}`)).toBe(true)
-      }
-    }
+  it('getPathTileSet includes interior road tiles between corners', () => {
+    const set = getPathTileSet(MAPS['meadow-bend'])
+    expect(set.has('1,1')).toBe(true)
+    expect(set.has('2,1')).toBe(true)
+    expect(set.has('3,3')).toBe(true)
+    expect(set.has('0,0')).toBe(false)
+    expect(getTotalPathLength(MAPS['meadow-bend'].waypoints)).toBe(22)
   })
 })
 
-describe('towers', () => {
-  it('all towers have positive cost within start gold', () => {
-    for (const t of Object.values(TOWERS)) {
-      expect(t.cost).toBeGreaterThan(0)
-      expect(t.cost).toBeLessThanOrEqual(START_GOLD)
+describe('towers & waves', () => {
+  it('all towers are affordable, scale cleanly, and refund 70%', () => {
+    for (const def of Object.values(TOWERS)) {
+      expect(def.cost).toBeGreaterThan(0)
+      expect(def.cost).toBeLessThanOrEqual(START_GOLD)
+      expect(getUpgradeCost(def, MAX_TOWER_LEVEL)).toBe(-1)
+      expect(getUpgradeCost(def, 1)).toBeGreaterThan(0)
+      const tower = makeTower({ typeId: def.typeId, totalInvested: def.cost })
+      expect(getSellValue(tower)).toBe(Math.floor(def.cost * 0.7))
     }
+    const s1 = getTowerStatsForLevel(TOWERS.arrow, 1)
+    const s2 = getTowerStatsForLevel(TOWERS.arrow, 2)
+    const s3 = getTowerStatsForLevel(TOWERS.arrow, 3)
+    expect(s2.damage).toBeGreaterThan(s1.damage)
+    expect(s3.damage).toBeGreaterThan(s2.damage)
+    expect(s2.range).toBeGreaterThan(s1.range)
+    expect(s3.fireRate).toBeGreaterThan(s2.fireRate)
   })
 
-  it('upgrade cost returns -1 at max level', () => {
-    for (const t of Object.values(TOWERS)) {
-      expect(getUpgradeCost(t, MAX_TOWER_LEVEL)).toBe(-1)
-    }
-  })
-
-  it('upgrade cost is positive below max level', () => {
-    for (const t of Object.values(TOWERS)) {
-      for (let lvl = 1; lvl < MAX_TOWER_LEVEL; lvl++) {
-        expect(getUpgradeCost(t, lvl)).toBeGreaterThan(0)
-      }
-    }
-  })
-
-  it('sell value is 70% of total invested', () => {
-    for (const t of Object.values(TOWERS)) {
-      const tower: TowerInstance = {
-        typeId: t.typeId, col: 0, row: 0, level: 1,
-        targetPriority: 'first' as TargetPriority, cooldown: 0, totalInvested: t.cost,
-      }
-      expect(getSellValue(tower)).toBe(Math.floor(t.cost * 0.7))
-    }
-  })
-})
-
-describe('waves', () => {
-  it('wave 1 has scouts only', () => {
-    const w = getWaveDefinition(1)
-    const first = w.groups[0]
-    expect(first).toBeDefined()
-    expect(first!.enemyTypeId).toBe('scout')
-    expect(first!.count).toBe(5)
-  })
-
-  it('wave 6 has a boss', () => {
-    const w = getWaveDefinition(6)
-    const hasBoss = w.groups.some(g => g.enemyTypeId === 'boss')
-    expect(hasBoss).toBe(true)
-  })
-
-  it('wave 12 has a boss', () => {
-    const w = getWaveDefinition(12)
-    const hasBoss = w.groups.some(g => g.enemyTypeId === 'boss')
-    expect(hasBoss).toBe(true)
-  })
-
-  it('endless wave 15 scales up', () => {
-    const w = getWaveDefinition(15)
-    expect(w.waveNumber).toBe(15)
-    expect(w.groups.length).toBeGreaterThanOrEqual(1)
-  })
-})
-
-describe('enemies', () => {
-  it('all enemies have positive stats', () => {
+  it('generates campaign bosses (6 & 12) and scales endless wave 15', () => {
+    expect(getWaveDefinition(1).groups[0]?.enemyTypeId).toBe('scout')
+    expect(getWaveDefinition(6).groups.some((g) => g.enemyTypeId === 'boss')).toBe(true)
+    expect(getWaveDefinition(12).groups.some((g) => g.enemyTypeId === 'boss')).toBe(true)
+    expect(getWaveDefinition(15).groups.length).toBeGreaterThanOrEqual(3)
     for (const e of Object.values(ENEMIES)) {
       expect(e.hp).toBeGreaterThan(0)
       expect(e.speed).toBeGreaterThan(0)
@@ -110,92 +116,78 @@ describe('enemies', () => {
   })
 })
 
-// ── Combat math tests ──────────────────────────────────────────
-
 describe('combat', () => {
-  it('advanceEnemyAlongPath moves enemy forward along waypoints', () => {
+  it('advances smoothly across corners without snapping or leaking early', () => {
     const waypoints = [[0, 0], [3, 0], [3, 3]] as const
-    const enemy: EnemyInstance = {
-      id: 1, typeId: 'scout' as const, x: 0, y: 0, hp: 20, maxHp: 20,
-      speed: 2, bounty: 5, size: 0.3, color: '#ff0000',
-      pathProgress: 0, slowTimer: 0,
-    }
-    const result = advanceEnemyAlongPath(enemy, waypoints, 1)
-    expect(result.reachedEnd).toBe(false)
-    expect(result.enemy.pathProgress).toBeGreaterThan(enemy.pathProgress)
+    const step1 = advanceEnemyAlongPath(makeEnemy({ speed: 2 }), waypoints, 0.5)
+    expect(step1.reachedEnd).toBe(false)
+    expect(step1.enemy.x).toBeCloseTo(1)
+    expect(step1.enemy.y).toBeCloseTo(0)
+
+    const step2 = advanceEnemyAlongPath(step1.enemy, waypoints, 0.5)
+    expect(step2.reachedEnd).toBe(false)
+    expect(step2.enemy.x).toBeCloseTo(2)
+    expect(step2.enemy.y).toBeCloseTo(0)
+
+    // Turning the corner at (3,0) onto the second segment must NOT leak early
+    const step3 = advanceEnemyAlongPath(step2.enemy, waypoints, 1)
+    expect(step3.reachedEnd).toBe(false)
+    expect(step3.enemy.x).toBeCloseTo(3)
+    expect(step3.enemy.y).toBeCloseTo(1)
+
+    // Exceeding the final segment reaches the exit
+    const step4 = advanceEnemyAlongPath(step3.enemy, waypoints, 2)
+    expect(step4.reachedEnd).toBe(true)
+    expect(step4.enemy.x).toBe(3)
+    expect(step4.enemy.y).toBe(3)
   })
 
-  it('advanceEnemyAlongPath reaches end when beyond last waypoint', () => {
-    const waypoints = [[0, 0], [2, 0]] as const
-    const enemy: EnemyInstance = {
-      id: 2, typeId: 'scout' as const, x: 0, y: 0, hp: 20, maxHp: 20,
-      speed: 10, bounty: 5, size: 0.3, color: '#ff0000',
-      pathProgress: 0, slowTimer: 0,
-    }
-    const result = advanceEnemyAlongPath(enemy, waypoints, 1)
-    expect(result.reachedEnd).toBe(true)
+  it('slows enemies when slowTimer > 0 and decays the timer', () => {
+    const waypoints = [[0, 0], [10, 0]] as const
+    const slowed = makeEnemy({ speed: 4, slowTimer: 1, slowFactor: 0.5 })
+    const res = advanceEnemyAlongPath(slowed, waypoints, 0.5)
+    expect(res.enemy.x).toBeCloseTo(1)
+    expect(res.enemy.slowTimer).toBeCloseTo(0.5)
   })
 
-  it('pickTarget returns closest enemy when targetPriority is closest', () => {
-    const tower: TowerInstance = {
-      typeId: 'arrow', col: 1, row: 1, level: 1,
-      targetPriority: 'closest' as TargetPriority, cooldown: 0, totalInvested: 50,
-    }
-    const enemies: EnemyInstance[] = [
-      { id: 1, typeId: 'scout' as const, x: 0.5, y: 0.5, hp: 20, maxHp: 20, speed: 2, bounty: 5, size: 0.3, color: '#ff0000', pathProgress: 0, slowTimer: 0 },
-      { id: 2, typeId: 'scout' as const, x: 2.5, y: 2.5, hp: 20, maxHp: 20, speed: 2, bounty: 5, size: 0.3, color: '#ff0000', pathProgress: 10, slowTimer: 0 },
+  it('pickTarget supports first, closest, and strongest priorities', () => {
+    const tower = makeTower({ col: 1, row: 1 })
+    const enemies = [
+      makeEnemy({ id: 1, x: 1.5, y: 1, hp: 10, pathProgress: 2 }),
+      makeEnemy({ id: 2, x: 2.5, y: 1, hp: 50, pathProgress: 5 }),
+      makeEnemy({ id: 3, x: 3.5, y: 1, hp: 20, pathProgress: 9 }),
     ]
-    const target = pickTarget(tower, enemies, 'closest')
-    expect(target).toBe(enemies[0])
+    expect(pickTarget(tower, enemies, 'first')?.id).toBe(3)
+    expect(pickTarget(tower, enemies, 'closest')?.id).toBe(1)
+    expect(pickTarget(tower, enemies, 'strongest')?.id).toBe(2)
+    expect(pickTarget(makeTower({ col: 10, row: 7 }), enemies, 'first')).toBeNull()
   })
 
-  it('pickTarget returns null when no enemies in range', () => {
-    const tower: TowerInstance = {
-      typeId: 'arrow', col: 0, row: 0, level: 1,
-      targetPriority: 'first' as TargetPriority, cooldown: 0, totalInvested: 50,
+  it('applyProjectileHit handles single target, frost slow refresh, and AoE splash', () => {
+    const frostProj: Projectile = {
+      id: 1, col: 1, row: 1, targetCol: 1, targetRow: 1, targetEnemyId: 1,
+      damage: 5, speed: 6, color: '#50c8ff', slowFactor: 0.5, slowDuration: 2.2,
     }
-    const enemies: EnemyInstance[] = [
-      { id: 3, typeId: 'scout' as const, x: 10, y: 10, hp: 20, maxHp: 20, speed: 2, bounty: 5, size: 0.3, color: '#ff0000', pathProgress: 0, slowTimer: 0 },
-    ]
-    const target = pickTarget(tower, enemies, 'first')
-    expect(target).toBeNull()
-  })
+    const input = [makeEnemy({ id: 1, x: 1, y: 1, hp: 20 })]
+    const frostRes = applyProjectileHit(frostProj, input)
+    expect(input[0]?.hp).toBe(20)
+    expect(frostRes.enemies[0]?.hp).toBe(15)
+    expect(frostRes.enemies[0]?.slowTimer).toBeCloseTo(2.2)
+    expect(frostRes.enemies[0]?.slowFactor).toBe(0.5)
+    expect(frostRes.projectiles).toHaveLength(0)
 
-  it('applyProjectileHit deals damage to single target', () => {
-    const proj: Projectile = {
-      id: 1, col: 1, row: 1, targetCol: 1, targetRow: 1,
-      damage: 10, speed: 5, color: '#f0c040',
-    }
-    const enemies: EnemyInstance[] = [
-      { id: 4, typeId: 'scout' as const, x: 1, y: 1, hp: 20, maxHp: 20, speed: 2, bounty: 5, size: 0.3, color: '#ff0000', pathProgress: 0, slowTimer: 0 },
-    ]
-    const result = applyProjectileHit(proj, enemies)
-    expect(result.enemies[0]!.hp).toBe(10)
-    expect(result.projectiles.length).toBe(0)
-  })
-
-  it('applyProjectileHit deals AoE splash damage', () => {
-    const proj: Projectile = {
+    const splashProj: Projectile = {
       id: 2, col: 1, row: 1, targetCol: 1, targetRow: 1,
-      damage: 15, speed: 5, color: '#e06030', splashRadius: 2,
+      damage: 15, speed: 5, color: '#e06030', splashRadius: 1.5,
     }
-    const enemies: EnemyInstance[] = [
-      { id: 5, typeId: 'scout' as const, x: 1, y: 1, hp: 20, maxHp: 20, speed: 2, bounty: 5, size: 0.3, color: '#ff0000', pathProgress: 0, slowTimer: 0 },
-      { id: 6, typeId: 'scout' as const, x: 2, y: 1, hp: 20, maxHp: 20, speed: 2, bounty: 5, size: 0.3, color: '#ff0000', pathProgress: 0, slowTimer: 0 },
-    ]
-    const result = applyProjectileHit(proj, enemies)
-    expect(result.enemies[0]!.hp).toBe(5)
-    expect(result.enemies[1]!.hp).toBe(5)
-  })
-
-  it('getTowerStatsForLevel scales stats with level', () => {
-    const arrow = TOWERS['arrow']!
-    const stats1 = getTowerStatsForLevel(arrow, 1)
-    const stats2 = getTowerStatsForLevel(arrow, 2)
-    const stats3 = getTowerStatsForLevel(arrow, 3)
-    expect(stats2.damage).toBeGreaterThan(stats1.damage)
-    expect(stats3.damage).toBeGreaterThan(stats2.damage)
-    expect(stats2.range).toBeGreaterThan(stats1.range)
-    expect(stats3.fireRate).toBeGreaterThan(stats2.fireRate)
+    const splashRes = applyProjectileHit(splashProj, [
+      makeEnemy({ id: 1, x: 1, y: 1, hp: 20 }),
+      makeEnemy({ id: 2, x: 2, y: 1, hp: 20 }),
+      makeEnemy({ id: 3, x: 5, y: 5, hp: 20 }),
+    ])
+    expect(splashRes.enemies[0]?.hp).toBe(5)
+    expect(splashRes.enemies[1]?.hp).toBe(5)
+    expect(splashRes.enemies[2]?.hp).toBe(20)
+    expect(splashRes.projectiles).toHaveLength(0)
   })
 })

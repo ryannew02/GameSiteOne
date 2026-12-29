@@ -1,6 +1,14 @@
 // src/projects/tower-defense/game/engineTypes.ts
 
-import type { TdSnapshot, TdEvent, TdStorage, TdPhase } from './types.ts'
+import { START_GOLD, START_LIVES } from './constants.ts'
+import { getMapOrDefault } from './maps.ts'
+import type {
+  TdEvent,
+  TdPhase,
+  TdSnapshot,
+  TdStorage,
+  TowerTypeId,
+} from './types.ts'
 
 export interface TowerDefenseEngine {
   getSnapshot(): TdSnapshot
@@ -15,7 +23,7 @@ export interface TowerDefenseEngine {
   togglePause(): void
   setSpeed(speed: 1 | 2): void
   toggleMute(): void
-  selectBuildType(typeId: string | null): void
+  selectBuildType(typeId: TowerTypeId | null): void
   selectTower(towerId: number | null): void
   placeTower(col: number, row: number): void
   upgradeSelectedTower(): void
@@ -23,20 +31,20 @@ export interface TowerDefenseEngine {
   cycleSelectedTargetPriority(): void
   sendNextWave(): void
   continueEndless(): void
+  tick(rawDt: number): void
 }
 
 export function createInitialTdSnapshot(storage: TdStorage): TdSnapshot {
-  const map = (globalThis as unknown as { MAPS?: Record<string, unknown> }).MAPS
-    ? (globalThis as any).MAPS[storage.getSelectedMapId()]
-    : { id: storage.getSelectedMapId(), name: '', cols: 12, rows: 8, waypoints: [] }
+  const map = getMapOrDefault(storage.getSelectedMapId())
   return {
-    phase: 'title' as TdPhase,
-    mapId: storage.getSelectedMapId(),
-    map: map as unknown as TdSnapshot['map'],
-    gold: 0,
-    lives: 0,
+    phase: 'title',
+    mapId: map.id,
+    map,
+    gold: START_GOLD,
+    lives: START_LIVES,
     score: 0,
     wave: 0,
+    isEndless: false,
     gameSpeed: 1,
     muted: storage.getMuted(),
     selectedBuildType: null,
@@ -57,12 +65,17 @@ export function createInitialTdSnapshot(storage: TdStorage): TdSnapshot {
   }
 }
 
-export function createResetRunPatch(snap: TdSnapshot): Partial<TdSnapshot> {
+export function createResetRunPatch(
+  phase: TdPhase,
+  waveCountdown = 0,
+): Partial<TdSnapshot> {
   return {
-    gold: 140,
-    lives: 20,
+    phase,
+    gold: START_GOLD,
+    lives: START_LIVES,
     score: 0,
     wave: 0,
+    isEndless: false,
     selectedBuildType: null,
     selectedTowerId: null,
     towers: [],
@@ -73,7 +86,7 @@ export function createResetRunPatch(snap: TdSnapshot): Partial<TdSnapshot> {
     spawnQueue: [],
     spawnTimer: 0,
     waveActive: false,
-    waveCountdown: 0,
+    waveCountdown,
     restartCooldown: 0,
   }
 }

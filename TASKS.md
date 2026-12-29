@@ -160,7 +160,7 @@ src/projects/tower-defense/
   - Create `src/projects/tower-defense/game/audio.ts` with Web Audio synthesized SFX (`handleTdAudioEvent(event, muted)` and `ensureTdAudio()`): distinct tones for `TOWER_BUILT`, `TOWER_UPGRADED`, `TOWER_SOLD`, `TOWER_SHOT`, `ENEMY_KILLED`, `LIFE_LOST`, `WAVE_STARTED`, `VICTORY`, `GAME_OVER`.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T07 — Build headless `TowerDefenseEngine` (`engineTypes.ts`, `engine.ts`)**
+- [x] **T07 — Build headless `TowerDefenseEngine` (`engineTypes.ts`, `engine.ts`)**
   - Create `src/projects/tower-defense/game/engineTypes.ts` (`TowerDefenseEngine` interface + `createInitialTdSnapshot()` + `createResetRunPatch()`).
   - Create `src/projects/tower-defense/game/engine.ts` (`createTowerDefenseEngine(storage?)` + singleton `tdEngine`):
     - Store API: `getSnapshot()`, `subscribe(listener)`, `onEvent(listener)`.

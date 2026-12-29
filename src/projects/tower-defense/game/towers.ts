@@ -1,9 +1,9 @@
 // src/projects/tower-defense/game/towers.ts
 
-import type { TowerDefinition, TowerInstance } from './types.ts'
+import type { TowerDefinition, TowerInstance, TowerTypeId } from './types.ts'
 import { SELL_REFUND_RATIO, MAX_TOWER_LEVEL } from './constants.ts'
 
-export const TOWERS: Readonly<Record<string, TowerDefinition>> = {
+export const TOWERS: Readonly<Record<TowerTypeId, TowerDefinition>> = {
   arrow: {
     typeId: 'arrow',
     name: 'Arrow',
