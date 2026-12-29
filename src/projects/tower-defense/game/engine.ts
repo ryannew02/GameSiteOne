@@ -69,9 +69,7 @@ export function createTowerDefenseEngine(
       if (!isValidMapId(mapId)) return
       const map = getMap(mapId)
       storage.setSelectedMapId(map.id)
-      const resetPatch =
-        snap.value.phase === 'title' ? {} : createResetRunPatch('title', 0)
-      update({ ...resetPatch, mapId: map.id, map })
+      update({ mapId: map.id, map })
     },
 
     start: () => {
@@ -136,7 +134,7 @@ export function createTowerDefenseEngine(
         col,
         row,
         level: 1,
-        targetPriority: 'first' as const,
+        targetPriority: 'strongest' as const,
         cooldown: 0,
         totalInvested: def.cost,
       }

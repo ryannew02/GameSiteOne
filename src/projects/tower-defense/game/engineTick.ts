@@ -1,5 +1,4 @@
 // src/projects/tower-defense/game/engineTick.ts
-
 import { applyProjectileHit, advanceEnemyAlongPath, pickTarget } from './combat.ts'
 import { TOTAL_CAMPAIGN_WAVES } from './constants.ts'
 import { TOWERS, getTowerStatsForLevel } from './towers.ts'
@@ -65,19 +64,21 @@ function stepProjectiles(
 
 function stepWaveState(ctx: TickContext, s: TdSnapshot, dt: number): TdSnapshot {
   if (s.waveActive && s.spawnQueue.length === 0 && s.enemies.length === 0) {
-    const bestScore = Math.max(s.bestScore, s.score)
+    const waveScore = s.wave * 5, newScore = s.score + waveScore
+    const bestScore = Math.max(s.bestScore, newScore)
     const bestWave = Math.max(s.bestWave, s.wave)
     ctx.storage.setBestScore(bestScore)
     ctx.storage.setBestWave(bestWave)
     ctx.emit({ type: 'WAVE_CLEARED', wave: s.wave })
 
     if (s.wave >= TOTAL_CAMPAIGN_WAVES && !s.isEndless) {
-      ctx.emit({ type: 'VICTORY', score: s.score })
+      ctx.emit({ type: 'VICTORY', score: newScore })
       return {
         ...s,
         phase: 'victory',
         waveActive: false,
         waveCountdown: 0,
+        score: newScore,
         bestScore,
         bestWave,
       }
@@ -86,6 +87,7 @@ function stepWaveState(ctx: TickContext, s: TdSnapshot, dt: number): TdSnapshot 
       ...s,
       waveActive: false,
       waveCountdown: NEXT_WAVE_COUNTDOWN_SEC,
+      score: newScore,
       bestScore,
       bestWave,
     }
@@ -120,8 +122,41 @@ export function tickEngine(ctx: TickContext, rawDt: number): void {
 
   let leaked = 0
   const movedEnemies: EnemyInstance[] = []
+  let dotGoldGain = 0
+  let dotScoreGain = 0
   for (const enemy of enemies) {
-    const result = advanceEnemyAlongPath(enemy, s.map.waypoints, dt)
+    let currentEnemy = enemy
+    // Tick down damage-over-time (dotDamageRate damage per second)
+    if (currentEnemy.dotRemaining && currentEnemy.dotRemaining > 0 && currentEnemy.hp > 0) {
+      const dotRate = currentEnemy.dotDamageRate ?? 1
+      let currentAccum = (currentEnemy.dotAccum ?? 0) + dt
+      let killed = false
+      while (currentAccum >= 1 / dotRate) {
+        currentEnemy = {
+          ...currentEnemy,
+          hp: Math.max(0, currentEnemy.hp - 1),
+          dotAccum: currentAccum - 1 / dotRate,
+        }
+        if (currentEnemy.hp <= 0) {
+          dotScoreGain += currentEnemy.bounty
+          dotGoldGain += currentEnemy.bounty
+          ctx.emit({ type: 'ENEMY_KILLED', bounty: currentEnemy.bounty, score: currentEnemy.bounty })
+          killed = true
+          break
+        }
+        currentAccum = currentEnemy.dotAccum!
+      }
+      if (!killed) {
+        const nextDot = currentEnemy.dotRemaining! - dt
+        if (nextDot > 0) {
+          currentEnemy = { ...currentEnemy, dotRemaining: nextDot, dotAccum: currentAccum }
+        } else {
+          currentEnemy = { ...currentEnemy, dotRemaining: undefined, dotAccum: undefined, dotDamageRate: undefined }
+        }
+      }
+      if (killed) continue // enemy died to DoT, skip movement
+    }
+    const result = advanceEnemyAlongPath(currentEnemy, s.map.waypoints, dt)
     if (result.reachedEnd) leaked += 1
     else movedEnemies.push(result.enemy)
   }
@@ -173,6 +208,8 @@ export function tickEngine(ctx: TickContext, rawDt: number): void {
       splashRadius: def.splashRadius,
       slowFactor: def.slowFactor,
       slowDuration: def.slowDuration,
+      dotDamage: def.dotDamage,
+      dotDuration: def.dotDuration,
     })
     ctx.emit({ type: 'TOWER_SHOT' })
     return { ...tower, cooldown: 1 / stats.fireRate }
@@ -181,9 +218,9 @@ export function tickEngine(ctx: TickContext, rawDt: number): void {
   const projResult = stepProjectiles(ctx, nextProjectiles, enemies, dt)
   const stepped: TdSnapshot = {
     ...s,
-    gold: s.gold + projResult.goldGain,
+    gold: s.gold + projResult.goldGain + dotGoldGain,
     lives,
-    score: s.score + projResult.scoreGain,
+    score: s.score + projResult.scoreGain + dotScoreGain,
     enemies: projResult.enemies,
     towers: nextTowers,
     projectiles: projResult.projectiles,

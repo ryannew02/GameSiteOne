@@ -110,11 +110,25 @@ export interface HitResult {
 function applyProjectileEffect(enemy: EnemyInstance, projectile: Projectile): EnemyInstance {
   const nextHp = Math.max(0, enemy.hp - projectile.damage)
   if (projectile.slowDuration && projectile.slowDuration > 0) {
+    const dotRate = projectile.dotDamage ?? 1
     return {
       ...enemy,
       hp: nextHp,
       slowTimer: Math.max(enemy.slowTimer, projectile.slowDuration),
       slowFactor: projectile.slowFactor ?? 0.5,
+      dotRemaining: projectile.dotDuration ?? 0,
+      dotAccum: 0,
+      dotDamageRate: dotRate,
+    }
+  }
+  if (projectile.dotDuration && projectile.dotDuration > 0) {
+    const dotRate = projectile.dotDamage ?? 1
+    return {
+      ...enemy,
+      hp: nextHp,
+      dotRemaining: Math.max(enemy.dotRemaining ?? 0, projectile.dotDuration),
+      dotAccum: 0,
+      dotDamageRate: dotRate,
     }
   }
   return { ...enemy, hp: nextHp }

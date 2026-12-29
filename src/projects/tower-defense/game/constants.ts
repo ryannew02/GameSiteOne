@@ -3,7 +3,7 @@
 export const GRID_COLS = 12
 export const GRID_ROWS = 8
 
-export const START_GOLD = 140
+export const START_GOLD = 340
 export const START_LIVES = 20
 export const SELL_REFUND_RATIO = 0.7
 export const MAX_TOWER_LEVEL = 3

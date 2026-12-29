@@ -1,0 +1,13 @@
+[33mcommit 3d0fbd0b7dc4e21d225570c08c3919d85513ff9b[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: Ryan Juergens <ryanjuergens@mail.com>
+Date:   Tue Dec 29 09:12:21 2026 -0500
+
+    latest cline update
+
+ TASKS.md                           |   2 [32m+[m[31m-[m
+ .../tower-defense/game/audio.ts    | 129 [32m++++++++[m
+ .../tower-defense/game/engine.ts   | 141 [32m+++++++++[m
+ .../game/engineTick.ts             | 147 [32m++++++++++[m
+ .../game/engineTypes.ts            |  79 [32m+++++[m
+ .../tower-defense/game/storage.ts  |  63 [32m++++[m
+ 6 files changed, 560 insertions(+), 1 deletion(-)

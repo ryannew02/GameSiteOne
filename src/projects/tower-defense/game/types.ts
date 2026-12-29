@@ -34,6 +34,8 @@ export interface TowerDefinition {
   readonly splashRadius?: number
   readonly slowFactor?: number
   readonly slowDuration?: number
+  readonly dotDamage?: number
+  readonly dotDuration?: number
 }
 
 export interface TowerInstance {
@@ -72,6 +74,9 @@ export interface EnemyInstance {
   readonly y: number
   readonly slowTimer: number
   readonly slowFactor?: number
+  readonly dotRemaining?: number
+  readonly dotAccum?: number
+  readonly dotDamageRate?: number
 }
 
 // ── Projectile ──────────────────────────────────────────────────
@@ -89,6 +94,8 @@ export interface Projectile {
   readonly splashRadius?: number
   readonly slowFactor?: number
   readonly slowDuration?: number
+  readonly dotDamage?: number
+  readonly dotDuration?: number
 }
 
 // ── FX ──────────────────────────────────────────────────────────
