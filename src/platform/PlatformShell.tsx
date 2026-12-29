@@ -11,7 +11,6 @@ import {
   type ProjectManifest,
 } from './types.ts'
 
-// Cache lazy wrappers per project ID so React never remounts on re-renders
 const lazyCache = new Map<string, React.LazyExoticComponent<React.ComponentType<PlatformProjectProps>>>()
 
 function getLazyProject(project: ProjectManifest) {
@@ -35,7 +34,6 @@ export default function PlatformShell() {
   const activeProject =
     route.kind === 'project' ? findProject(route.category, route.projectId) : undefined
 
-  // Update browser tab title dynamically
   useEffect(() => {
     if (activeProject) {
       document.title = `${activeProject.title} · Project Hub`
@@ -52,22 +50,32 @@ export default function PlatformShell() {
     <div className="pf-shell">
       {!isFullscreen && (
         <header className="pf-header">
-          <button type="button" className="pf-brand" onClick={() => navigateTo('/')}>
-            ✦ Project Hub
+          <button id="nav-brand" type="button" className="pf-brand" onClick={() => navigateTo('/')}>
+            <span className="pf-brand-mark" aria-hidden="true" />
+            Project Hub
           </button>
           <nav className="pf-nav" aria-label="Platform Sections">
+            <button
+              id="nav-home"
+              type="button"
+              className={`pf-nav-btn${route.kind === 'home' ? ' active' : ''}`}
+              onClick={() => navigateTo('/')}
+            >
+              Overview
+            </button>
             {CATEGORY_LIST.map((cat) => {
               const isActive =
                 (route.kind === 'category' && route.category === cat.id) ||
                 (route.kind === 'project' && route.category === cat.id)
               return (
                 <button
+                  id={`nav-${cat.id}`}
                   key={cat.id}
                   type="button"
                   className={`pf-nav-btn${isActive ? ' active' : ''}`}
                   onClick={() => navigateTo(buildCategoryPath(cat.id))}
                 >
-                  {cat.icon} {cat.label}
+                  {cat.label}
                 </button>
               )
             })}
@@ -76,10 +84,7 @@ export default function PlatformShell() {
       )}
 
       {route.kind === 'home' && <HomePage navigate={navigateTo} />}
-
-      {route.kind === 'category' && (
-        <CategoryPage category={route.category} navigate={navigateTo} />
-      )}
+      {route.kind === 'category' && <CategoryPage category={route.category} navigate={navigateTo} />}
 
       {route.kind === 'project' && activeProject && (() => {
         const ProjectComponent = getLazyProject(activeProject)
@@ -94,6 +99,7 @@ export default function PlatformShell() {
             </Suspense>
             {isFullscreen && (
               <button
+                id="floating-back-btn"
                 type="button"
                 className="pf-floating-back"
                 onPointerDown={(e) => e.stopPropagation()}

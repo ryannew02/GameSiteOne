@@ -61,15 +61,21 @@ export default function ${pascal}App({ subpath, navigate }: PlatformProjectProps
   return (
     <section className="proj-${slug}">
       <header className="proj-${slug}-header">
-        <h1>${defaultIcon} ${title}</h1>
-        <p>Self-contained project sandbox. Edit only files inside <code>src/projects/${slug}/</code>.</p>
+        <h1>${title}</h1>
+        <p className="proj-${slug}-muted">
+          Self-contained project sandbox. Edit only files inside <code>src/projects/${slug}/</code>.
+        </p>
       </header>
 
       <div className="proj-${slug}-card">
         <p>Active sub-route: <code>{subpath || '/'}</code></p>
         <div className="proj-${slug}-actions">
-          <button type="button" onClick={() => navigate(basePath)}>Overview</button>
-          <button type="button" onClick={() => navigate(\`\${basePath}/details\`)}>Details Subpage</button>
+          <button type="button" className="proj-${slug}-btn-primary" onClick={() => navigate(basePath)}>
+            Overview
+          </button>
+          <button type="button" className="proj-${slug}-btn" onClick={() => navigate(\`\${basePath}/details\`)}>
+            Details Subpage
+          </button>
         </div>
       </div>
     </section>
@@ -77,12 +83,12 @@ export default function ${pascal}App({ subpath, navigate }: PlatformProjectProps
 }
 `
 
-const cssContent = `/* Strictly scoped to .proj-${slug} — never style global html or body here */
+const cssContent = `/* Strictly scoped to .proj-${slug} — uses platform light tokens (--pf-*) */
 .proj-${slug} {
   max-width: 960px;
   margin: 0 auto;
-  padding: 32px 20px 64px;
-  color: #f4f6fb;
+  padding: 36px 20px 72px;
+  color: var(--pf-ink);
 }
 
 .proj-${slug}-header {
@@ -90,15 +96,22 @@ const cssContent = `/* Strictly scoped to .proj-${slug} — never style global h
 }
 
 .proj-${slug}-header h1 {
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
-  margin-bottom: 8px;
+  font-family: var(--pf-font-display);
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+}
+
+.proj-${slug}-muted {
+  color: var(--pf-muted);
 }
 
 .proj-${slug}-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
   border-radius: 16px;
   padding: 24px;
+  box-shadow: var(--pf-shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -106,17 +119,28 @@ const cssContent = `/* Strictly scoped to .proj-${slug} — never style global h
 
 .proj-${slug}-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
-.proj-${slug}-actions button {
-  background: rgba(102, 126, 234, 0.35);
-  border: 1px solid rgba(102, 126, 234, 0.6);
-  color: white;
-  padding: 8px 16px;
+.proj-${slug}-btn, .proj-${slug}-btn-primary {
+  padding: 9px 18px;
   border-radius: 999px;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.proj-${slug}-btn {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border-strong);
+  color: var(--pf-ink);
+}
+
+.proj-${slug}-btn-primary {
+  background: var(--pf-accent);
+  border: 1px solid var(--pf-accent);
+  color: #ffffff;
 }
 `
 
@@ -136,19 +160,16 @@ fs.writeFileSync(path.join(projectDir, 'index.tsx'), appContent, 'utf8')
 fs.writeFileSync(path.join(projectDir, 'styles.css'), cssContent, 'utf8')
 fs.writeFileSync(path.join(projectDir, `${slug}.test.ts`), testContent, 'utf8')
 
-// Register manifest automatically in src/platform/registry.ts
+// Register manifest resiliently in src/platform/registry.ts
 const registrySrc = fs.readFileSync(registryFile, 'utf8')
-const importLine = `import { ${manifestVar} } from '../projects/${slug}/manifest.ts'\n`
-if (!registrySrc.includes(importLine.trim())) {
-  const updated = registrySrc
-    .replace(
-      "import type { ProjectCategoryId, ProjectManifest } from './types.ts'\n",
-      `${importLine}import type { ProjectCategoryId, ProjectManifest } from './types.ts'\n`,
-    )
-    .replace(
-      'export const PROJECTS: readonly ProjectManifest[] = [\n',
-      `export const PROJECTS: readonly ProjectManifest[] = [\n  ${manifestVar},\n`,
-    )
+const importLine = `import { ${manifestVar} } from '../projects/${slug}/manifest.ts'`
+if (!registrySrc.includes(importLine)) {
+  let updated = registrySrc.includes('// <registry:imports>')
+    ? registrySrc.replace('// <registry:imports>', `${importLine}\n// <registry:imports>`)
+    : `${importLine}\n${registrySrc}`
+  updated = updated.includes('// <registry:entries>')
+    ? updated.replace('// <registry:entries>', `${manifestVar},\n  // <registry:entries>`)
+    : updated.replace('export const PROJECTS: readonly ProjectManifest[] = [\n', `export const PROJECTS: readonly ProjectManifest[] = [\n  ${manifestVar},\n`)
   fs.writeFileSync(registryFile, updated, 'utf8')
 }
 

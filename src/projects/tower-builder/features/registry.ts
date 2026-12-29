@@ -1,12 +1,12 @@
 import type { GameFeature } from './types.ts'
+// <registry:imports>
 
 /**
  * Central Feature Plugin Registry.
- * Adding a new feature only requires importing it and adding it to `FEATURES` below.
- * HUD, Overlays, 3D Scene, and GameEngine wire it automatically.
+ * Adding a new feature only requires running `npm run new:feature <slug>`.
  */
 export const FEATURES: readonly GameFeature[] = [
-  // Example: myFeature,
+  // <registry:entries>
 ]
 
 export const ENABLED_FEATURES: readonly GameFeature[] = FEATURES.filter(

@@ -3,7 +3,7 @@
 ## Enforced Automatically by `npm run verify`
 1. **Hard project isolation**: Files in `src/projects/<A>/` MUST NEVER import from `src/projects/<B>/`.
 2. **Lazy platform loading**: `src/platform/registry.ts` may ONLY import `manifest.ts` from projects.
-3. **CSS isolation**: Project `.css` files MUST NEVER style global `html`, `body`, or `#root` (scope all styles under `.proj-<slug>` or `.tb-root` so normal webpages scroll freely).
+3. **CSS isolation & light theme**: Project `.css` files MUST NEVER style global `html`, `body`, `#root`, or `:root`. Scope all rules under `.proj-<slug>` (or `.tb-root`) and reuse platform light design tokens (`--pf-bg`, `--pf-surface`, `--pf-border`, `--pf-ink`, `--pf-muted`, `--pf-accent`) for web apps and community pages.
 4. **Max 240 lines per file** in `src/`. Split helpers, domain logic, and subcomponents cleanly.
 5. **Pure domain folders**: Any `game/` or `domain/` folder stays React-free and Three.js-free.
 6. **Storage boundary**: Wrap `localStorage` inside a dedicated `storage.ts` module.
