@@ -1,6 +1,7 @@
 import { playTone } from './audio.ts'
 import {
   createInitialSnapshot,
+  createResetRunPatch,
   type EventListener,
   type GameEngine,
   type StateListener,
@@ -13,7 +14,7 @@ import {
   runOnRunStart,
 } from './featureRunner.ts'
 import type { FeatureContext, GameFeatureLogic } from './featureTypes.ts'
-import { createInitialBlocks, getAxisForLayer, resolveDrop } from './logic.ts'
+import { getAxisForLayer, resolveDrop } from './logic.ts'
 import { getGameMode } from './modes.ts'
 import { browserStorage } from './storage.ts'
 import { getTheme } from './themes.ts'
@@ -99,22 +100,15 @@ export function createGameEngine(
       clearTimers()
       liveMovingPos = 0
       emit({ type: 'UI_CLICK' })
-      const theme = getTheme(snapshot.themeId)
-      update({
-        phase: 'playing',
-        gameKey: snapshot.gameKey + 1,
-        blocks: createInitialBlocks(theme.blockColor),
-        falling: [],
-        perfectPulse: null,
-        comboGlow: false,
-        dir: 1,
-        score: 0,
-        blocksBuilt: 0,
-        streak: 0,
-        maxCombo: 0,
-        featureState: buildInitialFeatureState(features),
-      })
+      update(createResetRunPatch(snapshot, features, 'playing'))
       runOnRunStart(features, makeCtx)
+    },
+
+    returnToTitle() {
+      clearTimers()
+      liveMovingPos = 0
+      emit({ type: 'UI_CLICK' })
+      update(createResetRunPatch(snapshot, features, 'title'))
     },
 
     pause() { if (snapshot.phase === 'playing') update({ phase: 'paused' }) },

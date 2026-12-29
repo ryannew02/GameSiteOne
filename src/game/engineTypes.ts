@@ -3,7 +3,7 @@ import type { GameFeatureLogic } from './featureTypes.ts'
 import { createInitialBlocks } from './logic.ts'
 import { getGameMode } from './modes.ts'
 import { getTheme } from './themes.ts'
-import type { GameEvent, GameSnapshot, GameStorage } from './types.ts'
+import type { GameEvent, GamePhase, GameSnapshot, GameStorage } from './types.ts'
 
 export type StateListener = () => void
 export type EventListener = (event: GameEvent) => void
@@ -20,6 +20,7 @@ export interface GameEngine {
   getLiveMovingPos: () => number
   start: () => void
   restart: () => void
+  returnToTitle: () => void
   pause: () => void
   resume: () => void
   togglePause: () => void
@@ -55,6 +56,28 @@ export function createInitialSnapshot(
     modeId: mode.id,
     muted: storage.getMuted(),
     webglLost: false,
+    featureState: buildInitialFeatureState(features),
+  }
+}
+
+export function createResetRunPatch(
+  snapshot: GameSnapshot,
+  features: readonly GameFeatureLogic[],
+  phase: GamePhase,
+): Partial<GameSnapshot> {
+  const theme = getTheme(snapshot.themeId)
+  return {
+    phase,
+    gameKey: snapshot.gameKey + 1,
+    blocks: createInitialBlocks(theme.blockColor),
+    falling: [],
+    perfectPulse: null,
+    comboGlow: false,
+    dir: 1,
+    score: 0,
+    blocksBuilt: 0,
+    streak: 0,
+    maxCombo: 0,
     featureState: buildInitialFeatureState(features),
   }
 }

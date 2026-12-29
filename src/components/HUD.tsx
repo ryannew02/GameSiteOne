@@ -21,17 +21,33 @@ export default function HUD({ showPerfect }: HUDProps) {
   return (
     <div className="game-ui">
       {(isPlaying || isPaused) && (
-        <button
-          className="pause-btn"
-          onPointerDown={stopPointer}
-          onClick={(e) => {
-            e.stopPropagation()
-            gameEngine.togglePause()
-          }}
-          aria-label={isPaused ? 'Resume' : 'Pause'}
-        >
-          {isPaused ? '▶' : '⏸'}
-        </button>
+        <>
+          <button
+            className="pause-btn"
+            onPointerDown={stopPointer}
+            onClick={(e) => {
+              e.stopPropagation()
+              gameEngine.togglePause()
+            }}
+            aria-label={isPaused ? 'Resume' : 'Pause and Settings'}
+          >
+            {isPaused ? '▶' : '⏸'}
+          </button>
+
+          <button
+            className="restart-icon-btn"
+            onPointerDown={stopPointer}
+            onClick={(e) => {
+              e.stopPropagation()
+              ensureAudio()
+              gameEngine.restart()
+            }}
+            aria-label="Restart Round"
+            title="Restart Round (R)"
+          >
+            ↻
+          </button>
+        </>
       )}
 
       <button

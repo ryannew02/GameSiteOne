@@ -9,7 +9,7 @@
   padding-right: var(--safe-right);
 }
 
-.pause-btn, .mute-btn {
+.pause-btn, .restart-icon-btn, .mute-btn {
   position: absolute;
   z-index: 20;
   background: rgba(0, 0, 0, 0.5);
@@ -33,18 +33,24 @@
   left: calc(16px + var(--safe-left));
 }
 
+.restart-icon-btn {
+  top: calc(16px + var(--safe-top));
+  left: calc(68px + var(--safe-left));
+  font-size: 1.35rem;
+}
+
 .mute-btn {
   top: calc(16px + var(--safe-top));
   right: calc(16px + var(--safe-right));
   font-size: 1.3rem;
 }
 
-.pause-btn:hover, .mute-btn:hover {
+.pause-btn:hover, .restart-icon-btn:hover, .mute-btn:hover {
   background: rgba(0, 0, 0, 0.72);
   transform: scale(1.08);
 }
 
-.pause-btn:active, .mute-btn:active {
+.pause-btn:active, .restart-icon-btn:active, .mute-btn:active {
   transform: scale(0.92);
 }
 

@@ -117,22 +117,10 @@
   animation: fadeInUp 0.25s ease-out;
 }
 
-.pause-content { text-align: center; padding: 2rem; }
-.pause-content h2 { font-size: clamp(2rem, 6vw, 3rem); font-weight: 700; margin-bottom: 0.75rem; }
-.pause-hint { font-size: 1rem; color: rgba(255, 255, 255, 0.45); animation: pulse 2s ease-in-out infinite; }
-
-.game-over-overlay {
-  z-index: 45;
-  background: rgba(10, 10, 26, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  animation: fadeInUp 0.3s ease-out;
-}
-
-.game-over-card {
+.pause-card, .game-over-card {
   text-align: center;
   background: rgba(15, 15, 35, 0.92);
-  padding: clamp(24px, 5vw, 40px);
+  padding: clamp(24px, 5vw, 38px);
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
@@ -140,6 +128,20 @@
   min-width: 280px;
   cursor: default;
   animation: scaleIn 0.25s ease-out;
+}
+
+.pause-card h2 {
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  font-weight: 800;
+  margin-bottom: 1.25rem;
+}
+
+.game-over-overlay {
+  z-index: 45;
+  background: rgba(10, 10, 26, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: fadeInUp 0.3s ease-out;
 }
 
 .game-over-title {
@@ -160,10 +162,42 @@
 .cooldown-bar { width: 100%; height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; margin-bottom: 1rem; overflow: hidden; }
 .cooldown-fill { height: 100%; background: linear-gradient(90deg, var(--accent-start), var(--accent-end)); border-radius: 2px; }
 
-.restart-btn { padding: 15px 48px; font-size: clamp(1rem, 3vw, 1.2rem); letter-spacing: 0.05em; min-height: 52px; box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3); }
+.overlay-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.restart-btn { padding: 14px 44px; font-size: clamp(1rem, 3vw, 1.15rem); letter-spacing: 0.05em; min-height: 50px; width: 100%; box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3); }
 .restart-btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.02); }
 .restart-btn:active:not(:disabled) { transform: scale(0.96); }
 .restart-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.secondary-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 28px;
+  border-radius: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.secondary-btn:hover { background: rgba(255, 255, 255, 0.15); }
+.secondary-btn:active { transform: scale(0.97); }
+
+.ghost-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ghost-btn:hover { color: white; }
+
 .tap-hint { margin-top: 1rem; font-size: 0.8rem; color: rgba(255, 255, 255, 0.35); }
 
 .error-overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 9999; background: rgba(10, 10, 26, 0.95); backdrop-filter: blur(12px); }
