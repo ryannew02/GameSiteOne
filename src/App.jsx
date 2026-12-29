@@ -1,6 +1,9 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useReducer, useState, useRef, useEffect, useCallback } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { C } from './game/constants.js'
+import { storage } from './game/storage.js'
+import { getTheme } from './game/themes.js'
+import { PHASES, createInitialAppState, gameReducer } from './game/reducer.js'
 import {
   ensureAudio,
   playPlace,
@@ -9,226 +12,136 @@ import {
   toggleMute,
   getMuteState,
 } from './game/audio.js'
+import { useGameControls } from './hooks/useGameControls.js'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import HUD from './components/HUD.jsx'
 import GameOverlays from './components/GameOverlays.jsx'
 import TowerScene from './components/TowerScene.jsx'
 
-const STORAGE_KEY_BEST = 'tower_best'
-
-function readBestScore() {
-  try {
-    return parseInt(localStorage.getItem(STORAGE_KEY_BEST) || '0', 10) || 0
-  } catch {
-    return 0
-  }
-}
-
 export default function App() {
-  const [gameKey, setGameKey] = useState(0)
-  const [started, setStarted] = useState(false)
-  const [over, setOver] = useState(false)
-  const [paused, setPaused] = useState(false)
-  const [score, setScore] = useState(0)
-  const [blocksBuilt, setBlocksBuilt] = useState(0)
-  const [bestScore, setBestScore] = useState(readBestScore)
-  const [streak, setStreak] = useState(0)
-  const [maxCombo, setMaxCombo] = useState(0)
+  const [state, dispatch] = useReducer(gameReducer, null, () =>
+    createInitialAppState({
+      bestScore: storage.getBestScore(),
+      themeId: storage.getThemeId(),
+    }),
+  )
+
   const [showPerfect, setShowPerfect] = useState(false)
   const [isMuted, setIsMuted] = useState(getMuteState)
   const [shake, setShake] = useState(null)
-  const [cooldownMs, setCooldownMs] = useState(0)
   const [webglLost, setWebglLost] = useState(false)
 
   const dropActionRef = useRef(null)
   const perfectTimerRef = useRef(null)
   const canvasElRef = useRef(null)
+  const theme = getTheme(state.themeId)
 
-  useEffect(() => {
-    return () => clearTimeout(perfectTimerRef.current)
-  }, [])
-
-  // Smoothly animate the restart cooldown bar on Game Over
-  useEffect(() => {
-    if (!over) {
-      setCooldownMs(0)
-      return
-    }
-    const endAt = performance.now() + C.RESTART_COOLDOWN_MS
-    setCooldownMs(C.RESTART_COOLDOWN_MS)
-
-    let rafId = 0
-    const tick = () => {
-      const remaining = Math.max(0, endAt - performance.now())
-      setCooldownMs(remaining)
-      if (remaining > 0) rafId = requestAnimationFrame(tick)
-    }
-    rafId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafId)
-  }, [over])
-
-  // Auto-pause when tab is backgrounded
-  useEffect(() => {
-    const onVisChange = () => {
-      if (document.hidden && started && !over) setPaused(true)
-    }
-    document.addEventListener('visibilitychange', onVisChange)
-    return () => document.removeEventListener('visibilitychange', onVisChange)
-  }, [started, over])
-
-  // Clean up WebGL context listeners on unmount
   useEffect(() => {
     return () => {
+      clearTimeout(perfectTimerRef.current)
       const el = canvasElRef.current
-      if (!el) return
-      el.removeEventListener('webglcontextlost', el._onLost)
-      el.removeEventListener('webglcontextrestored', el._onRestored)
+      if (el) {
+        el.removeEventListener('webglcontextlost', el._onLost)
+        el.removeEventListener('webglcontextrestored', el._onRestored)
+      }
     }
-  }, [])
-
-  const initAudio = useCallback(() => {
-    ensureAudio()
-  }, [])
-
-  const triggerShake = useCallback((heavy) => {
-    setShake({ heavy, ts: Date.now() })
   }, [])
 
   const handleStart = useCallback(() => {
-    initAudio()
-    setStarted(true)
-    setOver(false)
-    setPaused(false)
-  }, [initAudio])
+    ensureAudio()
+    dispatch({ type: 'START_GAME' })
+  }, [])
 
   const handleRestart = useCallback(() => {
-    if (cooldownMs > 0) return
-    initAudio()
+    ensureAudio()
     clearTimeout(perfectTimerRef.current)
-    setGameKey((k) => k + 1)
-    setScore(0)
-    setBlocksBuilt(0)
-    setStreak(0)
-    setMaxCombo(0)
     setShowPerfect(false)
-    setOver(false)
-    setPaused(false)
-    setStarted(true)
-  }, [cooldownMs, initAudio])
+    dispatch({ type: 'RESTART' })
+  }, [])
 
-  const handleCanvasTap = useCallback(() => {
-    initAudio()
-    if (started && !over && !paused) {
+  const handleDrop = useCallback(() => {
+    ensureAudio()
+    if (state.phase === PHASES.PLAYING) {
       dropActionRef.current?.()
     }
-  }, [started, over, paused, initAudio])
+  }, [state.phase])
 
-  // Keyboard controls: Space/Enter to start/drop/restart, Escape/P to pause
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.code === 'Escape' || e.code === 'KeyP') {
-        if (started && !over) {
-          e.preventDefault()
-          setPaused((p) => !p)
-        }
-        return
+  const handleTogglePause = useCallback(() => dispatch({ type: 'TOGGLE_PAUSE' }), [])
+  const handlePause = useCallback(() => dispatch({ type: 'PAUSE' }), [])
+  const handleResume = useCallback(() => dispatch({ type: 'RESUME' }), [])
+
+  const { cooldownMs } = useGameControls({
+    phase: state.phase,
+    onStart: handleStart,
+    onDrop: handleDrop,
+    onRestart: handleRestart,
+    onTogglePause: handleTogglePause,
+    onPause: handlePause,
+  })
+
+  const handleBlockPlaced = useCallback(
+    ({ score, blocksBuilt, isPerfect, streak, didSlice, isHeavySlice }) => {
+      dispatch({ type: 'BLOCK_PLACED', score, blocksBuilt, isPerfect, streak })
+      playPlace(isPerfect, streak)
+
+      if (isPerfect) {
+        setShowPerfect(true)
+        clearTimeout(perfectTimerRef.current)
+        perfectTimerRef.current = setTimeout(() => setShowPerfect(false), 1200)
+      } else if (didSlice) {
+        playSlice()
+        if (isHeavySlice) setShake({ heavy: false, ts: Date.now() })
       }
-      if (e.code !== 'Space' && e.code !== 'Enter') return
-      e.preventDefault()
-
-      if (!started && !over) {
-        handleStart()
-      } else if (over) {
-        handleRestart()
-      } else if (!paused) {
-        handleCanvasTap()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [started, over, paused, handleStart, handleRestart, handleCanvasTap])
-
-  const handleScoreChange = useCallback((newScore, built) => {
-    setScore(newScore)
-    setBlocksBuilt(built)
-  }, [])
-
-  const handlePlace = useCallback((isPerfect, nextStreak) => {
-    playPlace(isPerfect, nextStreak)
-    setStreak(nextStreak)
-    if (isPerfect) {
-      setMaxCombo((prev) => Math.max(prev, nextStreak))
-    }
-  }, [])
-
-  const handlePerfectDrop = useCallback(() => {
-    setShowPerfect(true)
-    clearTimeout(perfectTimerRef.current)
-    perfectTimerRef.current = setTimeout(() => setShowPerfect(false), 1200)
-  }, [])
-
-  const handleSlice = useCallback(
-    (isHeavy) => {
-      playSlice()
-      if (isHeavy) triggerShake(false)
     },
-    [triggerShake],
+    [],
   )
 
   const handleGameOver = useCallback(
-    (finalScore, built) => {
-      setScore(finalScore)
-      setBlocksBuilt(built)
-      setOver(true)
-      setPaused(false)
+    (finalScore, blocksBuilt) => {
+      dispatch({ type: 'GAME_OVER', score: finalScore, blocksBuilt })
+      if (finalScore > state.bestScore) storage.setBestScore(finalScore)
       playGameOver()
-      triggerShake(true)
-      setBestScore((prev) => {
-        if (finalScore <= prev) return prev
-        try {
-          localStorage.setItem(STORAGE_KEY_BEST, String(finalScore))
-        } catch {
-          // Ignore storage errors
-        }
-        return finalScore
-      })
+      setShake({ heavy: true, ts: Date.now() })
     },
-    [triggerShake],
+    [state.bestScore],
   )
 
+  const handleSelectTheme = useCallback((themeId) => {
+    storage.setThemeId(themeId)
+    dispatch({ type: 'SET_THEME', themeId })
+  }, [])
+
   const handleMuteToggle = useCallback(() => {
-    initAudio()
+    ensureAudio()
     setIsMuted(toggleMute())
-  }, [initAudio])
+  }, [])
 
   return (
     <ErrorBoundary>
       <div className="game-container">
         <GameOverlays
           webglLost={webglLost}
-          started={started}
-          over={over}
-          paused={paused}
-          score={score}
-          bestScore={bestScore}
-          maxCombo={maxCombo}
-          blocksBuilt={blocksBuilt}
+          phase={state.phase}
+          score={state.score}
+          bestScore={state.bestScore}
+          maxCombo={state.maxCombo}
+          blocksBuilt={state.blocksBuilt}
+          themeId={state.themeId}
           cooldownMs={cooldownMs}
           onStart={handleStart}
-          onResume={() => setPaused(false)}
+          onResume={handleResume}
           onRestart={handleRestart}
-          onInitAudio={initAudio}
+          onSelectTheme={handleSelectTheme}
+          onInitAudio={ensureAudio}
         />
 
         <HUD
-          started={started}
-          over={over}
-          paused={paused}
-          score={score}
-          streak={streak}
+          phase={state.phase}
+          score={state.score}
+          streak={state.streak}
           showPerfect={showPerfect}
           isMuted={isMuted}
-          onTogglePause={() => setPaused((p) => !p)}
+          onTogglePause={handleTogglePause}
           onToggleMute={handleMuteToggle}
         />
 
@@ -238,32 +151,26 @@ export default function App() {
           camera={{ position: C.CAMERA_POS, fov: C.CAMERA_FOV }}
           gl={{ antialias: true, alpha: false, powerPreference: 'default' }}
           className="game-canvas"
-          onPointerDown={handleCanvasTap}
+          onPointerDown={handleDrop}
           onCreated={({ gl }) => {
             const el = gl.domElement
-            const onLost = (e) => {
+            el._onLost = (e) => {
               e.preventDefault()
               setWebglLost(true)
             }
-            const onRestored = () => window.location.reload()
-            el._onLost = onLost
-            el._onRestored = onRestored
-            el.addEventListener('webglcontextlost', onLost)
-            el.addEventListener('webglcontextrestored', onRestored)
+            el._onRestored = () => window.location.reload()
+            el.addEventListener('webglcontextlost', el._onLost)
+            el.addEventListener('webglcontextrestored', el._onRestored)
             canvasElRef.current = el
           }}
         >
           <TowerScene
-            key={gameKey}
-            started={started}
-            paused={paused}
-            over={over}
+            key={state.gameKey}
+            phase={state.phase}
+            theme={theme}
             shake={shake}
             dropActionRef={dropActionRef}
-            onScoreChange={handleScoreChange}
-            onPerfectDrop={handlePerfectDrop}
-            onPlace={handlePlace}
-            onSlice={handleSlice}
+            onBlockPlaced={handleBlockPlaced}
             onGameOver={handleGameOver}
           />
         </Canvas>

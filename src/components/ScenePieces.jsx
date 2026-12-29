@@ -7,7 +7,7 @@ import { C } from '../game/constants.js'
 // so zero per-block geometries are allocated or leaked.
 const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1)
 
-export function Platform() {
+export function Platform({ color = '#2C3E50' }) {
   return (
     <mesh
       geometry={UNIT_BOX}
@@ -16,12 +16,12 @@ export function Platform() {
       castShadow
       receiveShadow
     >
-      <meshStandardMaterial color="#2C3E50" roughness={0.55} metalness={0.25} />
+      <meshStandardMaterial color={color} roughness={0.55} metalness={0.25} />
     </mesh>
   )
 }
 
-export function Tower({ blocks, comboGlow, comboLevel }) {
+export function Tower({ blocks, colorFn, comboGlow, comboLevel }) {
   const glowMatRef = useRef()
   const elapsedRef = useRef(0)
 
@@ -52,7 +52,11 @@ export function Tower({ blocks, comboGlow, comboLevel }) {
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial color={b.color} roughness={0.32} metalness={0.1} />
+          <meshStandardMaterial
+            color={colorFn ? colorFn(i) : b.color}
+            roughness={0.32}
+            metalness={0.1}
+          />
         </mesh>
       ))}
       {comboGlow && lastBlock && (

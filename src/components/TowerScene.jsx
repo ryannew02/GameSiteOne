@@ -1,8 +1,7 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { OrbitControls } from '@react-three/drei'
-import * as THREE from 'three'
-import { C, blockY, hslColor } from '../game/constants.js'
+import { C, blockY } from '../game/constants.js'
+import { PHASES } from '../game/reducer.js'
 import {
   createInitialBlocks,
   getAxisForLayer,
@@ -10,130 +9,18 @@ import {
   getSwingRange,
   resolveDrop,
 } from '../game/logic.js'
+import { DynamicBackground, CameraRig, SceneLights } from './SceneEnvironment.jsx'
 import { Platform, Tower, MovingBlock, FallingPiece, PerfectPulse } from './ScenePieces.jsx'
 
-const prefersReducedMotion =
-  typeof window !== 'undefined' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-function DynamicBackground({ blockCount }) {
-  const { scene } = useThree()
-  const bgColor = useMemo(() => {
-    const hue = (220 + Math.floor(blockCount / 10) * 25) % 360
-    return new THREE.Color(`hsl(${hue}, 58%, 11%)`)
-  }, [blockCount])
-
-  useEffect(() => {
-    scene.background = bgColor
-  }, [scene, bgColor])
-
-  return null
-}
-
-/**
- * Smoothly tracks tower height and applies non-drifting additive camera shake.
- */
-function CameraRig({ towerHeight, started, shake }) {
-  const { camera } = useThree()
-  const basePosRef = useRef(new THREE.Vector3(...C.CAMERA_POS))
-  const lookTargetRef = useRef(new THREE.Vector3(0, 1, 0))
-  const shakeStartRef = useRef(null)
-  const shakeHeavyRef = useRef(false)
-
-  useEffect(() => {
-    camera.position.set(...C.CAMERA_POS)
-    camera.lookAt(0, 0.5, 0)
-  }, [camera])
-
-  useEffect(() => {
-    if (!shake || prefersReducedMotion) return
-    shakeStartRef.current = performance.now()
-    shakeHeavyRef.current = Boolean(shake.heavy)
-  }, [shake])
-
-  useFrame((_, rawDelta) => {
-    if (!started) return
-    const delta = Math.min(rawDelta, 0.05)
-    const desiredCamY = C.CAMERA_POS[1] + Math.max(0, towerHeight - 1.5)
-    const desiredTargetY = Math.max(0.5, towerHeight - 0.5)
-
-    const lerpFactor = 1 - Math.exp(-5 * delta)
-    basePosRef.current.x = THREE.MathUtils.lerp(basePosRef.current.x, C.CAMERA_POS[0], lerpFactor)
-    basePosRef.current.y = THREE.MathUtils.lerp(basePosRef.current.y, desiredCamY, lerpFactor)
-    basePosRef.current.z = THREE.MathUtils.lerp(basePosRef.current.z, C.CAMERA_POS[2], lerpFactor)
-    lookTargetRef.current.y = THREE.MathUtils.lerp(lookTargetRef.current.y, desiredTargetY, lerpFactor)
-
-    let offsetX = 0
-    let offsetY = 0
-    if (shakeStartRef.current !== null && !prefersReducedMotion) {
-      const elapsed = performance.now() - shakeStartRef.current
-      const duration = 350
-      if (elapsed >= duration) {
-        shakeStartRef.current = null
-      } else {
-        const decay = 1 - elapsed / duration
-        const amp = shakeHeavyRef.current ? 0.35 : 0.14
-        offsetX = Math.sin(elapsed * 0.055) * amp * decay
-        offsetY = Math.cos(elapsed * 0.075) * amp * decay * 0.6
-      }
-    }
-
-    camera.position.set(
-      basePosRef.current.x + offsetX,
-      basePosRef.current.y + offsetY,
-      basePosRef.current.z,
-    )
-    camera.lookAt(lookTargetRef.current)
-  })
-
-  return null
-}
-
-function KeyLight({ towerHeight }) {
-  const lightRef = useRef()
-  const targetObj = useMemo(() => new THREE.Object3D(), [])
-
-  useEffect(() => {
-    targetObj.position.set(0, towerHeight, 0)
-    targetObj.updateMatrixWorld()
-    if (lightRef.current) {
-      lightRef.current.target = targetObj
-    }
-  }, [towerHeight, targetObj])
-
-  return (
-    <>
-      <primitive object={targetObj} />
-      <directionalLight
-        ref={lightRef}
-        position={[10, 18 + towerHeight, 10]}
-        intensity={1.25}
-        castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
-        shadow-camera-far={50}
-        shadow-camera-left={-10}
-        shadow-camera-right={10}
-        shadow-camera-top={10}
-        shadow-camera-bottom={-10}
-      />
-    </>
-  )
-}
-
 export default function TowerScene({
-  started,
-  paused,
-  over,
+  phase,
+  theme,
   shake,
   dropActionRef,
-  onScoreChange,
-  onPerfectDrop,
-  onPlace,
-  onSlice,
+  onBlockPlaced,
   onGameOver,
 }) {
-  const [blocks, setBlocks] = useState(createInitialBlocks)
+  const [blocks, setBlocks] = useState(() => createInitialBlocks(theme.blockColor))
   const [falling, setFalling] = useState([])
   const [perfectPulse, setPerfectPulse] = useState(null)
   const [streak, setStreak] = useState(0)
@@ -153,6 +40,11 @@ export default function TowerScene({
     }
   }, [])
 
+  const isTitle = phase === PHASES.TITLE
+  const isPlaying = phase === PHASES.PLAYING
+  const isPaused = phase === PHASES.PAUSED
+  const isOver = phase === PHASES.GAME_OVER
+
   const topBlock = blocks[blocks.length - 1]
   const nextLayerIndex = blocks.length
   const nextAxis = getAxisForLayer(nextLayerIndex)
@@ -166,7 +58,7 @@ export default function TowerScene({
   }, [])
 
   const handleDrop = useCallback(() => {
-    if (!started || paused || over) return
+    if (!isPlaying) return
 
     const result = resolveDrop({
       blocks,
@@ -174,12 +66,12 @@ export default function TowerScene({
       axis: nextAxis,
       streak,
       score: scoreRef.current,
+      colorFn: theme.blockColor,
     })
 
     if (result.overhangPiece) {
       pieceSeqRef.current += 1
-      const pieceWithId = { ...result.overhangPiece, id: pieceSeqRef.current }
-      setFalling((prev) => [...prev, pieceWithId])
+      setFalling((prev) => [...prev, { ...result.overhangPiece, id: pieceSeqRef.current }])
     }
 
     if (result.isGameOver) {
@@ -193,11 +85,16 @@ export default function TowerScene({
     setStreak(result.newStreak)
     setDir((d) => -d)
 
-    onScoreChange(result.newScore, updatedBlocks.length - 1)
-    onPlace(result.isPerfect, result.newStreak)
+    onBlockPlaced({
+      score: result.newScore,
+      blocksBuilt: updatedBlocks.length - 1,
+      isPerfect: result.isPerfect,
+      streak: result.newStreak,
+      didSlice: Boolean(result.overhangPiece),
+      isHeavySlice: result.isHeavySlice,
+    })
 
     if (result.isPerfect) {
-      onPerfectDrop(result.newStreak)
       setPerfectPulse({
         id: Date.now(),
         x: result.placedBlock.x,
@@ -214,22 +111,8 @@ export default function TowerScene({
         clearTimeout(comboTimerRef.current)
         comboTimerRef.current = setTimeout(() => setComboGlow(false), 850)
       }
-    } else if (result.overhangPiece) {
-      onSlice(result.isHeavySlice)
     }
-  }, [
-    started,
-    paused,
-    over,
-    blocks,
-    nextAxis,
-    streak,
-    onScoreChange,
-    onPerfectDrop,
-    onPlace,
-    onSlice,
-    onGameOver,
-  ])
+  }, [isPlaying, blocks, nextAxis, streak, theme, onBlockPlaced, onGameOver])
 
   useEffect(() => {
     dropActionRef.current = handleDrop
@@ -240,15 +123,11 @@ export default function TowerScene({
 
   return (
     <>
-      <ambientLight intensity={0.45} />
-      <hemisphereLight args={['#b8d8ff', '#1a1a2e', 0.6]} />
-      <KeyLight towerHeight={towerHeight} />
-      <pointLight position={[-10, 10 + towerHeight, -10]} intensity={0.5} color="#4ECDC4" />
+      <SceneLights theme={theme} towerHeight={towerHeight} />
+      <DynamicBackground theme={theme} blockCount={blocks.length - 1} />
+      <CameraRig towerHeight={towerHeight} active={!isTitle} shake={shake} />
 
-      <DynamicBackground blockCount={blocks.length - 1} />
-      <CameraRig towerHeight={towerHeight} started={started} shake={shake} />
-
-      {!started && !over && (
+      {isTitle && (
         <OrbitControls
           enableZoom={false}
           enablePan={false}
@@ -259,20 +138,21 @@ export default function TowerScene({
         />
       )}
 
-      <Platform />
+      <Platform color={theme.platformColor} />
       <Tower
         blocks={blocks}
+        colorFn={theme.blockColor}
         comboGlow={comboGlow}
         comboLevel={comboGlow ? Math.min(streak - C.COMBO_THRESHOLD + 1, 5) : 0}
       />
 
       {falling.map((piece) => (
-        <FallingPiece key={piece.id} piece={piece} paused={paused} onComplete={removeFalling} />
+        <FallingPiece key={piece.id} piece={piece} paused={isPaused} onComplete={removeFalling} />
       ))}
 
-      {perfectPulse && <PerfectPulse pulse={perfectPulse} paused={paused} />}
+      {perfectPulse && <PerfectPulse pulse={perfectPulse} paused={isPaused} />}
 
-      {started && !over && (
+      {(isPlaying || isPaused) && (
         <MovingBlock
           key={nextLayerIndex}
           baseX={topBlock.x}
@@ -280,13 +160,13 @@ export default function TowerScene({
           baseZ={topBlock.z}
           w={topBlock.w}
           d={topBlock.d}
-          color={hslColor(nextLayerIndex)}
+          color={theme.blockColor(nextLayerIndex)}
           axis={nextAxis}
           dir={dir}
           range={swingRange}
           speedMult={speedMult}
-          paused={paused}
-          done={over}
+          paused={isPaused}
+          done={isOver}
           movingPosRef={movingPosRef}
         />
       )}

@@ -1,9 +1,20 @@
 import { C, blockY, hslColor } from './constants.js'
 
 /**
+ * @typedef {Object} TowerBlock
+ * @property {number} x
+ * @property {number} y
+ * @property {number} z
+ * @property {number} w
+ * @property {number} h
+ * @property {number} d
+ * @property {string} color
+ */
+
+/**
  * Returns the initial tower containing the starting base block.
  */
-export function createInitialBlocks() {
+export function createInitialBlocks(colorFn = hslColor) {
   return [
     {
       x: 0,
@@ -12,7 +23,7 @@ export function createInitialBlocks() {
       w: C.INITIAL_WIDTH,
       h: C.BLOCK_HEIGHT,
       d: C.INITIAL_DEPTH,
-      color: hslColor(0),
+      color: colorFn(0),
     },
   ]
 }
@@ -44,11 +55,11 @@ export function getSwingRange(prevBlock, axis) {
  * Computes whether a drop is a perfect snap, partial slice, or game-over miss,
  * along with the resulting block, falling overhang piece, streak, and score.
  */
-export function resolveDrop({ blocks, movingPos, axis, streak, score }) {
+export function resolveDrop({ blocks, movingPos, axis, streak, score, colorFn = hslColor }) {
   const prev = blocks[blocks.length - 1]
   const layerIndex = blocks.length
   const y = blockY(layerIndex)
-  const color = hslColor(layerIndex)
+  const color = colorFn(layerIndex)
 
   const prevCenter = prev[axis]
   const prevSize = axis === 'x' ? prev.w : prev.d

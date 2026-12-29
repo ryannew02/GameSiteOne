@@ -1,10 +1,9 @@
 import React from 'react'
 import { C } from '../game/constants.js'
+import { PHASES } from '../game/reducer.js'
 
 export default function HUD({
-  started,
-  over,
-  paused,
+  phase,
   score,
   streak,
   showPerfect,
@@ -13,10 +12,12 @@ export default function HUD({
   onToggleMute,
 }) {
   const stopPointer = (e) => e.stopPropagation()
+  const isPlaying = phase === PHASES.PLAYING
+  const isPaused = phase === PHASES.PAUSED
 
   return (
     <div className="game-ui">
-      {started && !over && (
+      {(isPlaying || isPaused) && (
         <button
           className="pause-btn"
           onPointerDown={stopPointer}
@@ -24,9 +25,9 @@ export default function HUD({
             e.stopPropagation()
             onTogglePause()
           }}
-          aria-label={paused ? 'Resume' : 'Pause'}
+          aria-label={isPaused ? 'Resume' : 'Pause'}
         >
-          {paused ? '▶' : '⏸'}
+          {isPaused ? '▶' : '⏸'}
         </button>
       )}
 
@@ -42,17 +43,17 @@ export default function HUD({
         {isMuted ? '🔇' : '🔊'}
       </button>
 
-      {started && !over && !paused && <div className="score-display">{score}</div>}
+      {isPlaying && <div className="score-display">{score}</div>}
 
-      {started && !over && !paused && streak >= 2 && (
+      {isPlaying && streak >= 2 && (
         <div className="combo-text">{streak}× COMBO!</div>
       )}
 
-      {showPerfect && !paused && !over && (
+      {isPlaying && showPerfect && (
         <div className="perfect-text">PERFECT! +{C.PERFECT_SCORE}</div>
       )}
 
-      {started && !over && !paused && (
+      {isPlaying && (
         <div className="instructions">Tap or press Space to place block</div>
       )}
     </div>
