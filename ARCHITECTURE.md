@@ -19,15 +19,16 @@ Read this **once** instead of scanning source files. Only open a file you are ac
 - **Pure `game/` folders**: no `react`, `react-dom`, `three`, or DOM imports (except `AudioContext` in `audio.ts` and storage in `storage.ts`).
 - **CSS isolation**: scope every rule under `.proj-<slug>`; never write `html`, `body`, `#root`, or `:root`.
 - **Banned patterns**: `: any`, `as any`, `@ts-ignore`, `@ts-expect-error`, `* 0.016`, external CDN URLs, or the word **`localStorage`** anywhere outside `storage.ts` / `*.test.ts` (even in comments).
-- **Strict TS/ESLint**: `noUncheckedIndexedAccess: true` (narrow array/grid lookups), `noUnusedParameters: true`, `prefer-const`, explicit `.ts`/`.tsx` relative imports, no synchronous `setState` inside `useEffect`.
+- **Strict TS/ESLint**: `noUncheckedIndexedAccess: true` (narrow array/grid lookups), `noUnusedParameters: true`, `prefer-const`, explicit `.ts`/`.tsx` relative imports, no synchronous `setState` inside `useEffect`, **no `ref.current` or `performance.now()` reads during render** (`react-hooks/refs`, `react-hooks/purity`), and **no ternary used as a statement** (use `if/else`, `@typescript-eslint/no-unused-expressions`).
+- **Canvas2D rendering**: redraw inside a `requestAnimationFrame` loop (or engine subscription), never a `[size]`-only `useEffect`.
 
 ## 3. Shared Menu & Exit-Path Contract (Match Tower Builder)
-1. **Title (`z-index: 50`)**: title, subtitle, live persisted settings pickers, best stats, `▶ Start`.
+1. **Title (`z-index: 50`)**: title, subtitle, live persisted settings pickers, best stats, `▶ Start`. Put in `Overlays.tsx` (do **not** duplicate a separate `TitleScreen.tsx`); clicking outside the card must **not** start the game.
 2. **HUD**: icon buttons `⏸`/`▶`, `↻`, `🔊`/`🔇` with `stopPropagation()` on `onPointerDown` + `onClick`, `aria-label`, and `title`.
-3. **Pause & Settings (`z-index: 40`)**: backdrop click resumes; card stops propagation; live settings/mute, `▶ Resume`, `↻ Restart Map/Battle`, `⌂ Title Screen` (`returnToTitle()`), hint text.
-4. **Victory / Game Over / Defeat (`z-index: 45`)**: stats grid (Best highlighted), `400ms` restart cooldown bar (`RESTART_COOLDOWN_MS = 400`, button disabled while cooling), replay (`+ ∞ Continue Endless` in TD), `⌂ Title Screen`.
-5. **Keys & Lifecycle**: `Escape` clears active selection first else toggles pause; `P` toggles pause; `R` (no `Ctrl`/`Cmd`/`Alt`) restarts; `Space`/`Enter` triggers primary action; auto-pause on `document.hidden` and on React unmount (cancel RAF).
-6. **Engine rule**: `pause()` freezes `tick()`; `restart()` & `returnToTitle()` preserve best stats + settings; mid-game `selectMap()` resets to `'title'` (no stale entities on new roads).
+3. **Pause & Settings (`z-index: 40`)**: backdrop click resumes; card stops propagation; live settings/mute, `▶ Resume`, `↻ Restart Map/Battle`, `⌂ Title Screen` (**calls `engine.returnToTitle()`, never `navigate('/games')`**), hint text.
+4. **Victory / Game Over / Defeat (`z-index: 45`)**: stats grid (Best highlighted), `400ms` restart cooldown bar (`RESTART_COOLDOWN_MS = 400` in React state driven by `useEffect` depending on `[phase]`, button disabled while cooling), replay (`+ ∞ Continue Endless` in TD), `⌂ Title Screen` (`engine.returnToTitle()`).
+5. **Keys & Lifecycle**: `Escape` clears active selection first else toggles pause; `P` toggles pause; `R` (no `Ctrl`/`Cmd`/`Alt`) restarts; `Space`/`Enter` triggers primary action; gate `1`–`4`/`U`/`S` shortcuts to active play; auto-pause on `document.hidden` and on React unmount (cancel RAF).
+6. **Engine rule**: `pause()` freezes `tick()`; `restart()` & `returnToTitle()` preserve best stats + settings; mid-game `selectMap()` resets to `'title'` (no stale entities on new roads). `#floating-back-btn` (`← Games`) handles leaving the game to `#/games`.
 
 ## 4. Game 1: Tower Defense (`src/projects/tower-defense/`) — `T01`–`T08` DONE
 **Do NOT rewrite `game/` files below — build UI/hooks on top of these exact exports.**
@@ -36,8 +37,8 @@ Read this **once** instead of scanning source files. Only open a file you are ac
 |---|---:|---|
 | `game/constants.ts` | 13 | `GRID_COLS=12`, `GRID_ROWS=8`, `START_GOLD=140`, `START_LIVES=20`, `SELL_REFUND_RATIO=0.7`, `MAX_TOWER_LEVEL=3`, `EARLY_WAVE_BONUS_GOLD=20`, `TOTAL_CAMPAIGN_WAVES=12`, `RESTART_COOLDOWN_MS=400` |
 | `game/types.ts` | 187 | `TdPhase`, `TowerTypeId`, `EnemyTypeId`, `TargetPriority`, `GridCoord`, `MapDefinition`, `TowerDefinition`, `TowerInstance`, `EnemyDefinition`, `EnemyInstance`, `Projectile`, `Particle`, `FloatingText`, `WaveGroup`, `WaveDefinition`, `TdSnapshot`, `TdEvent`, `TdStorage` |
-| `game/maps.ts` | 97 | `MAPS` (`'meadow-bend'`, `'switchback'`, `'citadel-loop'`), `MAP_LIST`, `DEFAULT_MAP_ID`, `TdMapId`, `isValidMapId`, `getMap`, `getMapOrDefault`, `getPathTileSet`, `getTotalPathLength` |
-| `game/towers.ts` | 69 | `TOWERS`, `getTowerStatsForLevel(def, level) -> {damage, range, fireRate}`, `getUpgradeCost(def, level) -> number (-1 max)`, `getSellValue(tower)` |
+| `game/maps.ts` | 97 | `MAPS` (`'meadow-bend'`, `'switchback'`, `'citadel-loop'`), `MAP_LIST`, `DEFAULT_MAP_ID`, **`TdMapId` (NOT in `types.ts`!)**, `isValidMapId`, `getMap`, `getMapOrDefault`, `getPathTileSet`, `getTotalPathLength` |
+| `game/towers.ts` | 69 | `TOWERS`, `getTowerStatsForLevel(def, level) -> {damage, range, fireRate}` (use for UI/range ring, `fireRate` is shots/sec), `getUpgradeCost(def, level) -> number (-1 max)`, `getSellValue(tower)` |
 | `game/waves.ts` | 72 | `ENEMIES`, `getWaveDefinition(waveNumber)` |
 | `game/combat.ts` | 163 | `advanceEnemyAlongPath(enemy, waypoints, dt)`, `pickTarget(tower, enemies, priority)`, `applyProjectileHit(projectile, enemies)` |
 | `game/storage.ts` | 64 | `browserStorage`, `createMemoryStorage(initial?)` (`td_*` keys) |
@@ -62,6 +63,7 @@ Read this **once** instead of scanning source files. Only open a file you are ac
 
 ### Upcoming TD Files (`T09`–`T15`)
 `hooks/useTowerDefense.ts` · `components/canvasDraw.ts` · `components/GameCanvas.tsx` · `components/TopBar.tsx` · `components/BuildBar.tsx` · `components/PauseOverlay.tsx` · `components/Overlays.tsx` · replace `index.tsx` & `styles.css`. (Optional `game/fx.ts` in `T16` to avoid hitting 240L in `engineTick.ts`.)
+> Note: Keep `TASKS.md` checkboxes formatted as `- [x]` (single leading dash, never `-- [x]`), and avoid `navigate('/games/tower-defense/victory')` sub-routes inside fullscreen canvas games.
 
 ## 5. Game 2: Turn-Based Strategy (`src/projects/tactics-strategy/`) — `T23`–`T46`
 Not scaffolded yet (`npm run new:project tactics-strategy games` in `T23`). Scope CSS under `.proj-tactics-strategy`, `ts_*` storage keys, `fullscreen: true`.
