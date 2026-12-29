@@ -1,14 +1,12 @@
 import { defaultBlockColor } from './constants.ts'
-import type { ThemeDefinition, ThemeId } from './types.ts'
+import type { ThemeDefinition } from './types.ts'
 
 /**
- * Data-driven visual theme registry.
- * To add a new theme:
- *   1. Add its ID to `ThemeId` in `src/game/types.ts`
- *   2. Add its entry to `THEMES` below
- * The Title Screen picker and 3D scene pick it up automatically.
+ * 1-File Visual Theme Registry.
+ * To add a new theme, simply add an entry to `THEMES` below.
+ * No other file needs to be edited.
  */
-export const THEMES: Record<ThemeId, ThemeDefinition> = {
+export const THEMES = {
   classic: {
     id: 'classic',
     label: 'Classic',
@@ -31,7 +29,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     skyBaseHue: 265,
     skySaturation: 62,
     skyLightness: 9,
-    blockColor(idx) {
+    blockColor(idx: number) {
       const hue = (180 + idx * 23) % 360
       return `hsl(${hue}, 92%, 58%)`
     },
@@ -46,22 +44,22 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     skyBaseHue: 320,
     skySaturation: 48,
     skyLightness: 12,
-    blockColor(idx) {
+    blockColor(idx: number) {
       const hue = (340 + idx * 11) % 360
       const lightness = 56 + (idx % 5) * 2
       return `hsl(${hue}, 82%, ${lightness}%)`
     },
   },
-}
+} as const satisfies Record<string, ThemeDefinition>
+
+export type ThemeId = keyof typeof THEMES
 
 export const THEME_LIST: readonly ThemeDefinition[] = Object.values(THEMES)
 
-export function isThemeId(value: string): value is ThemeId {
-  return value in THEMES
-}
-
 export function getTheme(themeId: string): ThemeDefinition {
-  return isThemeId(themeId) ? THEMES[themeId] : THEMES.classic
+  return Object.prototype.hasOwnProperty.call(THEMES, themeId)
+    ? THEMES[themeId as ThemeId]
+    : THEMES.classic
 }
 
 export function getSkyColorForBlocks(theme: ThemeDefinition, blockCount: number): string {

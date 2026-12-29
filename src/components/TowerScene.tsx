@@ -1,4 +1,5 @@
 import { OrbitControls } from '@react-three/drei'
+import { FeatureSlots } from '../features/FeatureSlots.tsx'
 import { C, blockY } from '../game/constants.ts'
 import { getAxisForLayer, getSpeedMultiplier, getSwingRange } from '../game/logic.ts'
 import { getGameMode } from '../game/modes.ts'
@@ -6,7 +7,11 @@ import { getTheme } from '../game/themes.ts'
 import type { ShakeTrigger } from '../hooks/useGameControls.ts'
 import { useGameSnapshot } from '../hooks/useGameStore.ts'
 import { DynamicBackground, CameraRig, SceneLights } from './SceneEnvironment.tsx'
-import { Platform, Tower, MovingBlock, FallingPiece, PerfectPulse } from './ScenePieces.tsx'
+import { FallingPiece } from './pieces/FallingPiece.tsx'
+import { MovingBlock } from './pieces/MovingBlock.tsx'
+import { PerfectPulse } from './pieces/PerfectPulse.tsx'
+import { Platform } from './pieces/Platform.tsx'
+import { Tower } from './pieces/Tower.tsx'
 
 export default function TowerScene({ shake }: { shake: ShakeTrigger | null }) {
   const { phase, blocks, falling, perfectPulse, comboGlow, streak, dir, themeId, modeId } =
@@ -73,6 +78,8 @@ export default function TowerScene({ shake }: { shake: ShakeTrigger | null }) {
           done={phase !== 'playing'}
         />
       )}
+
+      <FeatureSlots slot="SceneSlot" />
     </>
   )
 }

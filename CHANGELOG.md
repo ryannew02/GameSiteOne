@@ -1,14 +1,17 @@
 # Changelog
 
-## [0.4.0] — 2026-12-28
+## [0.5.0] — 2026-12-28
 
-### Upgraded (Local-AI First Architecture)
-- **Strict TypeScript migration (`tsconfig.json`, `tsc --noEmit`)**: Migrated entire codebase to `.ts`/`.tsx` with centralized contracts in `src/game/types.ts` (`strict: true`, `noUncheckedIndexedAccess: true`).
-- **Single-source-of-truth headless `GameEngine` (`src/game/engine.ts`)**: Eliminated all duplicated state (`score`, `streak`, `blocks`) and prop drilling across `App`, `TowerScene`, `HUD`, and `GameOverlays` via `useSyncExternalStore` (`src/hooks/useGameStore.ts`) and typed `GameEvent`s.
-- **Game Modes registry (`src/game/modes.ts`)**: Added `Zen`, `Classic`, and `Turbo` (2× score) modes alongside the `Classic` / `Neon` / `Sunset` theme registry, both selectable on the Title Screen and persisted via `src/game/storage.ts`.
-- **Automated architectural guardrails (`scripts/verify-repo.mjs`)**: Hard-enforces <=240 lines/file, pure framework-free `src/game/`, centralized `localStorage`, and blocks R3F anti-patterns inside `npm run check`.
-- **Vitest + headless full-game simulation tests**: Added `src/game/logic.test.ts` and `src/game/engine.test.ts` running end-to-end game playthroughs in Node.
-- **Cline optimization**: Added `.clineignore` (excluding `package-lock.json` and `dist/`), split CSS into `src/styles/{base,hud,overlays}.css`, and added `docs/ARCHITECTURE.md`, `docs/UPGRADE_GUIDE.md`, and `docs/PROMPT_TEMPLATES.md`.
+### Local-AI Extensibility Architecture (Zero-Core-Touch Upgrades)
+- **Feature Plugin System (`src/game/featureTypes.ts`, `src/game/featureRunner.ts`, `src/features/`)**: Self-contained plugins hook into `initialState`, `onRunStart`, `getSwingSpeedMultiplier`, `getScoreBonus`, `onEvent`, namespaced `featureState`, generic `storage.getJson/setJson`, generic `playTone()` SFX, and auto-mounted `HudSlot`, `TitleSlot`, `GameOverSlot`, and `SceneSlot`.
+- **1-File Registries**: `src/game/themes.ts` and `src/game/modes.ts` use `satisfies Record<string, ...>` so adding themes or modes requires editing only 1 file.
+- **Ample File-Size Headroom**: Split `ScenePieces.tsx` into tiny 10–60 line files under `src/components/pieces/` and extracted `src/game/engineTypes.ts` so every core file stays well under the 240-line cap.
+- **AI-Native CLI Tools**: Added `npm run map` (`scripts/repo-map.mjs`) for 1-call repo orientation and `npm run new:feature <slug>` (`scripts/new-feature.mjs`) for 1-command feature scaffolding & auto-registration.
+- **Cline Modular Rules & Slash Workflows**: Replaced single `.clinerules` with `.clinerules/` + `.clinerules/workflows/{add-feature,add-theme,add-mode,fix-bug}.md` and universal `AGENTS.md`.
+- **Stronger Guardrails**: `scripts/verify-repo.mjs` now also blocks `: any`, `as any`, `@ts-ignore`, `@ts-expect-error`, and unregistered feature folders.
+
+## [0.4.0] — 2026-12-28
+- Migrated to strict TypeScript, single-source-of-truth headless `GameEngine`, Vitest, split CSS, and `.clineignore`.
 
 ## [0.3.0] — 2026-12-28
 - Added state reducer, theme registry, ESLint, and initial upgrade guide.

@@ -35,10 +35,25 @@ export const browserStorage: GameStorage = {
   setThemeId: (themeId) => writeRaw(KEYS.THEME_ID, themeId),
   getModeId: () => readRaw(KEYS.MODE_ID, 'classic'),
   setModeId: (modeId) => writeRaw(KEYS.MODE_ID, modeId),
+  getJson<T>(key: string, fallback: T): T {
+    try {
+      const raw = readRaw(`tower_feat_${key}`, '')
+      return raw ? (JSON.parse(raw) as T) : fallback
+    } catch {
+      return fallback
+    }
+  },
+  setJson<T>(key: string, value: T): void {
+    try {
+      writeRaw(`tower_feat_${key}`, JSON.stringify(value))
+    } catch {
+      // Ignore serialization errors
+    }
+  },
 }
 
 /**
- * In-memory storage implementation for deterministic unit and simulation tests.
+ * In-memory storage for deterministic unit & simulation tests.
  */
 export function createMemoryStorage(initial?: Partial<{
   bestScore: number
@@ -50,6 +65,7 @@ export function createMemoryStorage(initial?: Partial<{
   let muted = initial?.muted ?? false
   let themeId = initial?.themeId ?? 'classic'
   let modeId = initial?.modeId ?? 'classic'
+  const jsonMap = new Map<string, unknown>()
 
   return {
     getBestScore: () => bestScore,
@@ -60,5 +76,11 @@ export function createMemoryStorage(initial?: Partial<{
     setThemeId: (t) => { themeId = t },
     getModeId: () => modeId,
     setModeId: (m) => { modeId = m },
+    getJson<T>(key: string, fallback: T): T {
+      return jsonMap.has(key) ? (jsonMap.get(key) as T) : fallback
+    },
+    setJson<T>(key: string, value: T): void {
+      jsonMap.set(key, value)
+    },
   }
 }

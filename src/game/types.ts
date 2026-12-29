@@ -2,10 +2,6 @@ export type Axis = 'x' | 'z'
 
 export type GamePhase = 'title' | 'playing' | 'paused' | 'gameover'
 
-export type ThemeId = 'classic' | 'neon' | 'sunset'
-
-export type ModeId = 'zen' | 'classic' | 'turbo'
-
 export interface TowerBlock {
   x: number
   y: number
@@ -37,7 +33,7 @@ export interface PerfectPulseData {
 }
 
 export interface ThemeDefinition {
-  id: ThemeId
+  id: string
   label: string
   platformColor: string
   rimLightColor: string
@@ -50,7 +46,7 @@ export interface ThemeDefinition {
 }
 
 export interface GameModeDefinition {
-  id: ModeId
+  id: string
   label: string
   description: string
   baseSpeed: number
@@ -86,10 +82,12 @@ export interface GameSnapshot {
   streak: number
   maxCombo: number
   bestScore: number
-  themeId: ThemeId
-  modeId: ModeId
+  themeId: string
+  modeId: string
   muted: boolean
   webglLost: boolean
+  /** Namespaced per-feature state keyed by feature `id`. */
+  featureState: Readonly<Record<string, unknown>>
 }
 
 export type GameEvent =
@@ -97,6 +95,15 @@ export type GameEvent =
   | { type: 'SLICE'; isHeavy: boolean }
   | { type: 'GAME_OVER'; finalScore: number; blocksBuilt: number; isNewBest: boolean }
   | { type: 'UI_CLICK' }
+  | { type: 'FEATURE_EVENT'; featureId: string; name: string; payload?: unknown }
+
+export interface ToneOptions {
+  freq: number
+  endFreq?: number
+  duration?: number
+  type?: OscillatorType
+  volume?: number
+}
 
 export interface GameStorage {
   getBestScore: () => number
@@ -107,4 +114,6 @@ export interface GameStorage {
   setThemeId: (themeId: string) => void
   getModeId: () => string
   setModeId: (modeId: string) => void
+  getJson: <T>(key: string, fallback: T) => T
+  setJson: <T>(key: string, value: T) => void
 }

@@ -1,4 +1,5 @@
 import type React from 'react'
+import { FeatureSlots } from '../features/FeatureSlots.tsx'
 import { ensureAudio } from '../game/audio.ts'
 import { C } from '../game/constants.ts'
 import { gameEngine } from '../game/engine.ts'
@@ -47,16 +48,15 @@ export default function HUD({ showPerfect }: HUDProps) {
       </button>
 
       {isPlaying && <div className="score-display">{score}</div>}
-
       {isPlaying && streak >= 2 && <div className="combo-text">{streak}× COMBO!</div>}
-
       {isPlaying && showPerfect && (
         <div className="perfect-text">
           PERFECT! +{(1 + C.PERFECT_SCORE) * mode.scoreMultiplier}
         </div>
       )}
-
       {isPlaying && <div className="instructions">Tap or press Space to place block</div>}
+
+      <FeatureSlots slot="HudSlot" />
     </div>
   )
 }

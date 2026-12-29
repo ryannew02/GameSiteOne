@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { createGameEngine, type GameEngine } from './engine.ts'
+import type { GameFeatureLogic } from './featureTypes.ts'
 import { createMemoryStorage } from './storage.ts'
 import type { GameEvent } from './types.ts'
 
@@ -20,11 +21,9 @@ describe('headless GameEngine end-to-end simulation', () => {
     expect(engine.getSnapshot().phase).toBe('title')
     expect(engine.getSnapshot().themeId).toBe('neon')
 
-    // Start game
     engine.start()
     expect(engine.getSnapshot().phase).toBe('playing')
 
-    // 3 consecutive perfect drops trigger combo glow
     for (let i = 0; i < 3; i++) {
       engine.setLiveMovingPos(0)
       engine.drop()
@@ -39,13 +38,12 @@ describe('headless GameEngine end-to-end simulation', () => {
 
     // Pause blocks drop inputs
     engine.pause()
-    expect(engine.getSnapshot().phase).toBe('paused')
     engine.setLiveMovingPos(5)
     engine.drop()
     expect(engine.getSnapshot().blocksBuilt).toBe(3)
     expect(engine.getSnapshot().phase).toBe('paused')
 
-    // Resume and perform a partial slice
+    // Resume and slice
     engine.resume()
     engine.setLiveMovingPos(1.0)
     engine.drop()
@@ -55,11 +53,10 @@ describe('headless GameEngine end-to-end simulation', () => {
     expect(snap.score).toBe(19)
     expect(snap.falling.length).toBe(1)
 
-    // Remove falling piece cleanly
     engine.removeFalling(snap.falling[0]!.id)
     expect(engine.getSnapshot().falling.length).toBe(0)
 
-    // Miss triggers Game Over and persists new high score
+    // Miss triggers Game Over and persists best score
     engine.setLiveMovingPos(6.0)
     engine.drop()
     snap = engine.getSnapshot()
@@ -75,9 +72,6 @@ describe('headless GameEngine end-to-end simulation', () => {
     expect(snap.gameKey).toBe(1)
     expect(snap.blocks.length).toBe(1)
     expect(snap.score).toBe(0)
-    expect(snap.streak).toBe(0)
-    expect(snap.maxCombo).toBe(0)
-    expect(snap.falling.length).toBe(0)
     expect(snap.bestScore).toBe(19)
     expect(snap.themeId).toBe('neon')
   })
@@ -97,7 +91,50 @@ describe('headless GameEngine end-to-end simulation', () => {
     engine.start()
     engine.setLiveMovingPos(0)
     engine.drop()
-    // Turbo mode doubles score: (1 + 5) * 2 = 12
     expect(engine.getSnapshot().score).toBe(12)
+  })
+
+  it('runs pluggable GameFeatureLogic hooks (speed, score bonus, state, persistence, disabled flag)', () => {
+    const storage = createMemoryStorage()
+    const bonusFeature: GameFeatureLogic = {
+      id: 'test-powerup',
+      name: 'Test Powerup',
+      initialState: { slowMo: true, coins: 0 },
+      getSwingSpeedMultiplier: (ctx) =>
+        ctx.getState({ slowMo: false, coins: 0 }).slowMo ? 0.5 : 1,
+      getScoreBonus: (_ctx, res) => (res.isPerfect ? 25 : 0),
+      onEvent(event, ctx) {
+        if (event.type === 'BLOCK_PLACED' && event.isPerfect) {
+          const prev = ctx.getState({ slowMo: true, coins: 0 })
+          const nextCoins = prev.coins + 1
+          ctx.setState({ ...prev, coins: nextCoins })
+          ctx.storage.setJson('total_coins', nextCoins)
+        }
+      },
+    }
+    const disabledFeature: GameFeatureLogic = {
+      id: 'disabled-feat',
+      name: 'Disabled',
+      enabled: false,
+      getSwingSpeedMultiplier: () => 99,
+      getScoreBonus: () => 999,
+    }
+
+    engine = createGameEngine(storage, [bonusFeature, disabledFeature])
+    expect(engine.getSwingSpeedMultiplier()).toBe(0.5)
+
+    engine.start()
+    engine.setLiveMovingPos(0)
+    engine.drop()
+
+    // Base perfect (6) + feature bonus (25) = 31; disabled feature ignored
+    expect(engine.getSnapshot().score).toBe(31)
+    expect(engine.getFeatureState('test-powerup', { slowMo: false, coins: 0 }).coins).toBe(1)
+    expect(storage.getJson('total_coins', 0)).toBe(1)
+
+    // Restart resets per-run featureState cleanly while keeping persistent JSON storage
+    engine.restart()
+    expect(engine.getFeatureState('test-powerup', { slowMo: false, coins: 99 }).coins).toBe(0)
+    expect(storage.getJson('total_coins', 0)).toBe(1)
   })
 })

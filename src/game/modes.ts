@@ -1,13 +1,11 @@
-import type { GameModeDefinition, ModeId } from './types.ts'
+import type { GameModeDefinition } from './types.ts'
 
 /**
- * Data-driven game mode registry.
- * To add a new mode:
- *   1. Add its ID to `ModeId` in `src/game/types.ts`
- *   2. Add its entry to `GAME_MODES` below
- * The Title Screen mode picker and GameEngine apply it automatically.
+ * 1-File Game Mode Registry.
+ * To add a new mode, simply add an entry to `GAME_MODES` below.
+ * No other file needs to be edited.
  */
-export const GAME_MODES: Record<ModeId, GameModeDefinition> = {
+export const GAME_MODES = {
   zen: {
     id: 'zen',
     label: 'Zen',
@@ -44,14 +42,14 @@ export const GAME_MODES: Record<ModeId, GameModeDefinition> = {
     comboExpansion: 0.22,
     scoreMultiplier: 2,
   },
-}
+} as const satisfies Record<string, GameModeDefinition>
+
+export type ModeId = keyof typeof GAME_MODES
 
 export const MODE_LIST: readonly GameModeDefinition[] = Object.values(GAME_MODES)
 
-export function isModeId(value: string): value is ModeId {
-  return value in GAME_MODES
-}
-
 export function getGameMode(modeId: string): GameModeDefinition {
-  return isModeId(modeId) ? GAME_MODES[modeId] : GAME_MODES.classic
+  return Object.prototype.hasOwnProperty.call(GAME_MODES, modeId)
+    ? GAME_MODES[modeId as ModeId]
+    : GAME_MODES.classic
 }

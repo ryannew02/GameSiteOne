@@ -1,3 +1,4 @@
+import { FeatureSlots } from '../features/FeatureSlots.tsx'
 import { ensureAudio } from '../game/audio.ts'
 import { C } from '../game/constants.ts'
 import { gameEngine } from '../game/engine.ts'
@@ -10,20 +11,11 @@ interface GameOverlaysProps {
 }
 
 export default function GameOverlays({ cooldownMs }: GameOverlaysProps) {
-  const {
-    webglLost,
-    phase,
-    score,
-    bestScore,
-    maxCombo,
-    blocksBuilt,
-    themeId,
-    modeId,
-  } = useGameSnapshot()
+  const { webglLost, phase, score, bestScore, maxCombo, blocksBuilt, themeId, modeId } =
+    useGameSnapshot()
 
   const activeMode = getGameMode(modeId)
-  const cooldownProgress =
-    ((C.RESTART_COOLDOWN_MS - cooldownMs) / C.RESTART_COOLDOWN_MS) * 100
+  const cooldownProgress = ((C.RESTART_COOLDOWN_MS - cooldownMs) / C.RESTART_COOLDOWN_MS) * 100
 
   return (
     <>
@@ -81,6 +73,8 @@ export default function GameOverlays({ cooldownMs }: GameOverlaysProps) {
               <p className="mode-desc">{activeMode.description}</p>
             </div>
 
+            <FeatureSlots slot="TitleSlot" />
+
             <button
               className="play-btn"
               onClick={(e) => {
@@ -134,6 +128,8 @@ export default function GameOverlays({ cooldownMs }: GameOverlaysProps) {
                 <span className="stat-value">{blocksBuilt}</span>
               </div>
             </div>
+
+            <FeatureSlots slot="GameOverSlot" />
 
             {cooldownMs > 0 && (
               <div className="cooldown-bar">
