@@ -37,6 +37,7 @@ export interface TowerDefinition {
 }
 
 export interface TowerInstance {
+  readonly id: number
   readonly typeId: TowerTypeId
   readonly col: number
   readonly row: number
@@ -70,6 +71,7 @@ export interface EnemyInstance {
   readonly x: number
   readonly y: number
   readonly slowTimer: number
+  readonly slowFactor?: number
 }
 
 // ── Projectile ──────────────────────────────────────────────────
@@ -80,6 +82,7 @@ export interface Projectile {
   readonly row: number
   readonly targetCol: number
   readonly targetRow: number
+  readonly targetEnemyId?: number
   readonly damage: number
   readonly speed: number
   readonly color: string
@@ -133,7 +136,8 @@ export interface TdSnapshot {
   readonly lives: number
   readonly score: number
   readonly wave: number
-  readonly gameSpeed: number
+  readonly isEndless: boolean
+  readonly gameSpeed: 1 | 2
   readonly muted: boolean
   readonly selectedBuildType: TowerTypeId | null
   readonly selectedTowerId: number | null

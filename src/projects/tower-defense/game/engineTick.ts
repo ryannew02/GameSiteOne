@@ -1,147 +1,202 @@
 // src/projects/tower-defense/game/engineTick.ts
 
-import type { TdSnapshot, TdEvent } from './types.ts'
+import { applyProjectileHit, advanceEnemyAlongPath, pickTarget } from './combat.ts'
+import { TOTAL_CAMPAIGN_WAVES } from './constants.ts'
 import { TOWERS, getTowerStatsForLevel } from './towers.ts'
-import { ENEMIES, getWaveDefinition } from './waves.ts'
-import { advanceEnemyAlongPath, pickTarget, applyProjectileHit } from './combat.ts'
+import type { EnemyInstance, Projectile, TdSnapshot, TowerInstance } from './types.ts'
+import {
+  NEXT_WAVE_COUNTDOWN_SEC,
+  getSpawnInterval,
+  startWave,
+  type TickContext,
+} from './waveSpawner.ts'
 
-export interface TickContext {
-  snap: { value: TdSnapshot }
-  emit: (evt: TdEvent) => void
-  notify: () => void
-  nextId: () => number
-  storage: { setBestScore(s: number): void; setBestWave(w: number): void }
+const MAX_DT_SEC = 0.05
+
+function stepProjectiles(
+  ctx: TickContext,
+  projectiles: readonly Projectile[],
+  initialEnemies: readonly EnemyInstance[],
+  dt: number,
+): { enemies: readonly EnemyInstance[]; projectiles: Projectile[]; goldGain: number; scoreGain: number } {
+  let enemies: readonly EnemyInstance[] = initialEnemies
+  let goldGain = 0
+  let scoreGain = 0
+  const surviving: Projectile[] = []
+
+  for (const proj of projectiles) {
+    const liveTarget =
+      proj.targetEnemyId !== undefined
+        ? enemies.find((e) => e.id === proj.targetEnemyId)
+        : undefined
+    const targetCol = liveTarget ? liveTarget.x : proj.targetCol
+    const targetRow = liveTarget ? liveTarget.y : proj.targetRow
+    const dx = targetCol - proj.col
+    const dy = targetRow - proj.row
+    const dist = Math.hypot(dx, dy)
+    const step = proj.speed * dt
+
+    if (dist <= step || dist === 0) {
+      const landed: Projectile = { ...proj, col: targetCol, row: targetRow }
+      const hit = applyProjectileHit(landed, enemies)
+      const alive: EnemyInstance[] = []
+      for (const e of hit.enemies) {
+        if (e.hp <= 0) {
+          scoreGain += e.bounty
+          goldGain += e.bounty
+          ctx.emit({ type: 'ENEMY_KILLED', bounty: e.bounty, score: e.bounty })
+        } else {
+          alive.push(e)
+        }
+      }
+      enemies = alive
+    } else {
+      surviving.push({
+        ...proj,
+        targetCol,
+        targetRow,
+        col: proj.col + (dx / dist) * step,
+        row: proj.row + (dy / dist) * step,
+      })
+    }
+  }
+  return { enemies, projectiles: surviving, goldGain, scoreGain }
 }
 
-export function tick(ctx: TickContext, rawDt: number): void {
-  const { snap, emit, notify, nextId, storage } = ctx
-  let s = snap.value
-  if (s.phase !== 'playing') return
-  const dt = Math.min(rawDt, 0.05) * s.gameSpeed
-  const waypoints = s.map.waypoints
+function stepWaveState(ctx: TickContext, s: TdSnapshot, dt: number): TdSnapshot {
+  if (s.waveActive && s.spawnQueue.length === 0 && s.enemies.length === 0) {
+    const bestScore = Math.max(s.bestScore, s.score)
+    const bestWave = Math.max(s.bestWave, s.wave)
+    ctx.storage.setBestScore(bestScore)
+    ctx.storage.setBestWave(bestWave)
+    ctx.emit({ type: 'WAVE_CLEARED', wave: s.wave })
 
-  // Spawn from queue
-  let newQueue = [...s.spawnQueue]
-  let newEnemies = [...s.enemies]
-  if (newQueue.length > 0) {
-    s = { ...s, spawnTimer: s.spawnTimer - dt }
-    if (s.spawnTimer <= 0) {
-      const spawned = newQueue[0]!
-      const [sx, sy] = waypoints[0]!
-      newEnemies.push({ ...spawned, x: sx, y: sy })
-      newQueue.shift()
-      const waveDef = getWaveDefinition(s.wave)
-      let spawnInterval = 0.6
-      for (const g of waveDef.groups) {
-        if (g.enemyTypeId === spawned.typeId) { spawnInterval = g.interval; break }
+    if (s.wave >= TOTAL_CAMPAIGN_WAVES && !s.isEndless) {
+      ctx.emit({ type: 'VICTORY', score: s.score })
+      return {
+        ...s,
+        phase: 'victory',
+        waveActive: false,
+        waveCountdown: 0,
+        bestScore,
+        bestWave,
       }
-      s = { ...s, spawnTimer: spawnInterval }
+    }
+    return {
+      ...s,
+      waveActive: false,
+      waveCountdown: NEXT_WAVE_COUNTDOWN_SEC,
+      bestScore,
+      bestWave,
     }
   }
 
-  // Advance enemies
-  const prevLen = newEnemies.length
-  for (let i = newEnemies.length - 1; i >= 0; i--) {
-    const e = newEnemies[i]!
-    const result = advanceEnemyAlongPath(e, waypoints, dt)
-    if (result.reachedEnd) {
-      newEnemies.splice(i, 1)
-    } else {
-      newEnemies[i] = result.enemy
+  if (!s.waveActive && s.waveCountdown > 0) {
+    const nextCountdown = Math.max(0, s.waveCountdown - dt)
+    return nextCountdown === 0 ? startWave(ctx, s) : { ...s, waveCountdown: nextCountdown }
+  }
+  return s
+}
+
+export function tickEngine(ctx: TickContext, rawDt: number): void {
+  const s = ctx.snap.value
+  if (s.phase !== 'playing' || !Number.isFinite(rawDt) || rawDt <= 0) return
+
+  const dt = Math.min(rawDt, MAX_DT_SEC) * s.gameSpeed
+  const spawnQueue = [...s.spawnQueue]
+  let spawnTimer = s.spawnTimer
+  let enemies: readonly EnemyInstance[] = s.enemies
+
+  if (spawnQueue.length > 0) {
+    spawnTimer -= dt
+    if (spawnTimer <= 0) {
+      const spawned = spawnQueue.shift()
+      if (spawned) {
+        enemies = [...enemies, spawned]
+        spawnTimer = getSpawnInterval(s.wave, spawned.typeId)
+      }
     }
   }
-  if (newEnemies.length < prevLen) {
-    s = { ...s, enemies: newEnemies, lives: s.lives - (prevLen - newEnemies.length) }
-    emit({ type: 'LIFE_LOST' })
-  } else {
-    s = { ...s, enemies: newEnemies }
-  }
 
-  // Game over check
-  if (s.lives <= 0) {
-    const bs = Math.max(s.bestScore, s.score)
-    s = { ...s, phase: 'gameover', score: s.score, bestScore: bs }
-    storage.setBestScore(bs)
-    emit({ type: 'GAME_OVER', score: s.score })
-    snap.value = s
-    notify()
+  let leaked = 0
+  const movedEnemies: EnemyInstance[] = []
+  for (const enemy of enemies) {
+    const result = advanceEnemyAlongPath(enemy, s.map.waypoints, dt)
+    if (result.reachedEnd) leaked += 1
+    else movedEnemies.push(result.enemy)
+  }
+  enemies = movedEnemies
+
+  const lives = leaked > 0 ? Math.max(0, s.lives - leaked) : s.lives
+  if (leaked > 0) ctx.emit({ type: 'LIFE_LOST' })
+
+  if (lives <= 0) {
+    const bestScore = Math.max(s.bestScore, s.score)
+    const bestWave = Math.max(s.bestWave, s.wave)
+    ctx.storage.setBestScore(bestScore)
+    ctx.storage.setBestWave(bestWave)
+    ctx.snap.value = {
+      ...s,
+      phase: 'gameover',
+      lives: 0,
+      enemies,
+      spawnQueue,
+      spawnTimer,
+      bestScore,
+      bestWave,
+    }
+    ctx.emit({ type: 'GAME_OVER', score: s.score })
+    ctx.notify()
     return
   }
 
-  // Fire towers
-  let newTowers = [...s.towers]
-  let newProjectiles = [...s.projectiles]
-  for (const t of newTowers) {
-    if (t.cooldown > 0) {
-      newTowers = newTowers.map(tw => tw.id === t.id ? { ...tw, cooldown: tw.cooldown - dt } : tw)
-      continue
-    }
-    const def = TOWERS[t.typeId]
-    if (!def) continue
-    const stats = getTowerStatsForLevel(def, t.level)
-    const target = pickTarget(t, newEnemies, t.targetPriority)
-    if (target) {
-      newTowers = newTowers.map(tw => tw.id === t.id ? { ...tw, cooldown: 1 / stats.fireRate } : tw)
-      newProjectiles.push({
-        id: nextId(), col: t.col, row: t.row, targetCol: Math.round(target.x), targetRow: Math.round(target.y),
-        damage: stats.damage, speed: stats.projectileSpeed, color: def.color,
-        splashRadius: def.splashRadius, slowFactor: def.slowFactor, slowDuration: def.slowDuration,
-      })
-      emit({ type: 'TOWER_SHOT' })
-    }
+  const nextProjectiles: Projectile[] = [...s.projectiles]
+  const nextTowers: TowerInstance[] = s.towers.map((tower) => {
+    const nextCd = Math.max(0, tower.cooldown - dt)
+    if (nextCd > 0) return { ...tower, cooldown: nextCd }
+
+    const def = TOWERS[tower.typeId]
+    const stats = getTowerStatsForLevel(def, tower.level)
+    const target = pickTarget(tower, enemies, tower.targetPriority)
+    if (!target) return { ...tower, cooldown: 0 }
+
+    nextProjectiles.push({
+      id: ctx.nextId(),
+      col: tower.col,
+      row: tower.row,
+      targetCol: target.x,
+      targetRow: target.y,
+      targetEnemyId: target.id,
+      damage: stats.damage,
+      speed: def.projectileSpeed,
+      color: def.color,
+      splashRadius: def.splashRadius,
+      slowFactor: def.slowFactor,
+      slowDuration: def.slowDuration,
+    })
+    ctx.emit({ type: 'TOWER_SHOT' })
+    return { ...tower, cooldown: 1 / stats.fireRate }
+  })
+
+  const projResult = stepProjectiles(ctx, nextProjectiles, enemies, dt)
+  const stepped: TdSnapshot = {
+    ...s,
+    gold: s.gold + projResult.goldGain,
+    lives,
+    score: s.score + projResult.scoreGain,
+    enemies: projResult.enemies,
+    towers: nextTowers,
+    projectiles: projResult.projectiles,
+    spawnQueue,
+    spawnTimer,
+    particles: s.particles
+      .map((p) => ({ ...p, x: p.x + p.vx * dt, y: p.y + p.vy * dt, life: p.life - dt }))
+      .filter((p) => p.life > 0),
+    floatingTexts: s.floatingTexts
+      .map((f) => ({ ...f, y: f.y - 0.5 * dt, life: f.life - dt }))
+      .filter((f) => f.life > 0),
   }
 
-  // Move & resolve projectiles
-  const finalProjectiles: typeof newProjectiles = []
-  for (const p of newProjectiles) {
-    const dx = p.targetCol - p.col
-    const dy = p.targetRow - p.row
-    const dist = Math.sqrt(dx * dx + dy * dy)
-    if (dist <= p.speed * dt) {
-      const hit = applyProjectileHit(p, newEnemies)
-      newEnemies = hit.enemies
-      for (let ei = newEnemies.length - 1; ei >= 0; ei--) {
-        if (newEnemies[ei]!.hp <= 0) {
-          const bounty = newEnemies[ei]!.bounty
-          s = { ...s, score: s.score + bounty, gold: s.gold + bounty }
-          emit({ type: 'ENEMY_KILLED', bounty, score: bounty })
-          newEnemies.splice(ei, 1)
-        }
-      }
-    } else {
-      finalProjectiles.push({ ...p, col: p.col + (dx / dist) * p.speed * dt, row: p.row + (dy / dist) * p.speed * dt })
-    }
-  }
-
-  // Update particles & floating texts
-  s = {
-    ...s, enemies: newEnemies, projectiles: finalProjectiles, spawnQueue: newQueue,
-    towers: newTowers,
-    particles: s.particles.map(p => ({ ...p, x: p.x + p.vx * dt, y: p.y + p.vy * dt, life: p.life - dt })).filter(p => p.life > 0),
-    floatingTexts: s.floatingTexts.map(f => ({ ...f, y: f.y - 0.5 * dt, life: f.life - dt })).filter(f => f.life > 0),
-  }
-
-  // Check wave clear
-  if (s.waveActive && s.spawnQueue.length === 0 && newEnemies.length === 0) {
-    s = { ...s, waveActive: false, waveCountdown: 3 }
-    emit({ type: 'WAVE_CLEARED', wave: s.wave })
-    if (s.wave >= 12) {
-      const bs = Math.max(s.bestScore, s.score)
-      const bw = Math.max(s.bestWave, s.wave)
-      s = { ...s, phase: 'victory', bestScore: bs, bestWave: bw }
-      storage.setBestScore(bs); storage.setBestWave(bw)
-      emit({ type: 'VICTORY', score: s.score })
-      snap.value = s
-      notify()
-      return
-    }
-  }
-
-  // Wave countdown
-  if (!s.waveActive && s.waveCountdown > 0) {
-    s = { ...s, waveCountdown: s.waveCountdown - dt }
-  }
-
-  snap.value = s
-  notify()
+  ctx.snap.value = stepWaveState(ctx, stepped, dt)
+  ctx.notify()
 }

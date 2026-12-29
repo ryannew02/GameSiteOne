@@ -1,8 +1,8 @@
 // src/projects/tower-defense/game/waves.ts
 
-import type { WaveDefinition, WaveGroup, EnemyDefinition } from './types.ts'
+import type { EnemyDefinition, EnemyTypeId, WaveDefinition, WaveGroup } from './types.ts'
 
-export const ENEMIES: Readonly<Record<string, EnemyDefinition>> = {
+export const ENEMIES: Readonly<Record<EnemyTypeId, EnemyDefinition>> = {
   scout: {
     typeId: 'scout',
     hp: 20,
@@ -40,8 +40,6 @@ export const ENEMIES: Readonly<Record<string, EnemyDefinition>> = {
 function wg(typeId: EnemyTypeId, count: number, interval = 0.6): WaveGroup {
   return { enemyTypeId: typeId, count, interval }
 }
-
-type EnemyTypeId = 'scout' | 'soldier' | 'tank' | 'boss'
 
 const WAVE_PATTERNS: Readonly<Record<number, WaveGroup[]>> = {
   1: [wg('scout', 5)],
