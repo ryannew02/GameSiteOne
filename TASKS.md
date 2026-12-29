@@ -170,7 +170,7 @@ src/projects/tower-defense/
   - Keep `engine.ts` ≤ 220 lines (delegate combat/wave spawning helpers to `combat.ts`).
   - **Verify**: `npm run check:fast`
 
-- [ ] **T08 — Write full headless playthrough & menu state tests (`engine.test.ts`)**
+- [x] **T08 — Write full headless playthrough & menu state tests (`engine.test.ts`)**
   - Create `src/projects/tower-defense/game/engine.test.ts` testing:
     - Invalid placements rejected (on path tile, out of bounds, occupied tile, insufficient gold).
     - Valid placement deducts gold, selects/upgrades tower up to level 3, cycles target priority, sells tower for 70% refund and frees the tile.

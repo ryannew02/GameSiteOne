@@ -22,8 +22,8 @@ export function buildWaveSpawnQueue(
 ): EnemyInstance[] {
   const waveDef = getWaveDefinition(waveNumber)
   const endlessLevel = Math.max(0, waveNumber - TOTAL_CAMPAIGN_WAVES)
-  const hpScale = 1 + endlessLevel * 0.05
-  const bountyScale = 1 + endlessLevel * 0.03
+  const hpScale = Math.pow(1.22, endlessLevel)
+  const bountyScale = 1 + endlessLevel * 0.08
   const queue: EnemyInstance[] = []
 
   for (const group of waveDef.groups) {

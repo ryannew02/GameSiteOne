@@ -1,228 +1,231 @@
 // src/projects/tower-defense/game/engine.test.ts
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import {
+  EARLY_WAVE_BONUS_GOLD,
+  MAX_TOWER_LEVEL,
+  SELL_REFUND_RATIO,
+  START_GOLD,
+  START_LIVES,
+  TOTAL_CAMPAIGN_WAVES,
+} from './constants.ts'
 import { createTowerDefenseEngine } from './engine.ts'
-import { createMemoryStorage } from './storage.ts'
-import { START_GOLD, START_LIVES, MAX_TOWER_LEVEL, SELL_REFUND_RATIO, TOTAL_CAMPAIGN_WAVES } from './constants.ts'
 import { getPathTileSet } from './maps.ts'
+import { createMemoryStorage } from './storage.ts'
 import { TOWERS, getUpgradeCost } from './towers.ts'
 
-function tn(e: ReturnType<typeof createTowerDefenseEngine>, n: number, dt = 0.01) { for (let i = 0; i < n; i++) e.tick(dt) }
-function me(mapId = 'meadow-bend') { return createTowerDefenseEngine(createMemoryStorage({ selectedMapId: mapId })) }
-function s(e: ReturnType<typeof createTowerDefenseEngine>) { return e.getSnapshot() }
+type Engine = ReturnType<typeof createTowerDefenseEngine>
 
-describe('invalid placements', () => {
-  it('rejects on path tile', () => {
-    const e = me(); e.selectMap('meadow-bend'); e.selectBuildType('arrow')
+function makeEngine(opts?: { selectedMapId?: string; muted?: boolean }) {
+  const storage = createMemoryStorage({ selectedMapId: opts?.selectedMapId ?? 'meadow-bend', muted: opts?.muted ?? false })
+  return { engine: createTowerDefenseEngine(storage), storage }
+}
+
+function tickSec(e: Engine, seconds: number, dt = 0.025) {
+  const steps = Math.ceil(seconds / dt)
+  for (let i = 0; i < steps && e.getSnapshot().phase === 'playing'; i++) e.tick(dt)
+}
+
+function runMixedCampaign(e: Engine) {
+  const road = getPathTileSet(e.getSnapshot().map)
+  const tiles: Array<[number, number]> = []
+  const scoreOf = ([c, r]: [number, number]) => {
+    let s = 0
+    for (const key of road) {
+      const [rc = 0, rr = 0] = key.split(',').map(Number)
+      if (Math.hypot(rc - c, rr - r) <= 2.6) s += 1
+    }
+    return s
+  }
+  for (let r = 0; r < e.getSnapshot().map.rows; r++) {
+    for (let c = 0; c < e.getSnapshot().map.cols; c++) {
+      if (!road.has(`${c},${r}`)) tiles.push([c, r])
+    }
+  }
+  tiles.sort((a, b) => scoreOf(b) - scoreOf(a))
+  let ti = 0
+  const place = (id: 'arrow' | 'cannon' | 'frost' | 'laser') => {
+    if (e.getSnapshot().gold < TOWERS[id].cost) return false
+    while (ti < tiles.length) {
+      const tile = tiles[ti++]
+      if (!tile) break
+      e.selectBuildType(id)
+      const before = e.getSnapshot().towers.length
+      e.placeTower(tile[0], tile[1])
+      if (e.getSnapshot().towers.length > before) return true
+    }
+    return false
+  }
+  place('arrow'); place('arrow')
+  const order = ['frost', 'cannon', 'laser', 'frost', 'laser', 'cannon', 'laser', 'cannon', 'laser'] as const
+  let oi = 0
+  for (let sec = 0; sec < 500 && e.getSnapshot().phase === 'playing'; sec++) {
+    if (oi < order.length && order[oi] && e.getSnapshot().gold >= TOWERS[order[oi]!].cost) {
+      if (place(order[oi]!)) oi++
+    } else if (e.getSnapshot().towers.length >= 4) {
+      for (const t of e.getSnapshot().towers) {
+        const cost = getUpgradeCost(TOWERS[t.typeId], t.level)
+        if (cost > 0 && e.getSnapshot().gold >= cost) {
+          e.selectTower(t.id)
+          e.upgradeSelectedTower()
+          break
+        }
+      }
+    }
+    tickSec(e, 1)
+  }
+}
+
+describe('placements & tower management', () => {
+  it('rejects road tiles, out-of-bounds, occupied, insufficient gold, no type, and title phase', () => {
+    const { engine: e } = makeEngine()
+    e.selectBuildType('arrow')
+    e.placeTower(1, 0)
+    expect(e.getSnapshot().towers).toHaveLength(0)
+
+    e.start()
     for (const tile of getPathTileSet(e.getSnapshot().map)) {
-      const [c, r] = tile.split(',').map(Number) as unknown as readonly [number, number]; e.placeTower(c, r)
-      expect(s(e).towers).toHaveLength(0); expect(s(e).gold).toBe(START_GOLD)
+      const [c = -1, r = -1] = tile.split(',').map(Number)
+      e.placeTower(c, r)
     }
-  })
-  it('rejects out of bounds', () => {
-    const e = me(); e.selectBuildType('arrow')
-    e.placeTower(-1,0); e.placeTower(12,0); e.placeTower(0,-1); e.placeTower(0,8)
-    expect(s(e).towers).toHaveLength(0)
-  })
-  it('rejects occupied tile', () => {
-    const e = me(); e.start(); e.selectBuildType('arrow'); e.placeTower(1,0)
-    expect(s(e).towers).toHaveLength(1); e.placeTower(1,0)
-    expect(s(e).towers).toHaveLength(1); expect(s(e).gold).toBe(START_GOLD - TOWERS.arrow.cost)
-  })
-  it('rejects with insufficient gold', () => {
-    const e = me(); e.start(); e.selectBuildType('laser'); e.placeTower(1,0)
-    expect(s(e).towers).toHaveLength(1); expect(s(e).gold).toBe(START_GOLD - TOWERS.laser.cost)
-  })
-  it('rejects without selected build type', () => {
-    const e = me(); e.start(); e.placeTower(1,0)
-    expect(s(e).towers).toHaveLength(0)
-  })
-  it('rejects when not playing', () => {
-    const e = me(); e.selectBuildType('arrow'); e.placeTower(1,0)
-    expect(s(e).towers).toHaveLength(0); expect(s(e).gold).toBe(START_GOLD)
-  })
-})
+    e.placeTower(-1, 0); e.placeTower(12, 0); e.placeTower(0, -1); e.placeTower(0, 8)
+    e.selectBuildType(null); e.placeTower(1, 0)
+    expect(e.getSnapshot().towers).toHaveLength(0)
+    expect(e.getSnapshot().gold).toBe(START_GOLD)
 
-describe('valid placement, upgrade, cycle, sell', () => {
-  it('deducts gold and places tower', () => {
-    const e = me(); e.start(); e.selectBuildType('arrow'); e.placeTower(1,0)
-    const t = s(e).towers[0]
-    expect(t?.typeId).toBe('arrow'); expect(t?.level).toBe(1)
-    expect(s(e).gold).toBe(START_GOLD - TOWERS.arrow.cost)
+    // Spend 135g (Cannon 85 + Arrow 50) leaving 5g -> next Arrow must be rejected
+    e.selectBuildType('cannon'); e.placeTower(1, 0)
+    e.selectBuildType('arrow'); e.placeTower(1, 0) // occupied
+    expect(e.getSnapshot().towers).toHaveLength(1)
+    e.placeTower(2, 0)
+    expect(e.getSnapshot().gold).toBe(5)
+    e.placeTower(4, 4) // insufficient gold
+    expect(e.getSnapshot().towers).toHaveLength(2)
   })
-  it('upgrades up to MAX_TOWER_LEVEL', () => {
-    const e = me(); e.start(); e.selectBuildType('arrow'); e.placeTower(1,0)
-    for (let lvl = 1; lvl < MAX_TOWER_LEVEL; lvl++) {
-      expect(s(e).gold).toBeGreaterThanOrEqual(getUpgradeCost(TOWERS.arrow, lvl))
-      e.upgradeSelectedTower(); expect(s(e).towers[0]?.level).toBe(lvl + 1)
+
+  it('defaults to first priority, cycles properly, upgrades to max, and refunds 70% on sell', () => {
+    const { engine: e } = makeEngine()
+    e.start(); e.selectBuildType('arrow'); e.placeTower(2, 2)
+    expect(e.getSnapshot().towers[0]?.targetPriority).toBe('first')
+
+    const seen: string[] = [e.getSnapshot().towers[0]?.targetPriority ?? '']
+    for (let i = 0; i < 3; i++) {
+      e.cycleSelectedTargetPriority()
+      seen.push(e.getSnapshot().selectedPriority)
     }
-    expect(s(e).towers[0]?.level).toBe(MAX_TOWER_LEVEL)
-    e.upgradeSelectedTower(); expect(s(e).towers[0]?.level).toBe(MAX_TOWER_LEVEL)
-  })
-  it('cycles target priority', () => {
-    const e = me(); e.start(); e.selectBuildType('arrow'); e.placeTower(1,0)
-    const vals: string[] = []
-    for (let i = 0; i < 6; i++) { e.cycleSelectedTargetPriority(); vals.push(s(e).selectedPriority) }
-    expect(vals).toEqual(['first','closest','strongest','first','closest','strongest'])
-  })
-  it('sells for 70% refund', () => {
-    const e = me(); e.start(); e.selectBuildType('cannon'); e.placeTower(1,0)
-    const t = s(e).towers[0]!
-    const refund = Math.floor(t.totalInvested * SELL_REFUND_RATIO)
+    expect(seen).toEqual(['first', 'closest', 'strongest', 'first'])
+
+    // Upgrade to Lv 2 (40g), earn gold via early wave to reach Lv 3 (55g), reject Lv 4
+    e.upgradeSelectedTower()
+    expect(e.getSnapshot().towers[0]?.level).toBe(2)
+    e.sendNextWave(); tickSec(e, 10)
+    e.upgradeSelectedTower()
+    expect(e.getSnapshot().towers[0]?.level).toBe(MAX_TOWER_LEVEL)
+    const goldAtMax = e.getSnapshot().gold
+    e.upgradeSelectedTower()
+    expect(e.getSnapshot().towers[0]?.level).toBe(MAX_TOWER_LEVEL)
+    expect(e.getSnapshot().gold).toBe(goldAtMax)
+
+    const invested = e.getSnapshot().towers[0]?.totalInvested ?? 0
     e.sellSelectedTower()
-    expect(s(e).towers).toHaveLength(0)
-    expect(s(e).gold).toBe(START_GOLD - TOWERS.cannon.cost + refund)
-    expect(s(e).selectedTowerId).toBeNull()
-  })
-  it('double-sell is no-op', () => {
-    const e = me(); e.start(); e.selectBuildType('arrow'); e.placeTower(1,0)
-    e.sellSelectedTower()
-    const gb = s(e).gold; e.sellSelectedTower()
-    expect(s(e).gold).toBe(gb); expect(s(e).towers).toHaveLength(0)
+    expect(e.getSnapshot().towers).toHaveLength(0)
+    expect(e.getSnapshot().gold).toBe(goldAtMax + Math.floor(invested * SELL_REFUND_RATIO))
+    e.sellSelectedTower() // double sell is safe no-op
+    expect(e.getSnapshot().gold).toBe(goldAtMax + Math.floor(invested * SELL_REFUND_RATIO))
+    e.selectBuildType('arrow'); e.placeTower(2, 2) // tile freed
+    expect(e.getSnapshot().towers).toHaveLength(1)
   })
 })
 
-describe('wave combat', () => {
-  it('arrow towers kill Wave 1 and advance to Wave 2', () => {
-    const e = me(); e.start(); e.selectBuildType('arrow')
-    e.placeTower(1,0); e.placeTower(4,4); e.placeTower(7,1); e.placeTower(10,5)
-    e.sendNextWave(); tn(e, 200, 0.02)
-    const snap = s(e)
-    expect(snap.wave).toBeGreaterThanOrEqual(1); expect(snap.score).toBeGreaterThan(0)
-    expect(snap.waveActive).toBe(false)
-  })
-  it('frost towers award gold and score on kill', () => {
-    const e = me(); e.start(); e.selectBuildType('frost')
-    e.placeTower(1,0); e.placeTower(4,4); e.sendNextWave(); tn(e, 300, 0.02)
-    const snap = s(e)
-    expect(snap.score).toBeGreaterThan(0); expect(snap.gold).toBeGreaterThan(0)
-  })
-  it('campaign clears wave 12 and enters victory', () => {
-    const e = me(); e.start(); e.selectBuildType('cannon')
-    e.placeTower(1,0); e.placeTower(4,4); e.placeTower(7,1); e.placeTower(10,5)
-    for (let w = 0; w < TOTAL_CAMPAIGN_WAVES; w++) {
-      let a = 0; while (s(e).waveActive && a < 50) { tn(e, 100, 0.02); a++ }
-      if (s(e).phase !== 'playing') break; e.sendNextWave()
-    }
-    for (let i = 0; i < 200; i++) { if (s(e).phase === 'victory') break; tn(e, 100, 0.02) }
-    expect(s(e).phase).toBe('victory'); expect(s(e).wave).toBe(TOTAL_CAMPAIGN_WAVES)
-  })
-})
-
-describe('enemy leak & gameover', () => {
-  it('leak decrements lives', () => {
-    const e = me(); e.start(); e.sendNextWave(); tn(e, 500, 0.02)
-    expect(s(e).lives).toBeLessThan(START_LIVES)
-  })
-  it('zero lives triggers gameover and persists bestScore/bestWave', () => {
-    const storage = createMemoryStorage({ selectedMapId: 'meadow-bend' })
-    const e = createTowerDefenseEngine(storage); e.start(); e.sendNextWave()
-    for (let i = 0; i < 3000; i++) { if (s(e).phase === 'gameover') break; tn(e, 100, 0.02) }
-    expect(s(e).phase).toBe('gameover')
-    expect(storage.getBestScore()).toBeGreaterThan(0)
-    expect(storage.getBestWave()).toBeGreaterThan(0)
-  })
-})
-
-describe('pause, restart, returnToTitle', () => {
-  it('pause freezes tick', () => {
-    const e = me(); e.start(); e.selectBuildType('arrow'); e.placeTower(1,0)
+describe('combat, economy & balance', () => {
+  it('grants early-wave bonus, clears Wave 1 with 2 Arrows, and auto-advances to Wave 2', () => {
+    const { engine: e } = makeEngine()
+    const events: string[] = []
+    e.onEvent((evt) => events.push(evt.type))
+    e.start(); e.selectBuildType('arrow'); e.placeTower(2, 2); e.placeTower(4, 3)
+    const goldBefore = e.getSnapshot().gold
     e.sendNextWave()
-    const gb = s(e).gold, gs = s(e).score
-    e.pause(); tn(e, 200, 0.02)
-    expect(s(e).phase).toBe('paused'); expect(s(e).gold).toBe(gb); expect(s(e).score).toBe(gs)
+    expect(events).toContain('EARLY_BONUS')
+    expect(e.getSnapshot().gold).toBe(goldBefore + EARLY_WAVE_BONUS_GOLD)
+    tickSec(e, 18)
+    expect(e.getSnapshot().wave).toBeGreaterThanOrEqual(2)
+    expect(e.getSnapshot().score).toBeGreaterThan(0)
   })
-  it('resume returns to playing', () => {
-    const e = me(); e.start(); e.pause(); e.resume()
-    expect(s(e).phase).toBe('playing')
-  })
-  it('restart from playing resets run state', () => {
-    const e = me(); e.start(); e.selectBuildType('arrow'); e.placeTower(1,0)
-    e.sendNextWave(); tn(e, 100, 0.02)
-    const bs = s(e).bestScore, bw = s(e).bestWave
-    e.restart()
-    const r = s(e)
-    expect(r.phase).toBe('playing'); expect(r.gold).toBe(START_GOLD)
-    expect(r.lives).toBe(START_LIVES); expect(r.score).toBe(0)
-    expect(r.towers).toHaveLength(0); expect(r.enemies).toHaveLength(0)
-    expect(r.selectedBuildType).toBeNull(); expect(r.selectedTowerId).toBeNull()
-    expect(r.bestScore).toBe(bs); expect(r.bestWave).toBe(bw)
-  })
-  it('restart from paused resets run state', () => {
-    const e = me(); e.start(); e.pause()
-    const bs = s(e).bestScore
-    e.restart()
-    expect(s(e).phase).toBe('playing'); expect(s(e).gold).toBe(START_GOLD)
-    expect(s(e).bestScore).toBe(bs)
-  })
-  it('restart from victory resets run state', () => {
-    const e = me(); e.start(); e.selectBuildType('cannon')
-    e.placeTower(1,0); e.placeTower(4,4); e.placeTower(7,1); e.placeTower(10,5)
-    for (let w = 0; w < TOTAL_CAMPAIGN_WAVES; w++) {
-      let a = 0; while (s(e).waveActive && a < 50) { tn(e, 100, 0.02); a++ }
-      if (s(e).phase !== 'playing') break; e.sendNextWave()
+
+  it('frost tower slows enemies without solo-clearing wave 1', () => {
+    const { engine: e } = makeEngine()
+    e.start(); e.selectBuildType('frost'); e.placeTower(2, 2); e.sendNextWave()
+    let sawSlow = false
+    for (let i = 0; i < 400; i++) {
+      e.tick(0.025)
+      if (e.getSnapshot().enemies.some((en) => en.slowTimer > 0)) sawSlow = true
     }
-    for (let i = 0; i < 200; i++) { if (s(e).phase === 'victory') break; tn(e, 100, 0.02) }
-    expect(s(e).phase).toBe('victory')
-    const bs = s(e).bestScore, bw = s(e).bestWave
+    expect(sawSlow).toBe(true)
+    tickSec(e, 60)
+    expect(e.getSnapshot().phase).toBe('gameover')
+  })
+
+  it('static 1 Cannon + 1 Arrow opening loses before Wave 12', () => {
+    const { engine: e } = makeEngine()
+    e.start()
+    e.selectBuildType('cannon'); e.placeTower(2, 2)
+    e.selectBuildType('arrow'); e.placeTower(4, 3)
+    e.sendNextWave(); tickSec(e, 300)
+    expect(e.getSnapshot().phase).toBe('gameover')
+    expect(e.getSnapshot().wave).toBeLessThan(TOTAL_CAMPAIGN_WAVES)
+  })
+
+  it('mixed build+upgrade clears Wave 12 to victory and continues into Endless Wave 13+', () => {
+    const { engine: e, storage } = makeEngine()
+    e.start()
+    runMixedCampaign(e)
+    expect(e.getSnapshot().phase).toBe('victory')
+    expect(e.getSnapshot().wave).toBe(TOTAL_CAMPAIGN_WAVES)
+    expect(storage.getBestScore()).toBeGreaterThan(0)
+    expect(storage.getBestWave()).toBe(TOTAL_CAMPAIGN_WAVES)
+    e.continueEndless()
+    expect(e.getSnapshot().phase).toBe('playing')
+    expect(e.getSnapshot().isEndless).toBe(true)
+    tickSec(e, 6)
+    expect(e.getSnapshot().wave).toBeGreaterThanOrEqual(TOTAL_CAMPAIGN_WAVES + 1)
+  })
+})
+
+describe('menus, lifecycle & edge cases', () => {
+  it('pause freezes tick, giant dt is clamped, and mid-game selectMap resets to title', () => {
+    const { engine: e } = makeEngine()
+    e.start(); e.selectBuildType('arrow'); e.placeTower(2, 2); e.sendNextWave()
+    e.tick(10) // clamped to <= 0.05s so enemies stay near spawn
+    expect(e.getSnapshot().lives).toBe(START_LIVES)
+    expect(e.getSnapshot().enemies.length).toBeGreaterThanOrEqual(1)
+    e.pause()
+    const snapBefore = e.getSnapshot()
+    tickSec(e, 5)
+    expect(e.getSnapshot()).toBe(snapBefore)
+    e.resume(); expect(e.getSnapshot().phase).toBe('playing')
+    e.selectMap('switchback')
+    expect(e.getSnapshot().phase).toBe('title')
+    expect(e.getSnapshot().mapId).toBe('switchback')
+    expect(e.getSnapshot().towers).toHaveLength(0)
+    expect(e.getSnapshot().enemies).toHaveLength(0)
+  })
+
+  it('restart and returnToTitle preserve bestScore, bestWave, mapId, and muted', () => {
+    const { engine: e, storage } = makeEngine({ selectedMapId: 'switchback', muted: true })
+    e.start(); e.sendNextWave(); tickSec(e, 100)
+    expect(e.getSnapshot().phase).toBe('gameover')
+    const bs = e.getSnapshot().bestScore, bw = e.getSnapshot().bestWave
     e.restart()
-    expect(s(e).phase).toBe('playing'); expect(s(e).bestScore).toBe(bs); expect(s(e).bestWave).toBe(bw)
-  })
-  it('restart from gameover resets run state', () => {
-    const e = me(); e.start(); e.sendNextWave()
-    for (let i = 0; i < 3000; i++) { if (s(e).phase === 'gameover') break; tn(e, 100, 0.02) }
-    expect(s(e).phase).toBe('gameover')
-    const bs = s(e).bestScore
-    e.restart()
-    expect(s(e).phase).toBe('playing'); expect(s(e).bestScore).toBe(bs)
-  })
-  it('returnToTitle from playing enters title', () => {
-    const e = me(); e.start(); e.selectBuildType('arrow'); e.placeTower(1,0)
-    e.returnToTitle()
-    expect(s(e).phase).toBe('title'); expect(s(e).towers).toHaveLength(0)
-  })
-  it('returnToTitle from paused enters title', () => {
-    const e = me(); e.start(); e.pause(); e.returnToTitle()
-    expect(s(e).phase).toBe('title')
-  })
-  it('returnToTitle from victory preserves settings', () => {
-    const e = me(); e.start(); e.selectBuildType('cannon')
-    e.placeTower(1,0); e.placeTower(4,4); e.placeTower(7,1); e.placeTower(10,5)
-    for (let w = 0; w < TOTAL_CAMPAIGN_WAVES; w++) {
-      let a = 0; while (s(e).waveActive && a < 50) { tn(e, 100, 0.02); a++ }
-      if (s(e).phase !== 'playing') break; e.sendNextWave()
-    }
-    for (let i = 0; i < 200; i++) { if (s(e).phase === 'victory') break; tn(e, 100, 0.02) }
-    const bs = s(e).bestScore, bw = s(e).bestWave, mapId = s(e).mapId, muted = s(e).muted
-    e.returnToTitle()
-    const r = s(e)
-    expect(r.phase).toBe('title'); expect(r.bestScore).toBe(bs); expect(r.bestWave).toBe(bw)
-    expect(r.mapId).toBe(mapId); expect(r.muted).toBe(muted)
-  })
-  it('returnToTitle from gameover preserves settings', () => {
-    const storage = createMemoryStorage({ selectedMapId: 'switchback', muted: true })
-    const e = createTowerDefenseEngine(storage); e.start(); e.sendNextWave()
-    for (let i = 0; i < 3000; i++) { if (s(e).phase === 'gameover') break; tn(e, 100, 0.02) }
-    const bs = s(e).bestScore, bw = s(e).bestWave
-    e.returnToTitle()
-    const r = s(e)
-    expect(r.phase).toBe('title'); expect(r.bestScore).toBe(bs); expect(r.bestWave).toBe(bw)
-    expect(r.mapId).toBe('switchback'); expect(r.muted).toBe(true)
-  })
-  it('togglePause alternates playing/paused', () => {
-    const e = me(); e.start(); e.togglePause(); expect(s(e).phase).toBe('paused')
-    e.togglePause(); expect(s(e).phase).toBe('playing')
-  })
-  it('toggleMute updates storage and snapshot', () => {
-    const e = me()
-    expect(s(e).muted).toBe(false); e.toggleMute(); expect(s(e).muted).toBe(true)
-    e.toggleMute(); expect(s(e).muted).toBe(false)
-  })
-  it('selectMap updates map', () => {
-    const e = me(); e.start(); e.selectMap('switchback')
-    expect(s(e).mapId).toBe('switchback'); expect(s(e).phase).toBe('playing')
-  })
-  it('setSpeed updates gameSpeed', () => {
-    const e = me(); e.setSpeed(2); expect(s(e).gameSpeed).toBe(2)
-    e.setSpeed(1); expect(s(e).gameSpeed).toBe(1)
+    expect(e.getSnapshot().phase).toBe('playing')
+    expect(e.getSnapshot().gold).toBe(START_GOLD)
+    expect(e.getSnapshot().lives).toBe(START_LIVES)
+    expect(e.getSnapshot().bestScore).toBe(bs)
+    expect(e.getSnapshot().bestWave).toBe(bw)
+    e.pause(); e.returnToTitle()
+    expect(e.getSnapshot().phase).toBe('title')
+    expect(e.getSnapshot().mapId).toBe('switchback')
+    expect(e.getSnapshot().muted).toBe(true)
+    expect(storage.getMuted()).toBe(true)
+    e.toggleMute(); expect(storage.getMuted()).toBe(false)
+    e.setSpeed(2); expect(e.getSnapshot().gameSpeed).toBe(2)
   })
 })
