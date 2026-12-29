@@ -1,0 +1,59 @@
+/* Strictly scoped to .proj-tower-defense — uses platform light tokens (--pf-*) */
+.proj-tower-defense {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 36px 20px 72px;
+  color: var(--pf-ink);
+}
+
+.proj-tower-defense-header {
+  margin-bottom: 24px;
+}
+
+.proj-tower-defense-header h1 {
+  font-family: var(--pf-font-display);
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+}
+
+.proj-tower-defense-muted {
+  color: var(--pf-muted);
+}
+
+.proj-tower-defense-card {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--pf-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.proj-tower-defense-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.proj-tower-defense-btn, .proj-tower-defense-btn-primary {
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.proj-tower-defense-btn {
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border-strong);
+  color: var(--pf-ink);
+}
+
+.proj-tower-defense-btn-primary {
+  background: var(--pf-accent);
+  border: 1px solid var(--pf-accent);
+  color: #ffffff;
+}

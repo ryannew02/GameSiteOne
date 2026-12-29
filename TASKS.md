@@ -101,7 +101,7 @@ src/projects/tower-defense/
 
 ## Phase 1: TD Scaffold & Pure Data Layer
 
-- [ ] **T01 — Scaffold isolated `tower-defense` project**
+- [x] **T01 — Scaffold isolated `tower-defense` project**
   - Run `npm run new:project tower-defense games`.
   - Update `src/projects/tower-defense/manifest.ts` with:
     - `title: 'Tower Defense'`
@@ -111,7 +111,7 @@ src/projects/tower-defense/
     - `tags: ['Strategy', '2D Canvas', 'Waves']`
   - **Verify**: `npm run check:fast`
 
-- [ ] **T02 — Define domain types & constants**
+- [x] **T02 — Define domain types & constants**
   - Create `src/projects/tower-defense/game/types.ts` with strict interfaces for:
     - `TdPhase = 'title' | 'playing' | 'paused' | 'victory' | 'gameover'`
     - `TowerTypeId = 'arrow' | 'cannon' | 'frost' | 'laser'`
@@ -122,7 +122,7 @@ src/projects/tower-defense/
     - `GRID_COLS = 12`, `GRID_ROWS = 8`, `START_GOLD = 140`, `START_LIVES = 20`, `SELL_REFUND_RATIO = 0.7`, `MAX_TOWER_LEVEL = 3`, `EARLY_WAVE_BONUS_GOLD = 20`, `TOTAL_CAMPAIGN_WAVES = 12`, `RESTART_COOLDOWN_MS = 400`.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T03 — Build 3 curated tactical maps (`maps.ts`)**
+- [x] **T03 — Build 3 curated tactical maps (`maps.ts`)**
   - Create `src/projects/tower-defense/game/maps.ts` with `MAPS` (`as const satisfies Record<string, MapDefinition>`), `MAP_LIST`, and `getMap(id)`:
     1. `meadow-bend` ("Meadow Bend") — classic S-curve with generous central choke points.
     2. `switchback` ("Switchback Ridge") — tight double-hairpin ideal for Frost + Cannon combos.
@@ -130,7 +130,7 @@ src/projects/tower-defense/
   - Each map defines `waypoints: readonly GridCoord[]` (all strictly orthogonal steps inside `12x8`) plus a pure helper `getPathTileSet(map)` returning `Set<string>` (`"col,row"`) for O(1) placement validation so towers can never be placed on path tiles.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T04 — Build data-driven tower & wave registries + unit tests**
+- [x] **T04 — Build data-driven tower & wave registries + unit tests**
   - Create `src/projects/tower-defense/game/towers.ts`:
     - 4 distinct towers with `cost`, `range` (in grid tiles), `damage`, `fireRate` (shots/sec), `projectileSpeed`, `color`, optional `splashRadius`, optional `slowFactor`/`slowDuration`, and `getTowerStatsForLevel(def, level)` + `getUpgradeCost(def, level)` + `getSellValue(tower)`:
       - `arrow` (Cost 50, fast single-target, balanced range)
@@ -147,7 +147,7 @@ src/projects/tower-defense/
 
 ## Phase 2: TD Headless Combat & Simulation Engine
 
-- [ ] **T05 — Implement pure combat, movement & targeting math (`combat.ts`)**
+- [x] **T05 — Implement pure combat, movement & targeting math (`combat.ts`)**
   - Create `src/projects/tower-defense/game/combat.ts` with pure, deterministic helpers:
     - `advanceEnemyAlongPath(enemy, waypoints, dt)`: moves enemy smoothly at `speed * slowMultiplier`, updates `pathProgress` (total distance traveled), returns `{ enemy, reachedEnd }`.
     - `pickTarget(tower, enemies, priority)`: selects enemy in range using `'first'` (highest `pathProgress`), `'closest'` (min distance), or `'strongest'` (highest `hp`).
