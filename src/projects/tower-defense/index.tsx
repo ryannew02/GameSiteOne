@@ -1,29 +1,32 @@
-import type { PlatformProjectProps } from '../../platform/types.ts'
+// src/projects/tower-defense/index.tsx
+
+import { useEffect } from 'react'
+import { BuildBar } from './components/BuildBar.tsx'
+import { GameCanvas } from './components/GameCanvas.tsx'
+import { Overlays } from './components/Overlays.tsx'
+import { TopBar } from './components/TopBar.tsx'
+import { tdEngine } from './game/engine.ts'
+import { useTdLoop, useTdSnapshot } from './hooks/useTowerDefense.ts'
 import './styles.css'
 
-export default function TowerDefenseApp({ subpath, navigate }: PlatformProjectProps) {
-  const basePath = '/games/tower-defense'
+export default function TowerDefenseApp() {
+  const snap = useTdSnapshot()
+  const { cooldownMs } = useTdLoop(snap.phase)
+
+  useEffect(() => {
+    return () => {
+      tdEngine.pause()
+    }
+  }, [])
 
   return (
-    <section className="proj-tower-defense">
-      <header className="proj-tower-defense-header">
-        <h1>Tower Defense</h1>
-        <p className="proj-tower-defense-muted">
-          Self-contained project sandbox. Edit only files inside <code>src/projects/tower-defense/</code>.
-        </p>
-      </header>
-
-      <div className="proj-tower-defense-card">
-        <p>Active sub-route: <code>{subpath || '/'}</code></p>
-        <div className="proj-tower-defense-actions">
-          <button type="button" className="proj-tower-defense-btn-primary" onClick={() => navigate(basePath)}>
-            Overview
-          </button>
-          <button type="button" className="proj-tower-defense-btn" onClick={() => navigate(`${basePath}/details`)}>
-            Details Subpage
-          </button>
-        </div>
-      </div>
+    <section className="proj-tower-defense" aria-label="Tower Defense game">
+      <TopBar snap={snap} />
+      <main className="td-stage">
+        <GameCanvas />
+      </main>
+      <BuildBar snap={snap} />
+      <Overlays snap={snap} cooldownMs={cooldownMs} />
     </section>
   )
 }

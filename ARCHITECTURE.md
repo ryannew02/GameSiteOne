@@ -30,8 +30,8 @@ Read this **once** instead of scanning source files. Only open a file you are ac
 5. **Keys & Lifecycle**: `Escape` clears active selection first else toggles pause; `P` toggles pause; `R` (no `Ctrl`/`Cmd`/`Alt`) restarts; `Space`/`Enter` triggers primary action; gate `1`–`4`/`U`/`S` shortcuts to active play; auto-pause on `document.hidden` and on React unmount (cancel RAF).
 6. **Engine rule**: `pause()` freezes `tick()`; `restart()` & `returnToTitle()` preserve best stats + settings; mid-game `selectMap()` resets to `'title'` (no stale entities on new roads). `#floating-back-btn` (`← Games`) handles leaving the game to `#/games`.
 
-## 4. Game 1: Tower Defense (`src/projects/tower-defense/`) — `T01`–`T08` DONE
-**Do NOT rewrite `game/` files below — build UI/hooks on top of these exact exports.**
+## 4. Game 1: Tower Defense (`src/projects/tower-defense/`) — `T01`–`T15` DONE & PLAYABLE
+**Do NOT rewrite `game/` or UI files below — build `T16`–`T22` polish on top of these exact exports.**
 
 | File | Lines | Key Exports |
 |---|---:|---|
@@ -49,8 +49,15 @@ Read this **once** instead of scanning source files. Only open a file you are ac
 | `game/engine.ts` | **230** | `createTowerDefenseEngine(storage?)`, `tdEngine` — **near 240L cap; do NOT grow** |
 | `game/combat.test.ts` | 194 | 10 passing unit tests (maps, towers, waves, combat) |
 | `game/engine.test.ts` | 232 | 8 passing tests (placements, upgrades, balance, menus, lifecycle) |
-| `manifest.ts` | 13 | `towerDefenseManifest` (`fullscreen: true`, already configured) |
-| `index.tsx` / `styles.css` | 30 / 60 | Placeholder to replace in `T15` (`.proj-tower-defense`) |
+| `hooks/useTowerDefense.ts` | 150 | `useTdSnapshot()`, `useTdLoop(phase) -> { cooldownMs }` |
+| `components/canvasEntities.ts` | 179 | `cellCenter`, `drawTowers`, `drawEnemies`, `drawFx` |
+| `components/canvasDraw.ts` | 138 | `drawMap`, `drawHover`, `drawBoard` |
+| `components/GameCanvas.tsx` | 132 | `GameCanvas` (RAF render loop, DPR cap 2, click/hover) |
+| `components/TopBar.tsx` | 95 | `TopBar` (`1×/2×`, `⏸/▶`, `↻`, `🔊/🔇`) |
+| `components/BuildBar.tsx` | 162 | `BuildBar` (shop `1–4`, leveled inspector, `Send Wave`) |
+| `components/PauseOverlay.tsx` | 84 | `PauseOverlay` (`z-index: 40`, backdrop resume, speed/mute, Resume/Restart/Title) |
+| `components/Overlays.tsx` | 148 | `Overlays` (Title `50`, Pause `40`, Victory/GameOver `45`, 400ms cooldown) |
+| `manifest.ts` / `index.tsx` / `styles.css` | 13 / 32 / 212 | `towerDefenseManifest`, `TowerDefenseApp`, scoped `.proj-tower-defense` CSS (**near 240L cap; split responsive rules into `styles-mobile.css` if needed in `T20`**) |
 
 ### `tdEngine` Exact API (No need to open `engine.ts`!)
 - Store: `getSnapshot(): TdSnapshot`, `subscribe(fn): () => void`, `onEvent(fn): () => void`
@@ -61,9 +68,8 @@ Read this **once** instead of scanning source files. Only open a file you are ac
 - `TdEvent` types: `TOWER_BUILT`, `TOWER_UPGRADED`, `TOWER_SOLD`, `TOWER_SHOT`, `ENEMY_KILLED`, `LIFE_LOST`, `WAVE_STARTED`, `WAVE_CLEARED`, `VICTORY`, `GAME_OVER`, `EARLY_BONUS`, `TOWER_PLACED`
 - **Balanced Stats (DO NOT weaken)**: `START_GOLD=140`; Arrow `50g/7dmg/1.9rps/2.9rng`, Cannon `85g/16dmg/0.65rps/2.4rng/1.2splash`, Frost `70g/5dmg/1.1rps/2.5rng/50% slow 2.2s` (no DoT), Laser `110g/24dmg/0.9rps/3.8rng`; Scout `28hp/3spd/6g`, Soldier `60hp/1.9spd/10g`, Tank `200hp/1spd/22g`, Boss `750hp/0.65spd/75g`; Endless HP `1.22^n`, Bounty `+8%/wave`.
 
-### Upcoming TD Files (`T09`–`T15`)
-`hooks/useTowerDefense.ts` · `components/canvasDraw.ts` · `components/GameCanvas.tsx` · `components/TopBar.tsx` · `components/BuildBar.tsx` · `components/PauseOverlay.tsx` · `components/Overlays.tsx` · replace `index.tsx` & `styles.css`. (Optional `game/fx.ts` in `T16` to avoid hitting 240L in `engineTick.ts`.)
-> Note: Keep `TASKS.md` checkboxes formatted as `- [x]` (single leading dash, never `-- [x]`), and avoid `navigate('/games/tower-defense/victory')` sub-routes inside fullscreen canvas games.
+### Remaining TD Tasks (`T16`–`T22`)
+`T16` FX (`game/fx.ts`!) · `T17` next-wave preview · `T18` endless test · `T19` audio unlock/throttle polish · `T20` mobile CSS pass · `T21` edge-case/menu tests · `T22` QA. Keep `TASKS.md` checkboxes as `- [x]` (never `-- [x]`).
 
 ## 5. Game 2: Turn-Based Strategy (`src/projects/tactics-strategy/`) — `T23`–`T46`
 Not scaffolded yet (`npm run new:project tactics-strategy games` in `T23`). Scope CSS under `.proj-tactics-strategy`, `ts_*` storage keys, `fullscreen: true`.
