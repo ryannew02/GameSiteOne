@@ -1,14 +1,22 @@
-import React, { useRef, useEffect, useMemo } from 'react'
+import { useRef, useEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { C } from '../game/constants.js'
-import { getSkyColorForBlocks } from '../game/themes.js'
+import { C } from '../game/constants.ts'
+import { getSkyColorForBlocks } from '../game/themes.ts'
+import type { ThemeDefinition } from '../game/types.ts'
+import type { ShakeTrigger } from '../hooks/useGameControls.ts'
 
 const prefersReducedMotion =
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function DynamicBackground({ theme, blockCount }) {
+export function DynamicBackground({
+  theme,
+  blockCount,
+}: {
+  theme: ThemeDefinition
+  blockCount: number
+}) {
   const skyColor = useMemo(
     () => getSkyColorForBlocks(theme, blockCount),
     [theme, blockCount],
@@ -16,14 +24,19 @@ export function DynamicBackground({ theme, blockCount }) {
   return <color attach="background" args={[skyColor]} />
 }
 
-/**
- * Smoothly tracks tower height and applies non-drifting additive camera shake.
- */
-export function CameraRig({ towerHeight, active, shake }) {
+export function CameraRig({
+  towerHeight,
+  active,
+  shake,
+}: {
+  towerHeight: number
+  active: boolean
+  shake: ShakeTrigger | null
+}) {
   const { camera } = useThree()
   const basePosRef = useRef(new THREE.Vector3(...C.CAMERA_POS))
   const lookTargetRef = useRef(new THREE.Vector3(0, 1, 0))
-  const shakeStartRef = useRef(null)
+  const shakeStartRef = useRef<number | null>(null)
   const shakeHeavyRef = useRef(false)
 
   useEffect(() => {
@@ -34,7 +47,7 @@ export function CameraRig({ towerHeight, active, shake }) {
   useEffect(() => {
     if (!shake || prefersReducedMotion) return
     shakeStartRef.current = performance.now()
-    shakeHeavyRef.current = Boolean(shake.heavy)
+    shakeHeavyRef.current = shake.heavy
   }, [shake])
 
   useFrame((_, rawDelta) => {
@@ -75,8 +88,14 @@ export function CameraRig({ towerHeight, active, shake }) {
   return null
 }
 
-export function SceneLights({ theme, towerHeight }) {
-  const lightRef = useRef()
+export function SceneLights({
+  theme,
+  towerHeight,
+}: {
+  theme: ThemeDefinition
+  towerHeight: number
+}) {
+  const lightRef = useRef<THREE.DirectionalLight>(null)
   const targetObj = useMemo(() => new THREE.Object3D(), [])
 
   useEffect(() => {
@@ -105,7 +124,11 @@ export function SceneLights({ theme, towerHeight }) {
         shadow-camera-top={10}
         shadow-camera-bottom={-10}
       />
-      <pointLight position={[-10, 10 + towerHeight, -10]} intensity={0.5} color={theme.rimLightColor} />
+      <pointLight
+        position={[-10, 10 + towerHeight, -10]}
+        intensity={0.5}
+        color={theme.rimLightColor}
+      />
     </>
   )
 }

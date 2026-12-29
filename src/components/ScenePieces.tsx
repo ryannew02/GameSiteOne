@@ -1,13 +1,14 @@
-import React, { useRef, useEffect } from 'react'
+import { useRef, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { C } from '../game/constants.js'
+import { C } from '../game/constants.ts'
+import { gameEngine } from '../game/engine.ts'
+import type { Axis, FallingPieceData, PerfectPulseData, TowerBlock } from '../game/types.ts'
 
 // Shared unit cube geometry: every box mesh scales via mesh `scale={[w, h, d]}`
-// so zero per-block geometries are allocated or leaked.
 const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1)
 
-export function Platform({ color = '#2C3E50' }) {
+export function Platform({ color = '#2C3E50' }: { color?: string }) {
   return (
     <mesh
       geometry={UNIT_BOX}
@@ -21,8 +22,18 @@ export function Platform({ color = '#2C3E50' }) {
   )
 }
 
-export function Tower({ blocks, colorFn, comboGlow, comboLevel }) {
-  const glowMatRef = useRef()
+export function Tower({
+  blocks,
+  colorFn,
+  comboGlow,
+  comboLevel,
+}: {
+  blocks: readonly TowerBlock[]
+  colorFn: (idx: number) => string
+  comboGlow: boolean
+  comboLevel: number
+}) {
+  const glowMatRef = useRef<THREE.MeshStandardMaterial>(null)
   const elapsedRef = useRef(0)
 
   useEffect(() => {
@@ -52,11 +63,7 @@ export function Tower({ blocks, colorFn, comboGlow, comboLevel }) {
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial
-            color={colorFn ? colorFn(i) : b.color}
-            roughness={0.32}
-            metalness={0.1}
-          />
+          <meshStandardMaterial color={colorFn(i)} roughness={0.32} metalness={0.1} />
         </mesh>
       ))}
       {comboGlow && lastBlock && (
@@ -90,27 +97,38 @@ export function MovingBlock({
   axis,
   dir,
   range,
-  speedMult,
+  speed,
   paused,
   done,
-  movingPosRef,
+}: {
+  baseX: number
+  baseY: number
+  baseZ: number
+  w: number
+  d: number
+  color: string
+  axis: Axis
+  dir: 1 | -1
+  range: number
+  speed: number
+  paused: boolean
+  done: boolean
 }) {
-  const meshRef = useRef()
+  const meshRef = useRef<THREE.Mesh>(null)
   const phaseRef = useRef(-Math.PI / 2)
   const basePos = axis === 'x' ? baseX : baseZ
   const initialPos = basePos - range * dir
 
-  // Keep shared live-position ref synchronized on mount before first frame
   useEffect(() => {
-    movingPosRef.current = initialPos
-  }, [initialPos, movingPosRef])
+    gameEngine.setLiveMovingPos(initialPos)
+  }, [initialPos])
 
   useFrame((_, rawDelta) => {
     if (paused || done || !meshRef.current) return
     const delta = Math.min(rawDelta, 0.05)
-    phaseRef.current += delta * C.BASE_SPEED * speedMult
+    phaseRef.current += delta * speed
     const pos = basePos + Math.sin(phaseRef.current) * range * dir
-    movingPosRef.current = pos
+    gameEngine.setLiveMovingPos(pos)
     meshRef.current.position[axis] = pos
   })
 
@@ -128,9 +146,15 @@ export function MovingBlock({
   )
 }
 
-export function FallingPiece({ piece, paused, onComplete }) {
-  const meshRef = useRef()
-  const matRef = useRef()
+export function FallingPiece({
+  piece,
+  paused,
+}: {
+  piece: FallingPieceData
+  paused: boolean
+}) {
+  const meshRef = useRef<THREE.Mesh>(null)
+  const matRef = useRef<THREE.MeshStandardMaterial>(null)
   const velYRef = useRef(0)
   const elapsedRef = useRef(0)
   const completedRef = useRef(false)
@@ -149,7 +173,7 @@ export function FallingPiece({ piece, paused, onComplete }) {
     matRef.current.opacity = opacity
     if (opacity <= 0.01) {
       completedRef.current = true
-      onComplete(piece.id)
+      gameEngine.removeFalling(piece.id)
     }
   })
 
@@ -173,9 +197,15 @@ export function FallingPiece({ piece, paused, onComplete }) {
   )
 }
 
-export function PerfectPulse({ pulse, paused }) {
-  const meshRef = useRef()
-  const matRef = useRef()
+export function PerfectPulse({
+  pulse,
+  paused,
+}: {
+  pulse: PerfectPulseData
+  paused: boolean
+}) {
+  const meshRef = useRef<THREE.Mesh>(null)
+  const matRef = useRef<THREE.MeshBasicMaterial>(null)
   const elapsedRef = useRef(0)
 
   useEffect(() => {

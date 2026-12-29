@@ -1,37 +1,38 @@
-# Project Rules for Cline (3D Tower Builder)
+# Cline Rules — 3D Tower Builder (TypeScript + Headless Engine)
 
-## Architecture Map (open only the 1–2 files you need)
-- `src/game/constants.js` — Tunable numbers (`C`), `blockY()`, `hslColor()`.
-- `src/game/themes.js` — Data-driven visual themes registry (`THEMES`, `THEME_LIST`).
-- `src/game/storage.js` — Safe `localStorage` getters/setters (`storage`).
-- `src/game/reducer.js` — Pure app state machine (`PHASES`, `gameReducer`).
-- `src/game/reducer.test.js` — Unit tests for `reducer.js` & `themes.js`.
-- `src/game/logic.js` — Pure stacking/slicing/combo/scoring math (`resolveDrop`). No React/Three.
-- `src/game/logic.test.js` — Unit tests for `logic.js`.
-- `src/game/audio.js` — Web Audio synth (`playPlace`, `playSlice`, `playGameOver`).
-- `src/hooks/useGameControls.js` — Keyboard shortcuts, auto-pause, restart cooldown.
-- `src/components/SceneEnvironment.jsx` — `DynamicBackground`, `CameraRig`, `SceneLights`.
-- `src/components/ScenePieces.jsx` — 3D meshes (`Platform`, `Tower`, `MovingBlock`, `FallingPiece`, `PerfectPulse`).
-- `src/components/TowerScene.jsx` — 3D gameplay loop.
-- `src/components/HUD.jsx` — In-game score, combo/perfect badges, pause & mute buttons.
-- `src/components/GameOverlays.jsx` — Title (theme picker), Pause, Game Over, WebGL-lost overlays.
-- `src/components/ErrorBoundary.jsx` — Top-level crash/WebGL boundary.
-- `src/App.jsx` — Thin top-level coordinator.
-- `docs/UPGRADE_GUIDE.md` — Recipes for adding themes, mechanics, audio, and 3D effects.
+## Read Only What You Need
+- `src/game/types.ts` — ALL shared types, registries, and `GameEvent` contracts.
+- `src/game/constants.ts` — Dimensions, camera, base scoring constants.
+- `src/game/themes.ts` — Visual theme registry (`Classic`, `Neon`, `Sunset`).
+- `src/game/modes.ts` — Game mode registry (`Zen`, `Classic`, `Turbo`).
+- `src/game/storage.ts` — ONLY file allowed to access `localStorage`.
+- `src/game/logic.ts` — Pure stacking/slicing/combo/score math.
+- `src/game/engine.ts` — Single-source-of-truth headless `gameEngine` + `GameEvent` bus.
+- `src/game/audio.ts` — Event-driven Web Audio SFX (`handleAudioEvent`).
+- `src/game/logic.test.ts` & `src/game/engine.test.ts` — Vitest unit & simulation tests.
+- `src/hooks/useGameStore.ts` — `useGameSnapshot()` hook.
+- `src/hooks/useGameControls.ts` — Keyboard, auto-pause, cooldown, audio/shake/toast wiring.
+- `src/components/SceneEnvironment.tsx` — `DynamicBackground`, `CameraRig`, `SceneLights`.
+- `src/components/ScenePieces.tsx` — `Platform`, `Tower`, `MovingBlock`, `FallingPiece`, `PerfectPulse`.
+- `src/components/TowerScene.tsx` — Thin 3D view bound to `useGameSnapshot()`.
+- `src/components/HUD.tsx` & `GameOverlays.tsx` — Thin UI views bound to `useGameSnapshot()`.
+- `src/App.tsx` — Thin shell (~60 lines). Do NOT add game state or prop drilling here.
+- `src/styles/{base,hud,overlays}.css` — Split stylesheets.
+- `docs/ARCHITECTURE.md`, `docs/UPGRADE_GUIDE.md`, `docs/PROMPT_TEMPLATES.md` — Recipes.
 
-## Hard Guardrails
-1. **Keep every JS/JSX file under ~200 lines.** Never merge modules back into `App.jsx`.
-2. **Use `PHASES` + `gameReducer`** for app lifecycle state—never add loose `started`/`over`/`paused` booleans.
-3. **Never pass `args` to `<primitive>`.** Use `geometry={UNIT_BOX}` + `scale={[w, h, d]}` on `<mesh>`.
-4. **Never share one mutated material across differently colored meshes.** Give each colored block its own `<meshStandardMaterial color={...} />`.
-5. **Keep per-frame 3D positions in refs (`movingPosRef`), not React state.** Never use `window.CustomEvent` hacks.
-6. **Always use clamped `delta` (`Math.min(rawDelta, 0.05)`) in `useFrame`.** Never hardcode `0.016` or multiply `clock.getElapsedTime()` by a changing speed.
-7. **Respect `paused` in all animations and input handlers.**
-8. **No external CDN runtime fetches** (do not use `<Environment preset="..." />`).
-9. **Use `storage.*` in `src/game/storage.js`** for persistence—never call `localStorage` directly in components.
+## Automated Guardrails (Enforced by `npm run verify`)
+1. **Max 240 lines per file** in `src/`. Split helpers/subcomponents instead of growing monoliths.
+2. **Pure `src/game/` core**: NEVER import `react`, `react-dom`, `three`, or `@react-three/*` inside `src/game/`.
+3. **Single source of truth**: Put all game state in `src/game/engine.ts`. Read via `useGameSnapshot()`; mutate via `gameEngine.*()`. Never duplicate `score`/`blocks`/`streak` in React state.
+4. **Storage boundary**: NEVER touch `localStorage` outside `src/game/storage.ts`.
+5. **R3F traps blocked**:
+   - NEVER pass `args` to `<primitive>` — use `geometry={UNIT_BOX}` + `scale={[w, h, d]}` on `<mesh>`.
+   - NEVER use `<Environment preset="...">` (remote CDN fetch).
+   - NEVER use `window.dispatchEvent(new CustomEvent(...))`.
+   - NEVER hardcode `* 0.016` — always use `Math.min(rawDelta, 0.05)` and respect `paused`.
+   - NEVER share one mutated material across differently colored blocks.
 
-## Mandatory Verification (run after every edit)
-```bash
-npm run check
-```
-This runs ESLint (`no-undef`, `no-unused-vars`, `react-hooks`), all unit tests (`node --test`), and `vite build`. Fix every error before finishing.
+## Mandatory Verification Commands
+- Fast inner loop (~2s): `npm run check:fast` (guardrails + `tsc` + `eslint` + `vitest`)
+- Final gate before finishing: `npm run check` (all 5 checks including `vite build`)
+Always fix every error reported by `npm run check` before concluding.

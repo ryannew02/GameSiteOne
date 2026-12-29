@@ -1,20 +1,8 @@
-import { C, blockY, hslColor } from './constants.js'
+import { C, blockY, defaultBlockColor } from './constants.ts'
+import { GAME_MODES } from './modes.ts'
+import type { Axis, DropResolution, GameModeDefinition, TowerBlock } from './types.ts'
 
-/**
- * @typedef {Object} TowerBlock
- * @property {number} x
- * @property {number} y
- * @property {number} z
- * @property {number} w
- * @property {number} h
- * @property {number} d
- * @property {string} color
- */
-
-/**
- * Returns the initial tower containing the starting base block.
- */
-export function createInitialBlocks(colorFn = hslColor) {
+export function createInitialBlocks(colorFn: (idx: number) => string = defaultBlockColor): TowerBlock[] {
   return [
     {
       x: 0,
@@ -28,35 +16,47 @@ export function createInitialBlocks(colorFn = hslColor) {
   ]
 }
 
-/**
- * Alternates swing axis per layer: odd layers move along X, even layers along Z.
- */
-export function getAxisForLayer(layerIndex) {
+export function getAxisForLayer(layerIndex: number): Axis {
   return layerIndex % 2 === 1 ? 'x' : 'z'
 }
 
-/**
- * Returns the swing speed multiplier for the current tower height.
- */
-export function getSpeedMultiplier(blockCount) {
-  return Math.min(C.MAX_SPEED_MULT, 1 + Math.max(0, blockCount - 1) * C.SPEED_STEP)
+export function getSpeedMultiplier(blockCount: number, mode: GameModeDefinition = GAME_MODES.classic): number {
+  return Math.min(mode.maxSpeedMult, 1 + Math.max(0, blockCount - 1) * mode.speedStep)
 }
 
-/**
- * Computes how far the moving block swings from the previous block's center.
- */
-export function getSwingRange(prevBlock, axis) {
+export function getSwingRange(prevBlock: TowerBlock, axis: Axis): number {
   const size = axis === 'x' ? prevBlock.w : prevBlock.d
   return Math.max(size * 1.15, 2.4)
 }
 
+export interface ResolveDropInput {
+  blocks: readonly TowerBlock[]
+  movingPos: number
+  axis: Axis
+  streak: number
+  score: number
+  mode?: GameModeDefinition
+  colorFn?: (idx: number) => string
+}
+
 /**
- * Pure game-drop resolver.
- * Computes whether a drop is a perfect snap, partial slice, or game-over miss,
- * along with the resulting block, falling overhang piece, streak, and score.
+ * Pure stacking, slicing, combo, and scoring resolver.
+ * Zero React or Three.js dependencies so every rule can be unit-tested in milliseconds.
  */
-export function resolveDrop({ blocks, movingPos, axis, streak, score, colorFn = hslColor }) {
+export function resolveDrop({
+  blocks,
+  movingPos,
+  axis,
+  streak,
+  score,
+  mode = GAME_MODES.classic,
+  colorFn = defaultBlockColor,
+}: ResolveDropInput): DropResolution {
   const prev = blocks[blocks.length - 1]
+  if (!prev) {
+    throw new Error('resolveDrop requires at least one base block')
+  }
+
   const layerIndex = blocks.length
   const y = blockY(layerIndex)
   const color = colorFn(layerIndex)
@@ -66,30 +66,31 @@ export function resolveDrop({ blocks, movingPos, axis, streak, score, colorFn = 
   const diff = movingPos - prevCenter
   const absDiff = Math.abs(diff)
 
-  // 1. Perfect drop: snap directly onto previous block center
-  if (absDiff <= C.PERFECT_THRESHOLD) {
+  // 1. Perfect drop: snap onto previous block center
+  if (absDiff <= mode.perfectThreshold) {
     const newStreak = streak + 1
     const comboLevel =
-      newStreak >= C.COMBO_THRESHOLD ? newStreak - C.COMBO_THRESHOLD + 1 : 0
-    const expand = comboLevel > 0 ? C.COMBO_EXPANSION : 0
+      newStreak >= mode.comboThreshold ? newStreak - mode.comboThreshold + 1 : 0
+    const expand = comboLevel > 0 ? mode.comboExpansion : 0
     const w = Math.min(C.INITIAL_WIDTH, prev.w + expand)
     const d = Math.min(C.INITIAL_DEPTH, prev.d + expand)
+    const pointsEarned = (1 + C.PERFECT_SCORE) * mode.scoreMultiplier
 
     return {
       isGameOver: false,
       isPerfect: true,
       newStreak,
       comboLevel,
-      newScore: score + 1 + C.PERFECT_SCORE,
+      newScore: score + pointsEarned,
       placedBlock: { x: prev.x, y, z: prev.z, w, h: C.BLOCK_HEIGHT, d, color },
       overhangPiece: null,
       isHeavySlice: false,
     }
   }
 
-  // 2. Complete miss or remaining slice below minimum playable size
+  // 2. Miss or remaining slice below minimum playable size
   const remainingSize = prevSize - absDiff
-  const side = diff >= 0 ? 1 : -1
+  const side: 1 | -1 = diff >= 0 ? 1 : -1
 
   if (remainingSize < C.MIN_BLOCK_SIZE) {
     return {
@@ -120,7 +121,7 @@ export function resolveDrop({ blocks, movingPos, axis, streak, score, colorFn = 
   const newCenter = prevCenter + diff / 2
   const overhangCenter = newCenter + side * (remainingSize / 2 + absDiff / 2)
 
-  const placedBlock = {
+  const placedBlock: TowerBlock = {
     x: axis === 'x' ? newCenter : prev.x,
     y,
     z: axis === 'z' ? newCenter : prev.z,
@@ -130,28 +131,26 @@ export function resolveDrop({ blocks, movingPos, axis, streak, score, colorFn = 
     color,
   }
 
-  const overhangPiece = {
-    pos: [
-      axis === 'x' ? overhangCenter : prev.x,
-      y,
-      axis === 'z' ? overhangCenter : prev.z,
-    ],
-    w: axis === 'x' ? absDiff : prev.w,
-    h: C.BLOCK_HEIGHT,
-    d: axis === 'z' ? absDiff : prev.d,
-    color,
-    side,
-    axis,
-  }
-
   return {
     isGameOver: false,
     isPerfect: false,
     newStreak: 0,
     comboLevel: 0,
-    newScore: score + 1,
+    newScore: score + 1 * mode.scoreMultiplier,
     placedBlock,
-    overhangPiece,
+    overhangPiece: {
+      pos: [
+        axis === 'x' ? overhangCenter : prev.x,
+        y,
+        axis === 'z' ? overhangCenter : prev.z,
+      ],
+      w: axis === 'x' ? absDiff : prev.w,
+      h: C.BLOCK_HEIGHT,
+      d: axis === 'z' ? absDiff : prev.d,
+      color,
+      side,
+      axis,
+    },
     isHeavySlice: absDiff / prevSize > C.HEAVY_SLICE_RATIO,
   }
 }

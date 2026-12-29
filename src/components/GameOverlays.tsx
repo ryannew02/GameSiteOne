@@ -1,23 +1,27 @@
-import React from 'react'
-import { C } from '../game/constants.js'
-import { PHASES } from '../game/reducer.js'
-import { THEME_LIST } from '../game/themes.js'
+import { ensureAudio } from '../game/audio.ts'
+import { C } from '../game/constants.ts'
+import { gameEngine } from '../game/engine.ts'
+import { MODE_LIST, getGameMode } from '../game/modes.ts'
+import { THEME_LIST } from '../game/themes.ts'
+import { useGameSnapshot } from '../hooks/useGameStore.ts'
 
-export default function GameOverlays({
-  webglLost,
-  phase,
-  score,
-  bestScore,
-  maxCombo,
-  blocksBuilt,
-  themeId,
-  cooldownMs,
-  onStart,
-  onResume,
-  onRestart,
-  onSelectTheme,
-  onInitAudio,
-}) {
+interface GameOverlaysProps {
+  cooldownMs: number
+}
+
+export default function GameOverlays({ cooldownMs }: GameOverlaysProps) {
+  const {
+    webglLost,
+    phase,
+    score,
+    bestScore,
+    maxCombo,
+    blocksBuilt,
+    themeId,
+    modeId,
+  } = useGameSnapshot()
+
+  const activeMode = getGameMode(modeId)
   const cooldownProgress =
     ((C.RESTART_COOLDOWN_MS - cooldownMs) / C.RESTART_COOLDOWN_MS) * 100
 
@@ -35,33 +39,54 @@ export default function GameOverlays({
         </div>
       )}
 
-      {phase === PHASES.TITLE && (
-        <div className="title-overlay" onClick={onInitAudio}>
+      {phase === 'title' && (
+        <div className="title-overlay" onClick={() => ensureAudio()}>
           <div className="title-content">
             <h1 className="title-text">Tower Builder</h1>
             <p className="title-subtitle">Stack · Perfect · Combo</p>
 
-            <div className="theme-picker" role="group" aria-label="Visual Theme">
-              {THEME_LIST.map((theme) => (
-                <button
-                  key={theme.id}
-                  type="button"
-                  className={`theme-pill${theme.id === themeId ? ' active' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onSelectTheme(theme.id)
-                  }}
-                >
-                  {theme.label}
-                </button>
-              ))}
+            <div className="picker-stack">
+              <div className="pill-picker" role="group" aria-label="Game Mode">
+                {MODE_LIST.map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    className={`pill-btn${mode.id === modeId ? ' active' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      gameEngine.setMode(mode.id)
+                    }}
+                  >
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="pill-picker" role="group" aria-label="Visual Theme">
+                {THEME_LIST.map((theme) => (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    className={`pill-btn${theme.id === themeId ? ' active' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      gameEngine.setTheme(theme.id)
+                    }}
+                  >
+                    {theme.label}
+                  </button>
+                ))}
+              </div>
+
+              <p className="mode-desc">{activeMode.description}</p>
             </div>
 
             <button
               className="play-btn"
               onClick={(e) => {
                 e.stopPropagation()
-                onStart()
+                ensureAudio()
+                gameEngine.start()
               }}
             >
               ▶ PLAY
@@ -70,8 +95,8 @@ export default function GameOverlays({
         </div>
       )}
 
-      {phase === PHASES.PAUSED && (
-        <div className="pause-overlay" onClick={onResume}>
+      {phase === 'paused' && (
+        <div className="pause-overlay" onClick={() => gameEngine.resume()}>
           <div className="pause-content">
             <h2>⏸ Paused</h2>
             <p className="pause-hint">Tap anywhere or press P to resume</p>
@@ -79,11 +104,11 @@ export default function GameOverlays({
         </div>
       )}
 
-      {phase === PHASES.GAME_OVER && (
+      {phase === 'gameover' && (
         <div
           className="game-over-overlay"
           onClick={() => {
-            if (cooldownMs <= 0) onRestart()
+            if (cooldownMs <= 0) gameEngine.restart()
           }}
         >
           <div className="game-over-card" onClick={(e) => e.stopPropagation()}>
@@ -118,7 +143,10 @@ export default function GameOverlays({
 
             <button
               className="restart-btn"
-              onClick={onRestart}
+              onClick={() => {
+                ensureAudio()
+                gameEngine.restart()
+              }}
               disabled={cooldownMs > 0}
             >
               {cooldownMs > 0 ? 'Get Ready…' : 'Play Again'}

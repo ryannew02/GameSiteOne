@@ -1,26 +1,23 @@
-import { storage } from './storage.js'
+import type { GameEvent } from './types.ts'
 
-// Self-contained Web Audio sound effects (zero external assets)
-let audioCtx = null
-let muted = storage.getMuted()
+// Self-contained Web Audio SFX synthesizer (zero external audio files)
+let audioCtx: AudioContext | null = null
 
-export function ensureAudio() {
+export function ensureAudio(): AudioContext | null {
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AudioCtx) return null
     if (!audioCtx) audioCtx = new AudioCtx()
-    if (audioCtx.state === 'suspended') audioCtx.resume()
+    if (audioCtx.state === 'suspended') void audioCtx.resume()
     return audioCtx
   } catch {
     return null
   }
 }
 
-export function playPlace(isPerfect, streak) {
-  if (muted) return
-  const ctx = ensureAudio()
-  if (!ctx) return
-
+function playPlaceTone(ctx: AudioContext, isPerfect: boolean, streak: number): void {
   const t = ctx.currentTime
   const baseFreq = 440 + Math.min(streak, 12) * 35
   const freq = isPerfect ? baseFreq * 1.5 : baseFreq
@@ -40,11 +37,7 @@ export function playPlace(isPerfect, streak) {
   osc.stop(t + 0.2)
 }
 
-export function playSlice() {
-  if (muted) return
-  const ctx = ensureAudio()
-  if (!ctx) return
-
+function playSliceNoise(ctx: AudioContext): void {
   const t = ctx.currentTime
   const bufSize = Math.floor(ctx.sampleRate * 0.12)
   const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate)
@@ -68,11 +61,7 @@ export function playSlice() {
   src.stop(t + 0.13)
 }
 
-export function playGameOver() {
-  if (muted) return
-  const ctx = ensureAudio()
-  if (!ctx) return
-
+function playGameOverTone(ctx: AudioContext): void {
   const t = ctx.currentTime
   const osc = ctx.createOscillator()
   const gain = ctx.createGain()
@@ -87,12 +76,25 @@ export function playGameOver() {
   osc.stop(t + 0.75)
 }
 
-export function toggleMute() {
-  muted = !muted
-  storage.setMuted(muted)
-  return muted
-}
+/**
+ * Single event-driven SFX dispatcher — add new sound effects by adding a case here.
+ */
+export function handleAudioEvent(event: GameEvent, muted: boolean): void {
+  if (muted) return
+  const ctx = ensureAudio()
+  if (!ctx) return
 
-export function getMuteState() {
-  return muted
+  switch (event.type) {
+    case 'BLOCK_PLACED':
+      playPlaceTone(ctx, event.isPerfect, event.streak)
+      break
+    case 'SLICE':
+      playSliceNoise(ctx)
+      break
+    case 'GAME_OVER':
+      playGameOverTone(ctx)
+      break
+    case 'UI_CLICK':
+      break
+  }
 }

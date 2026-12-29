@@ -1,0 +1,8 @@
+# Keep bulky generated & lock files out of Cline's context window
+node_modules/
+dist/
+package-lock.json
+*.log
+*.map
+.DS_Store
+.git/

@@ -1,52 +1,31 @@
 # 3D Tower Builder
 
-A fast, mobile-friendly 3D stacking game built with React, React Three Fiber, Three.js, and Vite — structured in small, testable modules for easy iteration with local AI coding agents (e.g. Cline + Qwen).
+A fast, mobile-friendly 3D stacking game built with **TypeScript**, **React 19**, **React Three Fiber**, **Three.js**, and **Vite 7** — engineered specifically to be cleanly upgradable by local AI coding agents (e.g., Cline + Qwen3.6-35B-A3B).
 
 ## Quick Start
 
 ```bash
 npm install
-npm run dev      # Start dev server on http://localhost:5173
-npm run check    # Run ESLint + unit tests + production build
-npm run lint     # Run ESLint (catches undefined vars & hook bugs)
-npm test         # Run unit tests for game math, state machine & themes
-npm run build    # Production build into dist/
-npm run preview  # Preview production build
+npm run dev         # Start dev server on http://localhost:5173
+npm run check:fast  # ~2s inner loop: guardrails + tsc + eslint + vitest
+npm run check       # Full 5-gate verification (+ production Vite build)
+npm run preview     # Preview production build
 ```
 
-## Controls
+## Controls & Modes
 
 - **Tap / Click / Space / Enter** — Start, drop block, or restart after Game Over
-- **⏸ button / P / Escape** — Pause or resume
-- **🔊 / 🔇 button** — Toggle synthesized Web Audio SFX
-- **Title Theme Picker** — Switch between Classic, Neon, and Sunset themes
+- **⏸ / P / Escape** — Pause or resume
+- **🔊 / 🔇** — Toggle synthesized Web Audio SFX
+- **Game Modes** (`src/game/modes.ts`) — **Zen**, **Classic**, **Turbo** (2× score)
+- **Visual Themes** (`src/game/themes.ts`) — **Classic**, **Neon**, **Sunset**
 
-## Project Structure
+## Why This Repo Is Local-AI Friendly
 
-```text
-docs/
-└── UPGRADE_GUIDE.md          # Step-by-step recipes for adding features
-src/
-├── App.jsx                   # Thin top-level coordinator
-├── index.css                 # Responsive mobile-safe styling
-├── hooks/
-│   └── useGameControls.js    # Keyboard shortcuts, auto-pause, restart cooldown
-├── game/
-│   ├── constants.js          # Tunable dimensions, speed, scoring
-│   ├── themes.js             # Data-driven visual theme registry
-│   ├── storage.js            # Safe localStorage wrapper
-│   ├── reducer.js            # Pure lifecycle state machine (PHASES)
-│   ├── reducer.test.js       # Unit tests for reducer & themes
-│   ├── logic.js              # Pure stacking, slicing, combo & score math
-│   ├── logic.test.js         # Unit tests for game math
-│   └── audio.js              # Web Audio synth
-└── components/
-    ├── SceneEnvironment.jsx  # DynamicBackground, CameraRig, SceneLights
-    ├── ScenePieces.jsx       # Platform, Tower, MovingBlock, FallingPiece, PerfectPulse
-    ├── TowerScene.jsx        # 3D game loop
-    ├── HUD.jsx               # Score, streak badge, pause/mute controls
-    ├── GameOverlays.jsx      # Title, Pause, Game Over, WebGL-lost overlays
-    └── ErrorBoundary.jsx     # Error boundary fallback
-```
+1. **Strict TypeScript (`tsc --noEmit`)** with centralized contracts in `src/game/types.ts` — catches typos, bad props, and missing fields immediately.
+2. **Single-Source-of-Truth Headless `GameEngine`** (`src/game/engine.ts`) — zero duplicated state between React and Three.js, zero prop drilling (`App.tsx` is ~60 lines), and full end-to-end game playthroughs tested headlessly in Vitest.
+3. **Data-Driven Extension Registries** — add themes (`themes.ts`), game modes (`modes.ts`), or SFX (`audio.ts`) in 1–2 files.
+4. **Automated Architectural Guardrails** (`scripts/verify-repo.mjs`) — fails fast if a file exceeds 240 lines, if `src/game/` imports React/Three, or if known R3F anti-patterns appear.
+5. **Token-Budget Discipline** — `.clineignore` excludes `package-lock.json` and `dist/`, every source file stays compact, and `docs/PROMPT_TEMPLATES.md` + `docs/UPGRADE_GUIDE.md` provide copy-pasteable recipes.
 
-See [docs/UPGRADE_GUIDE.md](docs/UPGRADE_GUIDE.md) and `.clinerules` for feature extension recipes.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/UPGRADE_GUIDE.md](docs/UPGRADE_GUIDE.md), and [docs/PROMPT_TEMPLATES.md](docs/PROMPT_TEMPLATES.md).
