@@ -3,6 +3,7 @@
 Quick guide for any AI coding agent (Cline, Qwen, Cursor, Antigravity).
 
 ## 1. Orient Without Burning Context
+- Read `ARCHITECTURE.md` first for exact exports, guardrails, and menu contracts (avoids scanning source files).
 ```bash
 npm run map                  # Platform overview (lists projects)
 npm run map <project-slug>   # Zoom into ONE project's files & exports
