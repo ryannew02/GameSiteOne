@@ -155,7 +155,7 @@ src/projects/tower-defense/
   - Add unit tests in `src/projects/tower-defense/game/combat.test.ts` covering all 3 target priorities, AoE splash hitting multiple enemies, frost slow decay, and enemy reaching exit.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T06 — Add safe storage & Web Audio SFX (`storage.ts`, `audio.ts`)**
+- [x] **T06 — Add safe storage & Web Audio SFX (`storage.ts`, `audio.ts`)**
   - Create `src/projects/tower-defense/game/storage.ts` implementing `TdStorage` (`browserStorage` + `createMemoryStorage()`) for `bestScore`, `bestWave`, `selectedMapId`, and `muted` (all keys prefixed `td_`, wrapped in `try/catch`).
   - Create `src/projects/tower-defense/game/audio.ts` with Web Audio synthesized SFX (`handleTdAudioEvent(event, muted)` and `ensureTdAudio()`): distinct tones for `TOWER_BUILT`, `TOWER_UPGRADED`, `TOWER_SOLD`, `TOWER_SHOT`, `ENEMY_KILLED`, `LIFE_LOST`, `WAVE_STARTED`, `VICTORY`, `GAME_OVER`.
   - **Verify**: `npm run check:fast`
