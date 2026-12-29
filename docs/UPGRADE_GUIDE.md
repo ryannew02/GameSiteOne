@@ -1,47 +1,36 @@
-# Local AI Upgrade Guide (Cline + Qwen)
+# Upgrade Guide (Cline + Qwen3.6-35B-A3B)
 
-This codebase is structured so every common feature upgrade touches only **1–3 small files** and can be verified immediately with:
-
+Every common upgrade touches **0 core files** and is verified automatically by:
 ```bash
-npm run check
+npm run map          # 1-call repo & export index (~40 lines)
+npm run check:fast   # ~2s: guardrails + tsc + eslint + vitest
+npm run check        # full gate: check:fast + vite production build
 ```
 
-(`npm run check` runs ESLint + all unit tests + Vite production build.)
-
 ---
 
-## Upgrade Recipes
+## Extension Recipes (Zero Core Edits)
 
-### 1. Add a New Visual Theme (1 file)
-1. Open `src/game/themes.js`.
-2. Add a new entry to `THEMES` (copy `neon` or `sunset`, set `id`, `label`, colors, and `blockColor(idx)`).
-3. Run `npm run check`. The Title Screen theme picker and 3D scene update automatically.
+### 1. Add a New Gameplay Feature, Power-Up, HUD Widget, or 3D Effect
+1. Run `npm run new:feature <slug>` (e.g. `npm run new:feature slow-mo`).
+   - Creates `src/features/<slug>/index.tsx`, `src/features/<slug>/<slug>.test.ts`, and registers it in `src/features/registry.ts`.
+2. Implement logic hooks (`initialState`, `onRunStart`, `getSwingSpeedMultiplier`, `getScoreBonus`, `onEvent`) and optional UI/3D slots (`HudSlot`, `TitleSlot`, `GameOverSlot`, `SceneSlot`) inside `src/features/<slug>/index.tsx`.
+   - Need custom sound? Call `ctx.playTone({ freq: 880, endFreq: 1320, duration: 0.14 })`.
+   - Need persistence? Call `ctx.storage.getJson('my_key', fallback)` / `ctx.storage.setJson('my_key', val)`.
+   - Need state in a React/3D slot? Call `useFeatureState('<slug>', INITIAL_STATE)`.
+3. Add headless tests in `src/features/<slug>/<slug>.test.ts` and run `npm run check`.
 
-### 2. Tune Gameplay Speed, Scoring, or Block Size (1 file)
-1. Open `src/game/constants.js` and edit `C`.
-2. Run `npm run check` to verify tests still pass (update expectations in `src/game/logic.test.js` if thresholds changed).
+### 2. Add a Visual Theme (1 File Only)
+1. Add an entry to `THEMES` in `src/game/themes.ts`.
+2. Run `npm run check`.
 
-### 3. Add a New Gameplay Mechanic (e.g., Difficulty Modes, Power-ups, Moving Bonus)
-1. Put pure rules & math in `src/game/logic.js` (no React/Three.js imports).
-2. Add unit tests for the new math in `src/game/logic.test.js`.
-3. If the feature needs app-level state (e.g., `difficulty`, `coins`, `slowMoLeft`), add the field and action to `src/game/reducer.js` + a test in `src/game/reducer.test.js`.
-4. If persisted across reloads, add a getter/setter to `src/game/storage.js`.
-5. Wire visuals in `src/components/TowerScene.jsx` / `ScenePieces.jsx` and UI in `HUD.jsx` / `GameOverlays.jsx`.
-6. Run `npm run check`.
+### 3. Add a Game Mode (1 File Only)
+1. Add an entry to `GAME_MODES` in `src/game/modes.ts`.
+2. Run `npm run check`.
 
-### 4. Add a New Sound Effect (1 file + call site)
-1. Export a new `playXxx()` function in `src/game/audio.js` (guard with `if (muted) return` and `const ctx = ensureAudio(); if (!ctx) return`).
-2. Call it from `src/App.jsx` inside the matching event handler.
-3. Run `npm run check`.
-
-### 5. Add a New 3D Effect (2 files)
-1. Add a small component in `src/components/ScenePieces.jsx` using `UNIT_BOX` + `scale={[w, h, d]}` and clamped `delta` in `useFrame` (freeze when `paused` is true).
-2. Mount it inside `src/components/TowerScene.jsx`.
-3. Run `npm run check`.
-
----
-
-## Prompting Tips for Local Models
-- Ask for **one feature per prompt** and name the target file(s) from the recipes above.
-- Keep edits scoped: never ask the model to rewrite `App.jsx` or `TowerScene.jsx` from scratch when only `logic.js` or `themes.js` needs changes.
-- Always end prompts with: *"Run `npm run check` and fix any lint, test, or build errors."*
+### 4. Using Cline Slash Workflows
+In Cline, invoke the built-in workflows under `.clinerules/workflows/`:
+- `/add-feature`
+- `/add-theme`
+- `/add-mode`
+- `/fix-bug`

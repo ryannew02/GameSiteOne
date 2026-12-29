@@ -1,52 +1,30 @@
 # 3D Tower Builder
 
-A fast, mobile-friendly 3D stacking game built with React, React Three Fiber, Three.js, and Vite — structured in small, testable modules for easy iteration with local AI coding agents (e.g. Cline + Qwen).
+A fast, mobile-friendly 3D stacking game built with **TypeScript**, **React 19**, **React Three Fiber**, **Three.js**, and **Vite 7** — architected around **zero-core-touch feature plugins**, **1-file registries**, and **5-gate automated verification** for effortless upgrades using Cline + local models (e.g. Qwen3.6-35B-A3B).
 
 ## Quick Start
 
 ```bash
 npm install
-npm run dev      # Start dev server on http://localhost:5173
-npm run check    # Run ESLint + unit tests + production build
-npm run lint     # Run ESLint (catches undefined vars & hook bugs)
-npm test         # Run unit tests for game math, state machine & themes
-npm run build    # Production build into dist/
-npm run preview  # Preview production build
+npm run dev                  # Start dev server on http://localhost:5173
+npm run map                  # Compact repo + export index (~40 lines) for AI orientation
+npm run new:feature <slug>   # Scaffold & register a tested feature plugin in 1 command
+npm run check:fast           # ~2s gate: verify + tsc + eslint + vitest
+npm run check                # Full 5-gate verification (+ production Vite build)
 ```
 
-## Controls
+## Extensibility for Local AI Agents
 
-- **Tap / Click / Space / Enter** — Start, drop block, or restart after Game Over
-- **⏸ button / P / Escape** — Pause or resume
-- **🔊 / 🔇 button** — Toggle synthesized Web Audio SFX
-- **Title Theme Picker** — Switch between Classic, Neon, and Sunset themes
+| Future Upgrade | What You Touch | Core Files Edited |
+|---|---|---|
+| New gameplay feature, power-up, HUD widget, or 3D FX | `npm run new:feature <slug>` → `src/features/<slug>/` | **0** |
+| New visual theme | `src/game/themes.ts` | **0** |
+| New game mode / difficulty | `src/game/modes.ts` | **0** |
+| Custom SFX in a feature | `ctx.playTone(...)` | **0** |
+| Feature persistence | `ctx.storage.getJson/setJson(...)` | **0** |
 
-## Project Structure
-
-```text
-docs/
-└── UPGRADE_GUIDE.md          # Step-by-step recipes for adding features
-src/
-├── App.jsx                   # Thin top-level coordinator
-├── index.css                 # Responsive mobile-safe styling
-├── hooks/
-│   └── useGameControls.js    # Keyboard shortcuts, auto-pause, restart cooldown
-├── game/
-│   ├── constants.js          # Tunable dimensions, speed, scoring
-│   ├── themes.js             # Data-driven visual theme registry
-│   ├── storage.js            # Safe localStorage wrapper
-│   ├── reducer.js            # Pure lifecycle state machine (PHASES)
-│   ├── reducer.test.js       # Unit tests for reducer & themes
-│   ├── logic.js              # Pure stacking, slicing, combo & score math
-│   ├── logic.test.js         # Unit tests for game math
-│   └── audio.js              # Web Audio synth
-└── components/
-    ├── SceneEnvironment.jsx  # DynamicBackground, CameraRig, SceneLights
-    ├── ScenePieces.jsx       # Platform, Tower, MovingBlock, FallingPiece, PerfectPulse
-    ├── TowerScene.jsx        # 3D game loop
-    ├── HUD.jsx               # Score, streak badge, pause/mute controls
-    ├── GameOverlays.jsx      # Title, Pause, Game Over, WebGL-lost overlays
-    └── ErrorBoundary.jsx     # Error boundary fallback
-```
-
-See [docs/UPGRADE_GUIDE.md](docs/UPGRADE_GUIDE.md) and `.clinerules` for feature extension recipes.
+## Built-In Cline Workflows & Rules
+- `.clinerules/` — Modular orientation, extension-point, and guardrail rules
+- `.clinerules/workflows/` — Slash workflows (`/add-feature`, `/add-theme`, `/add-mode`, `/fix-bug`)
+- `.clineignore` — Excludes `package-lock.json` and `dist/` from Cline's context window
+- `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/UPGRADE_GUIDE.md`, `docs/PROMPT_TEMPLATES.md`

@@ -1,0 +1,99 @@
+/* In-game HUD controls, score, combo & perfect toast */
+.game-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+.pause-btn, .mute-btn {
+  position: absolute;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 1.2rem;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, transform 0.15s;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pause-btn {
+  top: calc(16px + var(--safe-top));
+  left: calc(16px + var(--safe-left));
+}
+
+.mute-btn {
+  top: calc(16px + var(--safe-top));
+  right: calc(16px + var(--safe-right));
+  font-size: 1.3rem;
+}
+
+.pause-btn:hover, .mute-btn:hover {
+  background: rgba(0, 0, 0, 0.72);
+  transform: scale(1.08);
+}
+
+.pause-btn:active, .mute-btn:active {
+  transform: scale(0.92);
+}
+
+.score-display {
+  position: absolute;
+  top: calc(18px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(2.5rem, 9vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.combo-text {
+  position: absolute;
+  top: calc(84px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(1.05rem, 3.5vw, 1.35rem);
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(255, 215, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  animation: comboPulse 0.4s ease-out;
+}
+
+.perfect-text {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(1.8rem, 6.5vw, 2.5rem);
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.35), 0 2px 10px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  animation: perfectPop 0.45s ease-out, perfectFade 0.85s ease-in 0.25s forwards;
+}
+
+.instructions {
+  position: absolute;
+  bottom: calc(28px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
