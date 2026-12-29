@@ -82,15 +82,15 @@ for (const filePath of walk(SRC_DIR)) {
     })
   }
 
-  // 4. CSS isolation firewall: project CSS may NOT override global html/body scroll rules
+  // 4. CSS isolation firewall: project CSS may NOT override global html/body/:root rules
   if (projectSlug && rel.endsWith('.css')) {
     lines.forEach((line, idx) => {
-      if (/^\s*(html|body|#root)\b/.test(line)) {
+      if (/^\s*(html|body|#root|:root)\b/.test(line)) {
         addViolation(
           rel,
           idx + 1,
-          'Project CSS must not style global `html`, `body`, or `#root` (breaks other projects).',
-          `Scope rules inside your project root class (e.g. \`.proj-${projectSlug}\` or \`.tb-root\`).`,
+          'Project CSS must not style global `html`, `body`, `#root`, or `:root` (breaks other projects).',
+          `Scope rules and CSS variables inside your project root class (e.g. \`.proj-${projectSlug}\` or \`.tb-root\`).`,
         )
       }
     })
@@ -157,7 +157,7 @@ if (fs.existsSync(PROJECTS_DIR)) {
     if (!fs.existsSync(manifestPath)) {
       addViolation(`src/projects/${slug}`, null, 'Missing `manifest.ts`.', `Create src/projects/${slug}/manifest.ts.`)
     }
-    if (!platformRegistry.includes(`../projects/${slug}/manifest.ts`)) {
+    if (!new RegExp(`projects/${slug}/manifest(?:\\.ts)?['"]`).test(platformRegistry)) {
       addViolation(
         `src/projects/${slug}`,
         null,

@@ -78,17 +78,14 @@ fs.writeFileSync(indexFile, indexContent, 'utf8')
 fs.writeFileSync(testFile, testContent, 'utf8')
 
 const registrySrc = fs.readFileSync(registryFile, 'utf8')
-const importLine = `import { ${featureVar} } from './${slug}/index.tsx'\n`
-if (!registrySrc.includes(importLine.trim())) {
-  const updated = registrySrc
-    .replace(
-      "import type { GameFeature } from './types.ts'\n",
-      `import type { GameFeature } from './types.ts'\n${importLine}`,
-    )
-    .replace(
-      'export const FEATURES: readonly GameFeature[] = [\n',
-      `export const FEATURES: readonly GameFeature[] = [\n  ${featureVar},\n`,
-    )
+const importLine = `import { ${featureVar} } from './${slug}/index.tsx'`
+if (!registrySrc.includes(importLine)) {
+  let updated = registrySrc.includes('// <registry:imports>')
+    ? registrySrc.replace('// <registry:imports>', `${importLine}\n// <registry:imports>`)
+    : `${importLine}\n${registrySrc}`
+  updated = updated.includes('// <registry:entries>')
+    ? updated.replace('// <registry:entries>', `${featureVar},\n  // <registry:entries>`)
+    : updated.replace('export const FEATURES: readonly GameFeature[] = [\n', `export const FEATURES: readonly GameFeature[] = [\n  ${featureVar},\n`)
   fs.writeFileSync(registryFile, updated, 'utf8')
 }
 

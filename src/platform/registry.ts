@@ -1,4 +1,5 @@
 import { towerBuilderManifest } from '../projects/tower-builder/manifest.ts'
+// <registry:imports>
 import type { ProjectCategoryId, ProjectManifest } from './types.ts'
 
 /**
@@ -7,6 +8,7 @@ import type { ProjectCategoryId, ProjectManifest } from './types.ts'
  */
 export const PROJECTS: readonly ProjectManifest[] = [
   towerBuilderManifest,
+  // <registry:entries>
 ]
 
 export function findProject(
