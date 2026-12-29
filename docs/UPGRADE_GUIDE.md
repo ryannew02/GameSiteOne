@@ -1,36 +1,29 @@
 # Upgrade Guide (Cline + Qwen3.6-35B-A3B)
 
-Every common upgrade touches **0 core files** and is verified automatically by:
+## Essential Commands
 ```bash
-npm run map          # 1-call repo & export index (~40 lines)
-npm run check:fast   # ~2s: guardrails + tsc + eslint + vitest
-npm run check        # full gate: check:fast + vite production build
+npm run map                                   # List all projects
+npm run map <project-slug>                    # Zoom into ONE project only
+npm run new:project <slug> <apps|games|community>  # Create isolated project
+npm run new:feature <slug>                    # Add Tower Builder feature plugin
+npm run check:fast                            # ~2s: guardrails + tsc + eslint + vitest
+npm run check                                 # Full 5-gate check + production build
 ```
 
 ---
 
-## Extension Recipes (Zero Core Edits)
+## Adding a Brand-New Project (RV Rental Site, New Game, Forum, etc.)
+1. Run `npm run new:project rv-rentals apps` (or `games` / `community`).
+2. Keep all code inside `src/projects/rv-rentals/`:
+   - `manifest.ts` — title, icon, tagline, category, tags, lazy loader.
+   - `domain/` — pure TypeScript data models, pricing/search/filtering logic, and tests (no React imports).
+   - `components/` — focused UI components (<240 lines each).
+   - `index.tsx` — uses `{ subpath, navigate }` props to route internal pages (e.g. `/`, `/rv/12`, `/bookings`).
+   - `styles.css` — scoped strictly to `.proj-rv-rentals`.
+3. Run `npx vitest run src/projects/rv-rentals` during development, and `npm run check` when done.
 
-### 1. Add a New Gameplay Feature, Power-Up, HUD Widget, or 3D Effect
-1. Run `npm run new:feature <slug>` (e.g. `npm run new:feature slow-mo`).
-   - Creates `src/features/<slug>/index.tsx`, `src/features/<slug>/<slug>.test.ts`, and registers it in `src/features/registry.ts`.
-2. Implement logic hooks (`initialState`, `onRunStart`, `getSwingSpeedMultiplier`, `getScoreBonus`, `onEvent`) and optional UI/3D slots (`HudSlot`, `TitleSlot`, `GameOverSlot`, `SceneSlot`) inside `src/features/<slug>/index.tsx`.
-   - Need custom sound? Call `ctx.playTone({ freq: 880, endFreq: 1320, duration: 0.14 })`.
-   - Need persistence? Call `ctx.storage.getJson('my_key', fallback)` / `ctx.storage.setJson('my_key', val)`.
-   - Need state in a React/3D slot? Call `useFeatureState('<slug>', INITIAL_STATE)`.
-3. Add headless tests in `src/features/<slug>/<slug>.test.ts` and run `npm run check`.
-
-### 2. Add a Visual Theme (1 File Only)
-1. Add an entry to `THEMES` in `src/game/themes.ts`.
-2. Run `npm run check`.
-
-### 3. Add a Game Mode (1 File Only)
-1. Add an entry to `GAME_MODES` in `src/game/modes.ts`.
-2. Run `npm run check`.
-
-### 4. Using Cline Slash Workflows
-In Cline, invoke the built-in workflows under `.clinerules/workflows/`:
-- `/add-feature`
-- `/add-theme`
-- `/add-mode`
-- `/fix-bug`
+## Upgrading Existing 3D Tower Builder
+- Run `npm run map tower-builder` first.
+- Add a feature plugin: `npm run new:feature <slug>`
+- Add a visual theme: edit `src/projects/tower-builder/game/themes.ts` (1 file)
+- Add a game mode: edit `src/projects/tower-builder/game/modes.ts` (1 file)

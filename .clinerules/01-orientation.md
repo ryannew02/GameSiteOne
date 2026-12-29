@@ -1,6 +1,10 @@
-# Orientation & Token Discipline
+# Orientation & Project Isolation
 
-1. At the start of any task, run `npm run map` ONCE to see every file, line count, and export symbol (~40 lines) instead of scanning the codebase.
-2. Read only the 1–3 files relevant to your task. Never read `package-lock.json` or `dist/`.
-3. Prefer adding new functionality through the **extension points** in `02-extension-points.md` instead of modifying core files (`App.tsx`, `TowerScene.tsx`, `HUD.tsx`, `GameOverlays.tsx`, `engine.ts`).
+This repository is a **Multi-Project Web Platform** (`src/platform/` shell + strictly isolated projects under `src/projects/<slug>/`).
+
+1. **Always zoom into ONE project first**:
+   - Unknown repo layout? Run `npm run map` (prints a tiny 10-line platform overview).
+   - Working on a specific project (e.g. `tower-builder`, `rv-rentals`, `forum`)? Run `npm run map <slug>` to see ONLY that project's files and exports.
+2. **Never read or modify unrelated projects** under `src/projects/<other>/`.
+3. **Never touch `src/platform/`** unless the user specifically asks to change the hub navigation or router.
 4. Keep every edit minimal, strictly typed, and verified with `npm run check`.

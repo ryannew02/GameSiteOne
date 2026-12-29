@@ -1,13 +1,14 @@
 {
   "name": "game-site-one",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "map": "node scripts/repo-map.mjs",
+    "new:project": "node scripts/new-project.mjs",
     "new:feature": "node scripts/new-feature.mjs",
     "verify": "node scripts/verify-repo.mjs",
     "typecheck": "tsc --noEmit",

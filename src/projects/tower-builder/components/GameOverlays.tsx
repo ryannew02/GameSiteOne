@@ -2,9 +2,9 @@ import { FeatureSlots } from '../features/FeatureSlots.tsx'
 import { ensureAudio } from '../game/audio.ts'
 import { C } from '../game/constants.ts'
 import { gameEngine } from '../game/engine.ts'
-import { MODE_LIST, getGameMode } from '../game/modes.ts'
-import { THEME_LIST } from '../game/themes.ts'
 import { useGameSnapshot } from '../hooks/useGameStore.ts'
+import { PauseOverlay } from './PauseOverlay.tsx'
+import { SettingsPickers } from './SettingsPickers.tsx'
 
 interface GameOverlaysProps {
   cooldownMs: number
@@ -14,7 +14,6 @@ export default function GameOverlays({ cooldownMs }: GameOverlaysProps) {
   const { webglLost, phase, score, bestScore, maxCombo, blocksBuilt, themeId, modeId } =
     useGameSnapshot()
 
-  const activeMode = getGameMode(modeId)
   const cooldownProgress = ((C.RESTART_COOLDOWN_MS - cooldownMs) / C.RESTART_COOLDOWN_MS) * 100
 
   return (
@@ -37,42 +36,7 @@ export default function GameOverlays({ cooldownMs }: GameOverlaysProps) {
             <h1 className="title-text">Tower Builder</h1>
             <p className="title-subtitle">Stack · Perfect · Combo</p>
 
-            <div className="picker-stack">
-              <div className="pill-picker" role="group" aria-label="Game Mode">
-                {MODE_LIST.map((mode) => (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    className={`pill-btn${mode.id === modeId ? ' active' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      gameEngine.setMode(mode.id)
-                    }}
-                  >
-                    {mode.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="pill-picker" role="group" aria-label="Visual Theme">
-                {THEME_LIST.map((theme) => (
-                  <button
-                    key={theme.id}
-                    type="button"
-                    className={`pill-btn${theme.id === themeId ? ' active' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      gameEngine.setTheme(theme.id)
-                    }}
-                  >
-                    {theme.label}
-                  </button>
-                ))}
-              </div>
-
-              <p className="mode-desc">{activeMode.description}</p>
-            </div>
-
+            <SettingsPickers modeId={modeId} themeId={themeId} />
             <FeatureSlots slot="TitleSlot" />
 
             <button
@@ -89,14 +53,7 @@ export default function GameOverlays({ cooldownMs }: GameOverlaysProps) {
         </div>
       )}
 
-      {phase === 'paused' && (
-        <div className="pause-overlay" onClick={() => gameEngine.resume()}>
-          <div className="pause-content">
-            <h2>⏸ Paused</h2>
-            <p className="pause-hint">Tap anywhere or press P to resume</p>
-          </div>
-        </div>
-      )}
+      {phase === 'paused' && <PauseOverlay modeId={modeId} themeId={themeId} />}
 
       {phase === 'gameover' && (
         <div
@@ -137,16 +94,29 @@ export default function GameOverlays({ cooldownMs }: GameOverlaysProps) {
               </div>
             )}
 
-            <button
-              className="restart-btn"
-              onClick={() => {
-                ensureAudio()
-                gameEngine.restart()
-              }}
-              disabled={cooldownMs > 0}
-            >
-              {cooldownMs > 0 ? 'Get Ready…' : 'Play Again'}
-            </button>
+            <div className="overlay-actions">
+              <button
+                className="restart-btn"
+                onClick={() => {
+                  ensureAudio()
+                  gameEngine.restart()
+                }}
+                disabled={cooldownMs > 0}
+              >
+                {cooldownMs > 0 ? 'Get Ready…' : 'Play Again'}
+              </button>
+
+              <button
+                type="button"
+                className="ghost-btn"
+                onClick={() => {
+                  ensureAudio()
+                  gameEngine.returnToTitle()
+                }}
+              >
+                ⌂ Title Screen
+              </button>
+            </div>
 
             {cooldownMs <= 0 && (
               <p className="tap-hint">Tap outside or press Space to restart</p>

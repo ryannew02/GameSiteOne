@@ -68,13 +68,21 @@ export function useGameControls(phase: GamePhase) {
     return () => document.removeEventListener('visibilitychange', onVisChange)
   }, [])
 
-  // Keyboard shortcuts: Space/Enter for primary action, Escape/P for pause
+  // Keyboard shortcuts: Space/Enter for primary action, Escape/P for pause, R for restart
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Escape' || e.code === 'KeyP') {
         if (phase === 'playing' || phase === 'paused') {
           e.preventDefault()
           gameEngine.togglePause()
+        }
+        return
+      }
+      if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (phase === 'playing' || phase === 'paused') {
+          e.preventDefault()
+          ensureAudio()
+          gameEngine.restart()
         }
         return
       }

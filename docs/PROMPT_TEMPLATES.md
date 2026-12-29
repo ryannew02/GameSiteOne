@@ -1,33 +1,43 @@
 # Copy-Paste Prompt Templates for Cline (Qwen3.6-35B-A3B)
 
-Tip: You can also trigger `.clinerules/workflows/` directly in Cline using `/add-feature`, `/add-theme`, `/add-mode`, or `/fix-bug`.
+Tip: Always name the target project slug so Qwen zooms into ONLY that folder via `npm run map <slug>`.
 
 ---
 
-## Template 1: Add Any New Feature / Power-Up / 3D Effect (Zero Core Edits)
+## Template 1: Create a New Web App (e.g. RV Rental Website)
 ```text
-/add-feature
-Build a "<NAME>" feature: <1–2 sentences describing exact behavior>.
-Scaffold it with `npm run new:feature <kebab-slug>`, keep all code inside `src/features/<kebab-slug>/`, write Vitest tests covering its behavior, and finish with `npm run check`.
+/add-project
+Scaffold a new "apps" project with `npm run new:project rv-rentals apps`.
+Build an RV rental website inside `src/projects/rv-rentals/` with:
+- Pure domain logic & catalog in `src/projects/rv-rentals/domain/` + Vitest tests
+- Multi-page views using `{ subpath, navigate }` (listings with filters, RV detail + date/price calculator, booking confirmation)
+- CSS scoped strictly under `.proj-rv-rentals`
+Do not touch `src/projects/tower-builder/` or `src/platform/`.
+Run `npm run check` and fix all errors.
 ```
 
-## Template 2: Add a New Visual Theme (1 File)
+## Template 2: Create a New Game in the Games Section
 ```text
-/add-theme
-Add a "<NAME>" theme in `src/game/themes.ts` with <colors/vibe>.
-Run `npm run check`.
+/add-project
+Scaffold a new "games" project with `npm run new:project <game-slug> games`.
+Keep all game logic in `src/projects/<game-slug>/game/` with Vitest tests, and UI/canvas in `src/projects/<game-slug>/components/`.
+Scope CSS to `.proj-<game-slug>`.
+Run `npm run check` and fix all errors.
 ```
 
-## Template 3: Add a New Game Mode (1 File)
+## Template 3: Create a Forum / Community Page
 ```text
-/add-mode
-Add a "<NAME>" mode in `src/game/modes.ts` with <speed/tolerance/multiplier>.
-Run `npm run check`.
+/add-project
+Scaffold a new "community" project with `npm run new:project forum community`.
+Use `{ subpath, navigate }` for thread list (`/`), thread view (`/thread/<id>`), and new post (`/new`), with persistence via `src/projects/forum/storage.ts` and pure logic tests.
+Run `npm run check` and fix all errors.
 ```
 
-## Template 4: Fix a Bug (Test-First)
+## Template 4: Upgrade an Existing Project Safely
 ```text
-/fix-bug
-Bug: <symptom>.
-Reproduce with a failing Vitest test first, apply the smallest fix, and run `npm run check`.
+Working ONLY on project `<slug>`.
+1. Run `npm run map <slug>` first (do not inspect other projects).
+2. Implement <feature or change> inside `src/projects/<slug>/`.
+3. Add or update Vitest tests inside `src/projects/<slug>/`.
+4. Run `npm run check` until all 5 gates pass.
 ```

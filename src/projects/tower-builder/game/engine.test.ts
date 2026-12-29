@@ -137,4 +137,45 @@ describe('headless GameEngine end-to-end simulation', () => {
     expect(engine.getFeatureState('test-powerup', { slowMo: false, coins: 99 }).coins).toBe(0)
     expect(storage.getJson('total_coins', 0)).toBe(1)
   })
+
+  it('supports mid-round settings changes, mid-round restart, and returning to title', () => {
+    const storage = createMemoryStorage({ bestScore: 30, themeId: 'classic', modeId: 'classic' })
+    engine = createGameEngine(storage)
+
+    engine.start()
+    engine.setLiveMovingPos(0)
+    engine.drop()
+    expect(engine.getSnapshot().score).toBe(6)
+
+    // Pause mid-round and change theme + mode live
+    engine.pause()
+    engine.setTheme('neon')
+    engine.setMode('turbo')
+    expect(engine.getSnapshot().phase).toBe('paused')
+    expect(engine.getSnapshot().themeId).toBe('neon')
+    expect(engine.getSnapshot().modeId).toBe('turbo')
+
+    // Mid-round restart resets score/blocks while keeping updated settings
+    engine.restart()
+    let snap = engine.getSnapshot()
+    expect(snap.phase).toBe('playing')
+    expect(snap.score).toBe(0)
+    expect(snap.blocks.length).toBe(1)
+    expect(snap.gameKey).toBe(1)
+    expect(snap.themeId).toBe('neon')
+    expect(snap.modeId).toBe('turbo')
+
+    // Return to title resets run cleanly without losing bestScore or preferences
+    engine.setLiveMovingPos(0)
+    engine.drop()
+    engine.returnToTitle()
+    snap = engine.getSnapshot()
+    expect(snap.phase).toBe('title')
+    expect(snap.score).toBe(0)
+    expect(snap.blocks.length).toBe(1)
+    expect(snap.gameKey).toBe(2)
+    expect(snap.bestScore).toBe(30)
+    expect(snap.themeId).toBe('neon')
+    expect(snap.modeId).toBe('turbo')
+  })
 })
