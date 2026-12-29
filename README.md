@@ -1,45 +1,45 @@
 # 3D Tower Builder
 
-A fast, mobile-friendly 3D stacking game built with React, Three.js, and Vite.
+A fast, mobile-friendly 3D stacking game built with React, React Three Fiber, Three.js, and Vite.
 
 ## Quick Start
 
 ```bash
-# Install dependencies
 npm install
+npm run dev      # Start dev server on http://localhost:5173
+npm test         # Run core game logic unit tests
+npm run build    # Production build into dist/
+npm run preview  # Preview production build
+```
 
-# Start the dev server (localhost:5173)
-npm run dev
+## Controls
 
-# Build for production
-npm run build
+- **Tap / Click / Space / Enter** — Start, drop block, or restart after Game Over
+- **⏸ button / P / Escape** — Pause or resume
+- **🔊 / 🔇 button** — Toggle synthesized Web Audio SFX
 
-# Preview the production build locally
-npm run preview
+## Project Structure
+
+```text
+src/
+├── App.jsx                   # Top-level game state & input wiring
+├── index.css                 # Responsive mobile-safe styling
+├── game/
+│   ├── constants.js          # Tunable dimensions, speed, scoring, colors
+│   ├── logic.js              # Pure stacking, slicing, combo, and score math
+│   ├── logic.test.js         # Fast Node unit tests (`npm test`)
+│   └── audio.js              # Web Audio synth & mute persistence
+└── components/
+    ├── TowerScene.jsx        # 3D lighting, CameraRig, and game loop
+    ├── ScenePieces.jsx       # Platform, Tower, MovingBlock, FallingPiece, PerfectPulse
+    ├── HUD.jsx               # Score, streak badge, pause/mute controls
+    ├── GameOverlays.jsx      # Title, Pause, Game Over, WebGL-lost overlays
+    └── ErrorBoundary.jsx     # Error boundary fallback
 ```
 
 ## Tech Stack
 
-- **Vite 7** — instant dev server, optimized builds
+- **Vite 7** — Dev server and production bundling (split vendor chunks)
 - **React 19** — UI and game state
-- **React Three Fiber + Drei** — 3D rendering
-- **Three.js** — graphics engine
-
-## Deployment
-
-The project is configured for public hosting:
-
-- `vite.config.js` exposes the server on `0.0.0.0:5173` with `allowedHosts: true`
-- Run `npm run build` to produce a static `dist/` folder ready for any static host (Netlify, Vercel, GitHub Pages, etc.)
-
-## Git Setup (ryannew02)
-
-```bash
-cd /home/ryanj/projects/GameSiteOne
-git init
-git remote add origin git@github.com:ryannew02/TowerBuilder3D.git
-git branch -M main
-git add .
-git commit -m "Initial commit: 3D Tower Builder game"
-git push -u origin main
-```
+- **React Three Fiber + Drei + Three.js** — 3D rendering
+- **Node `node:test`** — Zero-dependency unit tests for game math

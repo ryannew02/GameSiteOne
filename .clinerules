@@ -1,0 +1,32 @@
+# Project Rules for Cline (3D Tower Builder)
+
+## Architecture Map (open only the file you need)
+- `src/game/constants.js` — Tunable numbers (`C`), `blockY()`, `hslColor()`.
+- `src/game/logic.js` — Pure stacking/slicing/scoring/combo math (`resolveDrop`). No React or Three.js.
+- `src/game/logic.test.js` — Unit tests for `logic.js` (`npm test`).
+- `src/game/audio.js` — Web Audio sound synth + safe `localStorage` mute state.
+- `src/components/ScenePieces.jsx` — 3D meshes (`Platform`, `Tower`, `MovingBlock`, `FallingPiece`, `PerfectPulse`).
+- `src/components/TowerScene.jsx` — Lights, background, `CameraRig`, and gameplay loop.
+- `src/components/HUD.jsx` — In-game score, combo/perfect badges, pause & mute buttons.
+- `src/components/GameOverlays.jsx` — Title, Pause, Game Over, and WebGL-lost overlays.
+- `src/components/ErrorBoundary.jsx` — Top-level crash/WebGL error boundary.
+- `src/App.jsx` — Thin state coordinator & keyboard/canvas input wiring.
+- `src/index.css` — All styles (keep multi-line, readable formatting).
+
+## Hard Engineering Guardrails
+1. **Keep files small (<280 lines).** Do not merge modules back into `App.jsx`. Put new game math in `src/game/logic.js` and test it in `src/game/logic.test.js`.
+2. **Never pass `args` to `<primitive>`.** R3F ignores `args` on pre-built geometries. Use `geometry={UNIT_BOX}` + `scale={[w, h, d]}` on `<mesh>`.
+3. **Never share one mutated material across differently colored meshes.** Give each colored block its own `<meshStandardMaterial color={...} />` (or use `InstancedMesh` with `setColorAt`).
+4. **Keep per-frame 3D positions in refs, not React state.** `MovingBlock` updates `movingPosRef.current` inside `useFrame`, and `TowerScene` reads it on drop. Do not use `window.CustomEvent` hacks to bridge components.
+5. **Always use clamped `delta` (`Math.min(rawDelta, 0.05)`) in `useFrame`.** Never hardcode `0.016`, and never multiply `clock.getElapsedTime()` by a changing speed (accumulate phase in a ref instead).
+6. **Respect `paused` everywhere** (`MovingBlock`, `FallingPiece`, `PerfectPulse`, and input handlers).
+7. **No external CDN runtime fetches.** Do not use `<Environment preset="..." />` from drei (it downloads remote HDR files). Use local lights or procedural lighting.
+8. **Wrap `localStorage` and `AudioContext` calls in `try/catch`.**
+9. **Never duplicate `<Game>` / `<TowerScene>` reset logic manually** — restarting increments `gameKey` in `App.jsx` to remount `TowerScene` cleanly.
+
+## Verification (run after every edit)
+Always run both commands before finishing a task:
+```bash
+npm test && npm run build
+```
+If you change game math in `src/game/logic.js`, add or update a test in `src/game/logic.test.js`.
