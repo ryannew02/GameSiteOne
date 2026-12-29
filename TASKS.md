@@ -183,7 +183,7 @@ src/projects/tower-defense/
 
 ## Phase 3: TD Canvas2D Renderer & Controls
 
-- [ ] **T09 — Create React store hook, RAF loop, cooldown & controls (`useTowerDefense.ts`)**
+- [x] **T09 — Create React store hook, RAF loop, cooldown & controls (`useTowerDefense.ts`)**
   - Create `src/projects/tower-defense/hooks/useTowerDefense.ts`:
     - `useTdSnapshot()` via `useSyncExternalStore(tdEngine.subscribe, tdEngine.getSnapshot)`.
     - `useTdLoop()`: runs `requestAnimationFrame` calling `tdEngine.tick(dt)` while `phase === 'playing'`, subscribes `handleTdAudioEvent`, runs `RESTART_COOLDOWN_MS` (400ms) timer on `victory` / `gameover`, auto-pauses on `document.hidden`, and binds keyboard shortcuts:
@@ -194,7 +194,7 @@ src/projects/tower-defense/
       - `Space`/`Enter`: starts game on `title`, replays on `victory`/`gameover` (when cooldown ≤ 0), sends next wave while `playing`.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T10 — Build clean procedural Canvas2D drawing helpers (`canvasDraw.ts`)**
+- [x] **T10 — Build clean procedural Canvas2D drawing helpers (`canvasDraw.ts`)**
   - Create `src/projects/tower-defense/components/canvasDraw.ts` (≤ 200 lines) with crisp, light-tactical visuals:
     - Textured terrain tiles with subtle grid hairlines, distinct paved path road with directional chevrons, green spawn gate, and citadel exit marker.
     - Hover tile highlight (green translucent + dashed range preview circle when valid; red tint when invalid).
@@ -203,7 +203,7 @@ src/projects/tower-defense/
     - Projectiles (including brief laser beam flash), hit particles, and rising floating gold/damage texts.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T11 — Build responsive HiDPI `GameCanvas.tsx`**
+-- [x] **T11 — Build responsive HiDPI `GameCanvas.tsx`**
   - Create `src/projects/tower-defense/components/GameCanvas.tsx`:
     - Uses `ResizeObserver` + `window.devicePixelRatio` (capped at `2`) for sharp `12:8` scaling on desktop and mobile.
     - Converts pointer/touch coordinates cleanly into `(col, row)` grid coordinates.
@@ -214,21 +214,21 @@ src/projects/tower-defense/
 
 ## Phase 4: TD Menus, HUD & Exit Paths (Match Tower Builder)
 
-- [ ] **T12 — Build compact `TopBar.tsx` HUD**
+-- [x] **T12 — Build compact `TopBar.tsx` HUD**
   - Create `src/projects/tower-defense/components/TopBar.tsx`:
     - Displays Gold (`💰`), Lives (`❤️`), Wave (`Wave X / 12` or `Endless W`), and Score.
     - Action controls matching Tower Builder: Speed (`1×`/`2×`), Pause & Settings (`⏸`/`▶`), Quick Restart (`↻`), and Mute (`🔊`/`🔇`).
     - All controls call `stopPropagation()` on `onPointerDown` and `onClick`, with clear `aria-label`s and `title` tooltips (e.g., `"Restart Map (R)"`).
   - **Verify**: `npm run check:fast`
 
-- [ ] **T13 — Build `BuildBar.tsx` tower shop & selected tower inspector**
+-- [x] **T13 — Build `BuildBar.tsx` tower shop & selected tower inspector**
   - Create `src/projects/tower-defense/components/BuildBar.tsx`:
     - Bottom dock showing all 4 tower buttons (name, cost, color swatch, hotkey `1–4`, disabled styling when `gold < cost`, active highlight when selected).
     - Right-hand "Next Wave" button (shows countdown or `▶ Send Wave (+20g)` when early-send is available).
     - When a placed tower is selected, shows a crisp Inspector strip with tower name + level, stats (`DMG`, `RNG`, `RATE`), **Upgrade** (cost or `MAX`), **Target** cycle (`First` / `Closest` / `Strongest`), and **Sell** (exact refund gold).
   - **Verify**: `npm run check:fast`
 
-- [ ] **T14 — Build `PauseOverlay.tsx` and `Overlays.tsx` (follow Menus & Exit Paths Standard)**
+-- [x] **T14 — Build `PauseOverlay.tsx` and `Overlays.tsx` (follow Menus & Exit Paths Standard)**
   - Create `src/projects/tower-defense/components/PauseOverlay.tsx` (`z-index: 40`):
     - Backdrop click resumes (`tdEngine.resume()`); card stops propagation.
     - Displays `⏸ Paused`, active map badge, live **Settings** controls (`1×`/`2×` Speed toggle + Mute toggle), plus `▶ Resume`, `↻ Restart Map`, and `⌂ Title Screen` (`tdEngine.returnToTitle()`).
