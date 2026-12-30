@@ -13,10 +13,12 @@ import { FloatingPopups } from './render/FloatingPopups.tsx'
 import { SelectionGlow } from './render/SelectionGlow.tsx'
 import { TerrainBoard } from './render/TerrainBoard.tsx'
 import { TileOverlays } from './render/TileOverlays.tsx'
-import { UnitBillboards } from './render/UnitBillboards.tsx'
+import { UnitHpOverlayLayer, UnitHpProjector } from './render/UnitHpOverlay.tsx'
+import { UnitLayer3D } from './render/UnitLayer3D.tsx'
 import './styles.css'
 import './styles-mobile.css'
 import './render/dioramaHud.css'
+import './render/unitBars.css'
 
 export default function TacticsStrategyApp() {
   const snap = useTacticsSnapshot()
@@ -39,9 +41,11 @@ export default function TacticsStrategyApp() {
           <EnvironmentalProps />
           <TileOverlays />
           <SelectionGlow glowEnabled={glowEnabled} />
-          <UnitBillboards />
+          <UnitLayer3D />
+          <UnitHpProjector />
           <FloatingPopups />
         </DioramaScene>
+        <UnitHpOverlayLayer />
       </main>
       <DioramaHud />
       <Overlays

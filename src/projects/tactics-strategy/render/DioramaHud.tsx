@@ -7,6 +7,7 @@ import { tacticsEngine } from '../game/engine.ts'
 import { getTileAt } from '../game/maps.ts'
 import { TERRAIN } from '../game/terrain.ts'
 import { UNITS } from '../game/units.ts'
+import { requestCameraRotate } from './cameraControl.ts'
 import { getUnitPortraitDataUrl } from './spriteArt.ts'
 import { useDioramaState } from './useDioramaState.ts'
 
@@ -107,7 +108,7 @@ export function DioramaHud() {
                   tacticsEngine.selectTile(u.col, u.row)
                 }}
               >
-                {portrait && <img src={portrait} alt="" className="ts-hd-portrait-img" crossOrigin="anonymous" />}
+                {portrait && <img src={portrait} alt="" className="ts-hd-portrait-img" />}
                 <span className="ts-hd-chip-hp">
                   <span
                     className="ts-hd-chip-hp-fill"
@@ -125,6 +126,8 @@ export function DioramaHud() {
         <div className="ts-hd-controls">
           {inBattle && (
             <>
+              <button type="button" className="ts-hd-icon-btn" aria-label="Rotate camera left" title="Rotate Left (Q)" onPointerDown={stop} onClick={(e) => { e.stopPropagation(); requestCameraRotate(-1) }}>⟲</button>
+              <button type="button" className="ts-hd-icon-btn" aria-label="Rotate camera right" title="Rotate Right (E)" onPointerDown={stop} onClick={(e) => { e.stopPropagation(); requestCameraRotate(1) }}>⟳</button>
               <button
                 type="button"
                 className="ts-hd-icon-btn"
@@ -179,7 +182,7 @@ export function DioramaHud() {
                 <button type="button" className="ts-hd-act-btn" disabled={!moveUndo} onPointerDown={stop} onClick={(e) => { e.stopPropagation(); tacticsEngine.undoLastMove() }} title="Undo Move (Z)">
                   ↩
                 </button>
-                <button type="button" className="ts-hd-act-btn is-end" onPointerDown={stop} onClick={(e) => { e.stopPropagation(); ensureTsAudio(); tacticsEngine.endPlayerTurn() }} title="End Turn (E)">
+                <button type="button" className="ts-hd-act-btn is-end" onPointerDown={stop} onClick={(e) => { e.stopPropagation(); ensureTsAudio(); tacticsEngine.endPlayerTurn() }} title="End Turn (T)">
                   End →
                 </button>
               </>

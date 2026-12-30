@@ -55,7 +55,7 @@ export function Overlays({ snap, cooldownMs, glowEnabled = true, onToggleGlow }:
             ▶ Start Battle
           </button>
 
-          <p className="ts-hint">Arrows/WASD · Enter Act · Z Undo · E End Turn · P Pause</p>
+          <p className="ts-hint">Arrows/WASD · Q/E Rotate · Enter Act · Z Undo · T End Turn · P Pause</p>
         </div>
       </div>
     )
