@@ -5,6 +5,7 @@ import { ensureTdAudio, handleTdAudioEvent } from '../game/audio.ts'
 import { RESTART_COOLDOWN_MS } from '../game/constants.ts'
 import { tdEngine } from '../game/engine.ts'
 import type { TdPhase, TowerTypeId } from '../game/types.ts'
+import { requestTdCameraRotate } from '../render/tdCameraControl.ts'
 
 const BUILD_HOTKEYS: Readonly<Record<string, TowerTypeId>> = {
   Digit1: 'arrow',
@@ -116,6 +117,17 @@ export function useTdLoop(phase: TdPhase) {
         e.preventDefault()
         ensureTdAudio()
         tdEngine.restart()
+        return
+      }
+
+      if (e.code === 'KeyQ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault()
+        requestTdCameraRotate(-1)
+        return
+      }
+      if (e.code === 'KeyE' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault()
+        requestTdCameraRotate(1)
         return
       }
 

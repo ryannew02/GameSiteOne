@@ -53,7 +53,7 @@ export function Overlays({ snap, cooldownMs }: OverlaysProps) {
             ▶ Start Defense
           </button>
 
-          <p className="td-hint">1–4 Build · U Upgrade · S Sell · P Pause · R Restart</p>
+          <p className="td-hint">1–4 Build · U Upgrade · S Sell · Q/E Rotate · P Pause · R Restart</p>
         </div>
       </div>
     )
