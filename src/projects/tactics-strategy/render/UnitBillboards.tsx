@@ -15,7 +15,7 @@ export function UnitBillboards() {
 
   const res = useMemo(() => {
     const texSet = createUnitTextureSet()
-    const spriteGeo = new THREE.PlaneGeometry(1.04, 1.04)
+    const spriteGeo = new THREE.PlaneGeometry(1.18, 1.18)
     const shadowTex = createRadialGlowTexture(
       'rgba(10, 8, 6, 1)',
       'rgba(10, 8, 6, 0.72)',
