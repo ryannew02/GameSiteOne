@@ -5,6 +5,7 @@ import { ensureTdAudio } from '../game/audio.ts'
 import { TOTAL_CAMPAIGN_WAVES } from '../game/constants.ts'
 import { tdEngine } from '../game/engine.ts'
 import type { TdSnapshot } from '../game/types.ts'
+import { requestTdCameraRotate } from '../render/tdCameraControl.ts'
 
 interface TopBarProps {
   snap: TdSnapshot
@@ -31,6 +32,8 @@ export function TopBar({ snap }: TopBarProps) {
       <div className="td-hud-actions">
         {inRound && (
           <>
+            <button type="button" className="td-icon-btn" aria-label="Rotate camera left" title="Rotate Left (Q)" onPointerDown={stop} onClick={(e) => { e.stopPropagation(); requestTdCameraRotate(-1) }}>⟲</button>
+            <button type="button" className="td-icon-btn" aria-label="Rotate camera right" title="Rotate Right (E)" onPointerDown={stop} onClick={(e) => { e.stopPropagation(); requestTdCameraRotate(1) }}>⟳</button>
             <button
               type="button"
               className={`td-icon-btn${gameSpeed === 2 ? ' active' : ''}`}
