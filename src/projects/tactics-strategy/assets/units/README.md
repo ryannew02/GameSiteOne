@@ -21,8 +21,8 @@ Tightly cropped, lightly defringed, bottom-aligned `192×192` runtime versions o
 All sprites face right natively and are flipped horizontally (`scale.x = -1`) when facing left. Static units use feet-anchored breathing squash-and-stretch plus a subtle weight-shift sway (no vertical bobbing).
 
 ## Animated Sprite Sheet Prototype
-- **Crossroads Player Knight (`01_knight`):** `01_KnightSpriteSheet.png` (`2560×1600`, raw upload kept untouched) is packed into `roster/01_knight_sheet.png` (`1824×1104`, 8×6 grid of `228×184` helmet-centered, foot-anchored cells, 256-color RGBA ~292 KB).
-  - Row 0: Idle (8 frames, `11 fps`)
+- **Crossroads Player Knight (`01_knight`):** `01_KnightSpriteSheet.png` (`2560×1600`, raw upload kept untouched) is packed into `roster/01_knight_sheet.png` (`1824×1104`, 8×6 grid of `228×184` fixed-grid-centered, foot-anchored cells, 256-color RGBA ~291 KB).
+  - Row 0: Idle (8 frames, `6 fps` smooth breathing)
   - Row 1: Walk (8 frames, `21 fps`)
   - Row 2: Attack slash (8 frames, `19 fps` + forward lunge)
   - Row 3: Death collapse (8 frames, `16 fps`, kept mounted after defeat)

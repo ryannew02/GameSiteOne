@@ -80,7 +80,7 @@ export const KNIGHT_SHEET_DEF: SpriteSheetDef = {
   cellAspect: 228 / 184,
   planeHeight: 1.26,
   bottomMarginFrac: 6 / 184,
-  idle: { row: 0, frames: 8, fps: 11.0, loop: true },
+  idle: { row: 0, frames: 8, fps: 6.0, loop: true },
   walk: { row: 1, frames: 8, fps: 21.0, loop: true },
   attack: { row: 2, frames: 8, fps: 19.0, loop: false },
   death: { row: 3, frames: 8, fps: 16.0, loop: false },
