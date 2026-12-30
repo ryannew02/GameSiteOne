@@ -14,7 +14,7 @@ export function UnitBillboards() {
   const { map, units, selectedUnitId } = useDioramaState()
 
   const res = useMemo(() => {
-    const texSet = createUnitTextureSet()
+    const texSet = createUnitTextureSet(map.id)
     const spriteGeo = new THREE.PlaneGeometry(1.18, 1.18)
     const shadowTex = createRadialGlowTexture(
       'rgba(10, 8, 6, 1)',
@@ -32,7 +32,7 @@ export function UnitBillboards() {
     const hpBgGeo = new THREE.PlaneGeometry(0.62, 0.1)
     const hpBgMat = new THREE.MeshBasicMaterial({ color: '#0f172a', depthWrite: false })
     return { texSet, spriteGeo, shadowTex, shadowGeo, shadowMat, ringGeo, hpBgGeo, hpBgMat }
-  }, [])
+  }, [map.id])
 
   useEffect(() => {
     return () => {

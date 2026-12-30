@@ -9,7 +9,7 @@ import { computeOrthoZoom } from './dioramaMath.ts'
 import { useDioramaState } from './useDioramaState.ts'
 
 const BOARD_TARGET: [number, number, number] = [0, 0.7, 0]
-const CAMERA_POSITION: [number, number, number] = [12, 11.5, 12]
+const CAMERA_POSITION: [number, number, number] = [13.8, 12.8, 10.0]
 const DPR: [number, number] = [1, 2]
 const TOUCH_CONFIG = {
   ONE: THREE.TOUCH.PAN,
