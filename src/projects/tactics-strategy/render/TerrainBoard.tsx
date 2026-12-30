@@ -7,11 +7,16 @@ import * as THREE from 'three'
 import { ensureTsAudio } from '../game/audio.ts'
 import { tacticsEngine } from '../game/engine.ts'
 import type { MapDef, TerrainId } from '../game/types.ts'
-import { getSurfaceY, groupTilesByTerrain, tileToWorldXZ } from './dioramaMath.ts'
+import {
+  computeTileTintRGB,
+  getSurfaceY,
+  groupTilesByTerrain,
+  tileToWorldXZ,
+} from './dioramaMath.ts'
 import { createTerrainTextures } from './dioramaTextures.ts'
 import { useDioramaState, type FlatTile } from './useDioramaState.ts'
 
-const BOTTOM_COLOR = '#272c38'
+const BOTTOM_COLOR = '#26211c'
 
 interface TerrainGroupMeshProps {
   terrain: TerrainId
@@ -35,6 +40,7 @@ function TerrainGroupMesh({
     const mesh = meshRef.current
     if (!mesh) return
     const dummy = new THREE.Object3D()
+    const color = new THREE.Color()
     for (let i = 0; i < tiles.length; i++) {
       const tile = tiles[i]
       if (!tile) continue
@@ -43,8 +49,12 @@ function TerrainGroupMesh({
       dummy.scale.set(1, height, 1)
       dummy.updateMatrix()
       mesh.setMatrixAt(i, dummy.matrix)
+      const [r, g, b] = computeTileTintRGB(tile.col, tile.row)
+      color.setRGB(r, g, b, THREE.SRGBColorSpace)
+      mesh.setColorAt(i, color)
     }
     mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
     mesh.computeBoundingSphere()
   }, [tiles, map, height])
 

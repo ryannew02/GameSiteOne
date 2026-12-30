@@ -5,6 +5,7 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { getTileAt } from '../game/maps.ts'
 import { getSurfaceY, tileToWorldXZ } from './dioramaMath.ts'
+import { createRadialGlowTexture } from './glowTextures.ts'
 import { createUnitTextureSet, spriteKey } from './spriteArt.ts'
 import { UnitSpriteItem } from './UnitSpriteItem.tsx'
 import { useDioramaState } from './useDioramaState.ts'
@@ -15,23 +16,29 @@ export function UnitBillboards() {
   const res = useMemo(() => {
     const texSet = createUnitTextureSet()
     const spriteGeo = new THREE.PlaneGeometry(1.04, 1.04)
-    const shadowGeo = new THREE.CircleGeometry(0.32, 16)
+    const shadowTex = createRadialGlowTexture(
+      'rgba(10, 8, 6, 1)',
+      'rgba(10, 8, 6, 0.72)',
+      'rgba(10, 8, 6, 0.22)',
+    )
+    const shadowGeo = new THREE.PlaneGeometry(0.74, 0.6)
     const shadowMat = new THREE.MeshBasicMaterial({
-      color: '#090d16',
+      map: shadowTex,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.45,
       depthWrite: false,
     })
     const ringGeo = new THREE.RingGeometry(0.28, 0.37, 24)
     const hpBgGeo = new THREE.PlaneGeometry(0.62, 0.1)
     const hpBgMat = new THREE.MeshBasicMaterial({ color: '#0f172a', depthWrite: false })
-    return { texSet, spriteGeo, shadowGeo, shadowMat, ringGeo, hpBgGeo, hpBgMat }
+    return { texSet, spriteGeo, shadowTex, shadowGeo, shadowMat, ringGeo, hpBgGeo, hpBgMat }
   }, [])
 
   useEffect(() => {
     return () => {
       res.texSet.dispose()
       res.spriteGeo.dispose()
+      res.shadowTex.dispose()
       res.shadowGeo.dispose()
       res.shadowMat.dispose()
       res.ringGeo.dispose()
@@ -65,7 +72,7 @@ export function UnitBillboards() {
               ringGeo={res.ringGeo}
               hpBgGeo={res.hpBgGeo}
               hpBgMat={res.hpBgMat}
-              ringColor={unit.faction === 'player' ? '#3b82f6' : '#ef4444'}
+              ringColor={unit.faction === 'player' ? '#3b6ea5' : '#b8433e'}
             />
           )
         })}

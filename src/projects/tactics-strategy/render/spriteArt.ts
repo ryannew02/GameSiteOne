@@ -6,29 +6,29 @@ import type { Faction, UnitTypeId } from '../game/types.ts'
 import { UNIT_PATTERNS } from './spritePatterns.ts'
 
 const SHARED_PALETTE: Readonly<Record<string, string>> = {
-  O: '#14121d',
-  M: '#d5dde8',
-  m: '#7c8799',
-  S: '#f1c7a3',
-  s: '#c99772',
-  W: '#8c5a35',
-  w: '#52321b',
-  G: '#f4c542',
-  H: '#f8fafc',
+  O: '#1c1816',
+  M: '#adb4be',
+  m: '#616773',
+  S: '#dfb089',
+  s: '#b5825d',
+  W: '#7a5132',
+  w: '#4a2f1c',
+  G: '#c9a043',
+  H: '#dfd5be',
 }
 
 const FACTION_PALETTE: Readonly<Record<Faction, Readonly<Record<string, string>>>> = {
   player: {
-    T: '#2563eb',
-    L: '#60a5fa',
-    D: '#1d4ed8',
-    P: '#38bdf8',
+    T: '#3b6ea5',
+    L: '#5b8ec2',
+    D: '#274b73',
+    P: '#7ea4c4',
   },
   enemy: {
-    T: '#dc2626',
-    L: '#f87171',
-    D: '#991b1b',
-    P: '#fb923c',
+    T: '#b8433e',
+    L: '#d46960',
+    D: '#7d2926',
+    P: '#c97b42',
   },
 }
 

@@ -11,20 +11,36 @@ import { useDioramaState } from './useDioramaState.ts'
 
 const OVERLAY_Y = 0.02
 
-function makeBorderQuadTex(fillRgba: string, borderRgba: string): THREE.CanvasTexture {
-  const size = 32
+function makeBorderQuadTex(coreColor: string, glowRgba: string, tintRgba: string): THREE.CanvasTexture {
+  const size = 64
+  const pad = 5
+  const span = size - pad * 2
   const canvas = document.createElement('canvas')
   canvas.width = size
   canvas.height = size
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = fillRgba
-  ctx.fillRect(1, 1, size - 2, size - 2)
-  ctx.strokeStyle = borderRgba
+  const grad = ctx.createRadialGradient(32, 32, 5, 32, 32, 36)
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0)')
+  grad.addColorStop(0.72, tintRgba)
+  grad.addColorStop(1, glowRgba)
+  ctx.fillStyle = grad
+  ctx.fillRect(pad + 2, pad + 2, span - 4, span - 4)
+  ctx.save()
+  ctx.strokeStyle = glowRgba
+  ctx.lineWidth = 4
+  ctx.shadowColor = coreColor
+  ctx.shadowBlur = 7
+  ctx.strokeRect(pad + 0.5, pad + 0.5, span - 1, span - 1)
+  ctx.restore()
+  ctx.strokeStyle = coreColor
   ctx.lineWidth = 3
-  ctx.strokeRect(2.5, 2.5, size - 5, size - 5)
+  ctx.strokeRect(pad + 1.5, pad + 1.5, span - 3, span - 3)
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'
+  ctx.lineWidth = 1
+  ctx.strokeRect(pad + 3.5, pad + 3.5, span - 7, span - 7)
   const tex = new THREE.CanvasTexture(canvas)
-  tex.magFilter = THREE.NearestFilter
-  tex.minFilter = THREE.NearestFilter
+  tex.magFilter = THREE.LinearFilter
+  tex.minFilter = THREE.LinearFilter
   tex.generateMipmaps = false
   tex.colorSpace = THREE.SRGBColorSpace
   tex.needsUpdate = true
@@ -34,19 +50,15 @@ function makeBorderQuadTex(fillRgba: string, borderRgba: string): THREE.CanvasTe
 function makeBracketTex(color: string): THREE.CanvasTexture {
   const size = 32
   const arm = 9
+  const t = 3
   const canvas = document.createElement('canvas')
   canvas.width = size
   canvas.height = size
   const ctx = canvas.getContext('2d')!
   ctx.fillStyle = color
-  const t = 3
-  // Top-left
   ctx.fillRect(1, 1, arm, t); ctx.fillRect(1, 1, t, arm)
-  // Top-right
   ctx.fillRect(size - arm - 1, 1, arm, t); ctx.fillRect(size - t - 1, 1, t, arm)
-  // Bottom-left
   ctx.fillRect(1, size - t - 1, arm, t); ctx.fillRect(1, size - arm - 1, t, arm)
-  // Bottom-right
   ctx.fillRect(size - arm - 1, size - t - 1, arm, t); ctx.fillRect(size - t - 1, size - arm - 1, t, arm)
   const tex = new THREE.CanvasTexture(canvas)
   tex.magFilter = THREE.NearestFilter
@@ -128,20 +140,20 @@ export function TileOverlays() {
   const attackMatRef = useRef<THREE.MeshBasicMaterial | null>(null)
 
   const res = useMemo(() => {
-    const quadGeo = new THREE.PlaneGeometry(0.92, 0.92)
+    const quadGeo = new THREE.PlaneGeometry(0.9, 0.9)
     quadGeo.rotateX(-Math.PI / 2)
-    const bracketGeo = new THREE.PlaneGeometry(0.98, 0.98)
+    const bracketGeo = new THREE.PlaneGeometry(0.96, 0.96)
     bracketGeo.rotateX(-Math.PI / 2)
-    const pathDotGeo = new THREE.PlaneGeometry(0.28, 0.28)
+    const pathDotGeo = new THREE.PlaneGeometry(0.26, 0.26)
     pathDotGeo.rotateX(-Math.PI / 2)
 
-    const moveTex = makeBorderQuadTex('rgba(59, 130, 246, 0.42)', 'rgba(147, 197, 253, 0.95)')
-    const attackTex = makeBorderQuadTex('rgba(239, 68, 68, 0.48)', 'rgba(252, 165, 165, 0.95)')
-    const healTex = makeBorderQuadTex('rgba(16, 185, 129, 0.46)', 'rgba(110, 231, 183, 0.95)')
+    const moveTex = makeBorderQuadTex('#4ea8ff', 'rgba(78, 168, 255, 0.45)', 'rgba(78, 168, 255, 0.1)')
+    const attackTex = makeBorderQuadTex('#ff5a52', 'rgba(255, 90, 82, 0.48)', 'rgba(255, 90, 82, 0.14)')
+    const healTex = makeBorderQuadTex('#34d399', 'rgba(52, 211, 153, 0.45)', 'rgba(52, 211, 153, 0.12)')
     const whiteBracketTex = makeBracketTex('#f8fafc')
     const goldBracketTex = makeBracketTex('#facc15')
 
-    const makeMat = (t: THREE.CanvasTexture, opacity = 0.85) =>
+    const makeMat = (t: THREE.CanvasTexture, opacity = 0.9) =>
       new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity, depthWrite: false })
 
     return {
@@ -149,10 +161,10 @@ export function TileOverlays() {
       bracketGeo,
       pathDotGeo,
       textures: [moveTex, attackTex, healTex, whiteBracketTex, goldBracketTex],
-      moveMat: makeMat(moveTex, 0.84),
-      attackMat: makeMat(attackTex, 0.9),
-      healMat: makeMat(healTex, 0.88),
-      cursorMat: makeMat(whiteBracketTex, 0.96),
+      moveMat: makeMat(moveTex, 0.9),
+      attackMat: makeMat(attackTex, 0.94),
+      healMat: makeMat(healTex, 0.92),
+      cursorMat: makeMat(whiteBracketTex, 0.98),
       selectedMat: makeMat(goldBracketTex, 0.98),
       pathMat: new THREE.MeshBasicMaterial({
         color: '#f59e0b',

@@ -17,7 +17,7 @@ export interface UnitSpriteItemProps {
   texture: THREE.CanvasTexture
   selected: boolean
   spriteGeo: THREE.PlaneGeometry
-  shadowGeo: THREE.CircleGeometry
+  shadowGeo: THREE.PlaneGeometry
   shadowMat: THREE.MeshBasicMaterial
   ringGeo: THREE.RingGeometry
   hpBgGeo: THREE.PlaneGeometry
@@ -163,7 +163,7 @@ export function UnitSpriteItem({
 
   return (
     <group ref={rootRef} position={[targetX, targetY, targetZ]} name={`unit-${unit.id}`}>
-      <mesh geometry={shadowGeo} material={shadowMat} position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} />
+      <mesh geometry={shadowGeo} material={shadowMat} position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       <mesh geometry={ringGeo} material={ringMat} position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       <Billboard>
         <group ref={bobRef} position={[0, 0.52, 0]}>

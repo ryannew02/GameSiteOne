@@ -46,7 +46,7 @@ export function DioramaScene({ children }: DioramaSceneProps) {
     <div className="ts-diorama-wrap" aria-label="Tactics Strategy 3D diorama">
       <Canvas
         orthographic
-        shadows
+        shadows="percentage"
         dpr={DPR}
         camera={{
           position: CAMERA_POSITION,
@@ -56,7 +56,7 @@ export function DioramaScene({ children }: DioramaSceneProps) {
         }}
         gl={{ antialias: true, alpha: true }}
       >
-        <fog attach="fog" args={['#0d1322', 20, 48]} />
+        <fogExp2 attach="fog" args={['#161b22', 0.014]} />
         <ResponsiveOrthoCamera />
         <OrbitControls
           makeDefault
