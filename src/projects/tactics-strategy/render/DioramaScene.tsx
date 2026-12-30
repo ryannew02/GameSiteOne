@@ -23,6 +23,7 @@ export function DioramaScene({ children }: DioramaSceneProps) {
     <div className="ts-diorama-wrap" aria-label="Tactics Strategy 3D diorama">
       <Canvas
         orthographic
+        shadows
         dpr={DPR}
         camera={{
           position: CAMERA_POSITION,
@@ -32,6 +33,7 @@ export function DioramaScene({ children }: DioramaSceneProps) {
         }}
         gl={{ antialias: true, alpha: true }}
       >
+        <fog attach="fog" args={['#0d1322', 20, 48]} />
         <OrbitControls
           makeDefault
           target={BOARD_TARGET}
@@ -48,6 +50,7 @@ export function DioramaScene({ children }: DioramaSceneProps) {
         />
         {children}
       </Canvas>
+      <div className="ts-diorama-vignette" aria-hidden="true" />
     </div>
   )
 }
