@@ -1,11 +1,43 @@
-# TASKS.md — Games Roadmap: Tower Defense + Turn-Based Strategy
+# TASKS.md — Games Roadmap
 
-Autonomous build & improvement checklist engineered for **Cline (Act Mode + Auto-Approve + Compact Prompt)** running local **`qwen3.6-35b-a3b`** (~64K context).
+> Active Sprint: **Tactics Strategy — 2.5D HD-2D Diorama Upgrade (`G01`–`G13`)**  
+> Completed Archive: Tower Defense (`T01`–`T22`) & Tactics Strategy Core (`T23`–`T46`) below.
 
-- **Game 1**: Tower Defense (`src/projects/tower-defense/`) — Phases 1–6 (`T01`–`T22`)
-- **Game 2**: Turn-Based Strategy (`src/projects/tactics-strategy/`) — Phases 7–12 (`T23`–`T46`)
+---
 
-> Tip: Start a **fresh Cline chat** between Game 1 and Game 2 (or between phases) so your 64K context stays sharp.
+# Tactics Strategy — 2.5D HD-2D Diorama Upgrade
+
+**Architecture Rule:** Keep all simulation, grid state, pathfinding, and AI pure TypeScript with zero Three.js imports. All 3D rendering lives in `src/projects/tactics-strategy/render/`. Reuse pre-installed `three`, `@react-three/fiber`, and `@react-three/drei` (do not edit `package.json`). Stay strictly `≤ 240` lines per file in `src/`.
+
+## Phase 1: 3D Scene Foundation & Diorama Board
+- [x] **G01 — Mount R3F Canvas shell:** Reuse pre-installed `@react-three/fiber`, `@react-three/drei`, and `three`. Mount a full-viewport `<Canvas>` with `dpr={[1, 2]}` and an **orthographic isometric camera** looking at the board center (touch-friendly pan/zoom via `OrbitControls`). Verify zero console/build errors.
+- [x] **G02 — Decoupled snapshot bridge:** Create `render/useDioramaState.ts` reading board state (`map`, `tiles`, `units`, `selectedUnitId`, `cursor`, `reachableTiles`, `attackableIds`, `healableIds`, `movePath`, `forecast`, `notices`) from the headless engine without importing Three.js into `game/`.
+- [ ] **G03 — Instanced elevated terrain blocks:** Render the active map grid (8×8 Crossroads, 10×8 River Ford, 10×10 Twin Forts) using `InstancedMesh` stepped boxes (`plains`/`forest` = 1.0, `hill` = 1.6, `fortress` = 1.2, `hqPlayer`/`hqEnemy` = 1.25, `water` = 0.4). Apply procedural canvas textures (grass top, forest floor, dirt/cliff sides, cobblestone/fortress, HQ crest) with `NearestFilter` for crisp HD-2D surfaces.
+- [ ] **G04 — Water plane & diorama base:** Add a recessed translucent water plane across water tiles with a scrolling UV ripple offset, a dark sculpted floating diorama plinth, and dark atmospheric vignette fog around the outer edges.
+
+## Phase 2: Environmental Props & Lighting
+- [ ] **G05 — Terrain props (trees, fortress ruins, bridges):** Place instanced stylized pine trees/bushes on `forest` tiles, crumbling stone wall blocks/crenellations on `fortress` tiles, HQ flagpoles on `hqPlayer`/`hqEnemy`, and wooden plank bridges where water tiles connect opposing passable banks.
+- [ ] **G06 — Lighting & warm-vs-cool contrast:** Add one cool soft ambient/hemisphere light, one shadow-casting directional light (`2048×2048` shadow map on desktop, `1024×1024` on mobile), and small warm `pointLight` braziers/torches at HQ flag tiles and key fortress corners.
+- [ ] **G07 — Toggleable glow / bloom polish:** Add subtle additive glow halos on torch flames and active selection highlights (zero extra postprocessing packages needed; keep glow FX toggleable in Pause & Settings for mobile performance).
+
+## Phase 3: 2.5D Billboard Units & Selection Overlays
+- [ ] **G08 — Pixel-art billboard unit renderer:** Replace flat 2D circular tokens with camera-facing 2.5D `<Billboard>` / `Sprite` units. Use crisp procedural `16×16` pixel-art canvas textures per unit class (`infantry`, `archer`, `cavalry`, `heavy`, `healer`) and faction (`player` blue / `enemy` red) with `NearestFilter` and `alphaTest={0.5}`.
+- [ ] **G09 — Grounded tile overlays (Move, Attack, Heal):** Render translucent glowing tile quads slightly above each tile's top surface (`+0.02` Y offset): **blue** for reachable movement tiles, **red** for attackable enemies, **emerald** for healable allies, amber path preview, and **white corner brackets** for the hovered/selected tile.
+- [ ] **G10 — Raycast tile & unit picking:** Wire `onPointerMove` and `onClick` on the exact stepped terrain top-surface colliders/instances to dispatch hover, select, move, heal, and attack actions directly back to the headless engine. Verify clicking elevated hill tiles picks the top surface accurately.
+
+## Phase 4: Animations, Juice & Diorama HUD
+- [ ] **G11 — Unit movement, idle bob & hit feedback:** Interpolate unit world positions along the path inside `useFrame` (using refs, never `setState` per frame). Add subtle idle bob, directional facing flip, brief white hit flash, micro HP bars, and floating damage/heal popups.
+- [ ] **G12 — Floating HD-2D HUD:** Replace the plain outer layout with a dark translucent **top turn-order bar** (pixel portrait chips + tiny HP bars, gold highlight on active unit, Turn/Phase/Audio/Pause/Restart controls) and a compact **bottom-left action bar** (Move, Attack, Ability, Undo, End Turn / Skip AI — keeping `#floating-back-btn` `← Games` clear on desktop and mobile).
+- [ ] **G13 — Verification & mobile QA:** Add pure unit tests for `dioramaMath.ts`, run `npm run check` (`verify-repo`, `tsc`, `eslint`, `vitest`, `vite build`), confirm low draw calls (instanced terrain/props), and inspect rendered desktop/mobile diorama viewports.
+
+---
+
+# Completed Archive (T01–T46)
+
+Autonomous build & improvement checklist originally engineered for **Cline (Act Mode + Auto-Approve + Compact Prompt)** running local **`qwen3.6-35b-a3b`** (~64K context).
+
+- **Game 1**: Tower Defense (`src/projects/tower-defense/`) — Phases 1–6 (`T01`–`T22`) ✅
+- **Game 2**: Turn-Based Strategy (`src/projects/tactics-strategy/`) — Phases 7–12 (`T23`–`T46`) ✅
 
 ---
 

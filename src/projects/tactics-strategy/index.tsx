@@ -1,12 +1,12 @@
 // src/projects/tactics-strategy/index.tsx
 
 import { useEffect } from 'react'
-import { BoardCanvas } from './components/BoardCanvas.tsx'
 import { Overlays } from './components/Overlays.tsx'
 import { TopBar } from './components/TopBar.tsx'
 import { UnitPanel } from './components/UnitPanel.tsx'
 import { tacticsEngine } from './game/engine.ts'
 import { useTacticsLoop, useTacticsSnapshot } from './hooks/useTactics.ts'
+import { DioramaScene } from './render/DioramaScene.tsx'
 import './styles.css'
 import './styles-mobile.css'
 
@@ -24,7 +24,7 @@ export default function TacticsStrategyApp() {
     <section className="proj-tactics-strategy" aria-label="Tactics Strategy game">
       <TopBar snap={snap} />
       <main className="ts-stage">
-        <BoardCanvas />
+        <DioramaScene />
       </main>
       <UnitPanel snap={snap} />
       <Overlays snap={snap} cooldownMs={cooldownMs} />
