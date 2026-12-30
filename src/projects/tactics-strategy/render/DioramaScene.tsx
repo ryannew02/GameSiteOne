@@ -2,9 +2,11 @@
 // Full-viewport R3F Canvas shell with orthographic isometric camera & OrbitControls.
 
 import { OrbitControls } from '@react-three/drei'
-import { Canvas } from '@react-three/fiber'
-import type { ReactNode } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
+import { computeOrthoZoom } from './dioramaMath.ts'
+import { useDioramaState } from './useDioramaState.ts'
 
 const BOARD_TARGET: [number, number, number] = [0, 0.7, 0]
 const CAMERA_POSITION: [number, number, number] = [12, 11.5, 12]
@@ -12,6 +14,27 @@ const DPR: [number, number] = [1, 2]
 const TOUCH_CONFIG = {
   ONE: THREE.TOUCH.PAN,
   TWO: THREE.TOUCH.DOLLY_ROTATE,
+}
+
+function ResponsiveOrthoCamera() {
+  const { map } = useDioramaState()
+  const size = useThree((s) => s.size)
+  const pendingZoomRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (size.width <= 0 || size.height <= 0) return
+    pendingZoomRef.current = computeOrthoZoom(map.cols, map.rows, size.width, size.height)
+  }, [map.cols, map.rows, size.width, size.height])
+
+  useFrame((state) => {
+    const nextZoom = pendingZoomRef.current
+    if (nextZoom === null || !(state.camera instanceof THREE.OrthographicCamera)) return
+    state.camera.zoom = nextZoom
+    state.camera.updateProjectionMatrix()
+    pendingZoomRef.current = null
+  })
+
+  return null
 }
 
 export interface DioramaSceneProps {
@@ -34,6 +57,7 @@ export function DioramaScene({ children }: DioramaSceneProps) {
         gl={{ antialias: true, alpha: true }}
       >
         <fog attach="fog" args={['#0d1322', 20, 48]} />
+        <ResponsiveOrthoCamera />
         <OrbitControls
           makeDefault
           target={BOARD_TARGET}
@@ -44,7 +68,7 @@ export function DioramaScene({ children }: DioramaSceneProps) {
           enableRotate
           minPolarAngle={Math.PI / 5.5}
           maxPolarAngle={Math.PI / 2.35}
-          minZoom={24}
+          minZoom={18}
           maxZoom={110}
           touches={TOUCH_CONFIG}
         />
