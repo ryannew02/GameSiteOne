@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { getTileAt } from '../game/maps.ts'
 import { getBrazierCoords, getSurfaceY, tileToWorldXZ } from './dioramaMath.ts'
 import { createRadialGlowTexture } from './glowTextures.ts'
+import { AmbientParticles } from './AmbientParticles.tsx'
 import { useDioramaState } from './useDioramaState.ts'
 
 export interface DioramaLightsProps {
@@ -19,11 +20,6 @@ export function DioramaLights({ glowEnabled = true }: DioramaLightsProps) {
   const lightRefs = useRef<Array<THREE.PointLight | null>>([])
   const flameRefs = useRef<Array<THREE.Mesh | null>>([])
   const haloRefs = useRef<Array<THREE.Sprite | null>>([])
-
-  const shadowMapSize = useMemo(() => {
-    if (typeof window === 'undefined') return 1024
-    return window.innerWidth <= 720 ? 1024 : 2048
-  }, [])
 
   const res = useMemo(() => {
     const glowTex = createRadialGlowTexture(
@@ -99,22 +95,23 @@ export function DioramaLights({ glowEnabled = true }: DioramaLightsProps) {
 
   return (
     <group name="diorama-lights">
-      <hemisphereLight args={['#a5c8f2', '#172033', 0.68]} />
+      <hemisphereLight args={['#6e85a8', '#2c241d', 0.65]} />
       <directionalLight
-        position={[9, 16, 7]}
-        intensity={1.7}
-        color="#fff1d6"
+        position={[10, 15, 7]}
+        intensity={2.2}
+        color="#ffdfa8"
         castShadow
-        shadow-mapSize-width={shadowMapSize}
-        shadow-mapSize-height={shadowMapSize}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
         shadow-camera-left={-9}
         shadow-camera-right={9}
         shadow-camera-top={9}
         shadow-camera-bottom={-9}
         shadow-camera-near={2}
         shadow-camera-far={40}
-        shadow-bias={-0.0005}
-        shadow-normalBias={0.03}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.025}
+        shadow-radius={3}
       />
 
       {braziers.map((coord, i) => {
@@ -163,6 +160,7 @@ export function DioramaLights({ glowEnabled = true }: DioramaLightsProps) {
           </group>
         )
       })}
+      <AmbientParticles map={map} braziers={braziers} glowEnabled={glowEnabled} />
     </group>
   )
 }

@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { MAPS } from '../game/maps.ts'
 import {
   TERRAIN_HEIGHTS,
+  WATER_SURFACE_Y,
   computeOrthoZoom,
+  computeTileTintRGB,
   deterministicHash,
   getBrazierCoords,
   getBridgeAxis,
   getSurfaceY,
+  getWaterBankEdges,
   groupTilesByTerrain,
   tileToWorldXZ,
 } from './dioramaMath.ts'
@@ -56,5 +59,33 @@ describe('dioramaMath pure helpers', () => {
     expect(desktop).toBeGreaterThan(mobile)
     expect(mobile).toBeGreaterThanOrEqual(20)
     expect(desktop).toBeLessThanOrEqual(82)
+  })
+
+  it('produces deterministic per-tile tint jitter bounded within +/-8%', () => {
+    const a = computeTileTintRGB(2, 3)
+    const b = computeTileTintRGB(2, 3)
+    const c = computeTileTintRGB(5, 7)
+    expect(a).toEqual(b)
+    expect(a).not.toEqual(c)
+    for (let row = 0; row < 10; row++) {
+      for (let col = 0; col < 10; col++) {
+        for (const ch of computeTileTintRGB(col, row)) {
+          expect(ch).toBeGreaterThanOrEqual(0.92)
+          expect(ch).toBeLessThanOrEqual(1.08)
+        }
+      }
+    }
+  })
+
+  it('recesses water surface below banks and detects only land-facing foam edges', () => {
+    expect(WATER_SURFACE_Y).toBeCloseTo(0.54)
+    expect(WATER_SURFACE_Y).toBeGreaterThan(getSurfaceY('water'))
+    expect(WATER_SURFACE_Y).toBeLessThan(getSurfaceY('plains'))
+    const cr = MAPS.crossroads
+    const edges = getWaterBankEdges([{ col: 2, row: 2 }], cr)
+    expect(edges.map((e) => e.side).sort()).toEqual(['e', 'n', 's', 'w'])
+    const rf = MAPS['river-ford']
+    const northBank = getWaterBankEdges([{ col: 4, row: 0 }], rf)
+    expect(northBank.map((e) => e.side).sort()).toEqual(['e', 'w'])
   })
 })

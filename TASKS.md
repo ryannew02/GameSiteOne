@@ -1,11 +1,40 @@
 # TASKS.md — Games Roadmap
 
-> Active Sprint: **Tactics Strategy — 2.5D HD-2D Diorama Upgrade (`G01`–`G13`)**  
-> Completed Archive: Tower Defense (`T01`–`T22`) & Tactics Strategy Core (`T23`–`T46`) below.
+> Active Sprint: **Tactics Strategy — HD-2D Visual Polish Pass (v2) (`P01`–`P10`)**  
+> Completed Archive: Tactics HD-2D Diorama Upgrade (`G01`–`G13`), Tower Defense (`T01`–`T22`), & Tactics Strategy Core (`T23`–`T46`) below.
 
 ---
 
-# Tactics Strategy — 2.5D HD-2D Diorama Upgrade
+# Tactics Strategy — HD-2D Visual Polish Pass (v2)
+
+**Rule:** Do not modify simulation/logic files in `game/`. All visual changes stay inside `src/projects/tactics-strategy/render/`. Complete and verify one task per session, then stop.
+
+## Phase 1: Lighting, Palette & Atmosphere (Biggest Immediate Impact)
+- [x] **P01 — Cinematic HD-2D lighting rig:** Replace flat bright lighting with:
+  - One warm key `directionalLight` (color `#ffdfa8`, intensity `2.2`, high-res shadow map `2048x2048`, `shadow-bias={-0.0004}`, `shadow-radius={3}`).
+  - One cool `hemisphereLight` (sky `#6e85a8`, ground `#2c241d`, intensity `0.65`).
+  - Subtle `fogExp2` or soft edge vignette (`#161b22`) so the outer edges of the diorama melt smoothly into the dark backdrop.
+- [x] **P02 — Warm earthy terrain palette & per-tile variation:** Update procedural canvas textures in `render/` to shift away from neon green toward warm HD-2D tones (olive/ochre grass `#7a8248` / `#8f8d4e`, warm sandstone `#b8a98a`, rich brown cliff dirt `#6d5238`). Use `InstancedMesh.setColorAt()` to apply subtle per-tile brightness/hue jitter (`±8%`) so the board never looks like identical repeating stamps.
+- [x] **P03 — Grounding contact shadows under units & props:** Render a soft translucent dark oval shadow mesh (`y + 0.015`, `opacity: 0.45`) directly beneath every unit billboard, tree, and ruin block so nothing appears to float.
+
+## Phase 2: Diorama Geometry & Props
+- [x] **P04 — Recessed water, banks & wooden bridges:** Lower water tiles slightly (`y - 0.18`), add a semi-transparent animated water surface (`#3f7f8c`, subtle scrolling highlight/foam strip near tile edges), and render low-poly **wooden plank bridges** (slatted beams + corner posts) on walkable path tiles that cross water.
+- [x] **P05 — Multi-height ruins & clustered foliage:** Upgrade single-block ruins into asymmetric crumbling stone walls (`BoxGeometry` clusters of 2–3 heights with bevel/trim variation). Group 2–3 varied-scale pine trees + small round bushes on forest tiles instead of uniform tiny cones.
+- [x] **P06 — Subtle grass tufts & edge pebbles:** Add tiny instanced grass-blade/pebble clusters along random plain and hill tile edges to break up straight 90° grid lines.
+
+## Phase 3: Unit Readability & FX
+- [x] **P07 — Muted HD-2D sprite palette & crisp outline:** Soften pure `#ffffff`, `#0000ff`, and `#ff0000` on unit sprites to richer medieval tones (slate steel, muted cobalt `#3b6ea5`, warm crimson `#b8433e`, parchment/leather). Keep `NearestFilter` and `alphaTest={0.5}` with a 1px dark outline (`#1c1816`) for figure-ground pop.
+- [x] **P08 — Floating torch embers & dust motes:** Add a lightweight `<Points>` particle system spawning slow-drifting warm sparks above torch braziers and faint dust motes drifting across the board.
+- [x] **P09 — Recessed glowing Move/Attack borders:** Replace flat solid tile highlights with crisp inset glowing border quads (`blue` `#4ea8ff` for movement, `red` `#ff5a52` for attack, white corner brackets for hovered/selected tile) slightly above the tile surface (`+0.02`).
+
+## Phase 4: Minimalist HD-2D Chrome
+- [x] **P10 — Compact turn-order bar & action tray:** Add a dark-slate translucent top turn-order strip (unit portrait chips, thin HP bars, gold highlight border on the active unit) and a minimal bottom-left ability/action tray.
+
+---
+
+# Completed Archive (G01–G13)
+
+## Tactics Strategy — 2.5D HD-2D Diorama Upgrade
 
 **Architecture Rule:** Keep all simulation, grid state, pathfinding, and AI pure TypeScript with zero Three.js imports. All 3D rendering lives in `src/projects/tactics-strategy/render/`. Reuse pre-installed `three`, `@react-three/fiber`, and `@react-three/drei` (do not edit `package.json`). Stay strictly `≤ 240` lines per file in `src/`.
 

@@ -7,14 +7,14 @@ import type { GridCoord, MapDef, TerrainId } from '../game/types.ts'
 import type { FlatTile } from './useDioramaState.ts'
 
 export const TILE_SIZE = 1
-export const WATER_SURFACE_Y = 0.72
+export const WATER_SURFACE_Y = 0.54
 export const PLINTH_HEIGHT = 0.55
 
 export const TERRAIN_HEIGHTS: Readonly<Record<TerrainId, number>> = {
   plains: 1.0,
   forest: 1.0,
   hill: 1.6,
-  water: 0.4,
+  water: 0.34,
   fortress: 1.2,
   hqPlayer: 1.25,
   hqEnemy: 1.25,
@@ -52,6 +52,14 @@ export function deterministicHash(col: number, row: number, salt = 0): number {
   return n - Math.floor(n)
 }
 
+/** Deterministic per-tile brightness/warmth multiplier strictly within +/-8% (0.92..1.08). */
+export function computeTileTintRGB(col: number, row: number): [number, number, number] {
+  const bright = 0.92 + deterministicHash(col, row, 11) * 0.16
+  const warm = (deterministicHash(col, row, 23) - 0.5) * 0.06
+  const clamp = (v: number) => Math.max(0.92, Math.min(1.08, v))
+  return [clamp(bright + warm), clamp(bright + warm * 0.2), clamp(bright - warm)]
+}
+
 /**
  * Returns the crossing axis ('x' or 'z') for a passable ford tile flanked
  * by water on opposite orthogonal sides so wooden bridges match real movement.
@@ -82,6 +90,35 @@ export function getBrazierCoords(map: MapDef): GridCoord[] {
   if (forts[0]) coords.push(forts[0])
   if (forts.length > 1) coords.push(forts[forts.length - 1]!)
   return coords
+}
+
+export interface WaterBankEdge {
+  readonly col: number
+  readonly row: number
+  readonly side: 'n' | 's' | 'w' | 'e'
+}
+
+/** Returns orthogonal edges where a water tile meets a non-water land tile inside the map. */
+export function getWaterBankEdges(
+  waterTiles: readonly GridCoord[],
+  map: MapDef,
+): WaterBankEdge[] {
+  const edges: WaterBankEdge[] = []
+  const dirs: readonly (readonly [WaterBankEdge['side'], number, number])[] = [
+    ['n', 0, -1],
+    ['s', 0, 1],
+    ['w', -1, 0],
+    ['e', 1, 0],
+  ]
+  for (const tile of waterTiles) {
+    for (const [side, dc, dr] of dirs) {
+      const neighbor = getTileAt(map, tile.col + dc, tile.row + dr)
+      if (neighbor && neighbor !== 'water') {
+        edges.push({ col: tile.col, row: tile.row, side })
+      }
+    }
+  }
+  return edges
 }
 
 export function computeOrthoZoom(

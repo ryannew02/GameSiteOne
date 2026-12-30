@@ -137,46 +137,46 @@ function makeStoneSide(
 }
 
 export function createTerrainTextures(): TerrainTextureSet {
-  const grass = ['#6b9e4f', '#609246', '#76a958', '#5b8a42']
-  const forest = ['#48723d', '#3f6735', '#517d45', '#3b5c31']
-  const hillTop = ['#8da15b', '#7f9350', '#96aa65', '#9c9273']
-  const dirt = ['#7a5c42', '#6b4f37', '#86654a', '#5e4530']
-  const cliff = ['#6d665c', '#5e584f', '#7c7469', '#574e45']
-  const cobble = ['#949ba6', '#838b96', '#a4abb5', '#78808c']
-  const bed = ['#7d7358', '#6e644b', '#8c8164', '#635943']
+  const grass = ['#7a8248', '#8f8d4e', '#6f7840', '#858549']
+  const forest = ['#555e36', '#4a532f', '#60683c', '#454c2c']
+  const hillTop = ['#8f8d4e', '#9c9458', '#7a8248', '#b8a98a']
+  const dirt = ['#6d5238', '#5e452f', '#7a5c3f', '#523b27']
+  const cliff = ['#6d5238', '#7d6850', '#5a432d', '#8c7a60']
+  const cobble = ['#b8a98a', '#a69779', '#c4b698', '#98886b']
+  const bed = ['#7a684e', '#6d5238', '#8b7b5f', '#5c4b37']
 
   const tops: Record<TerrainId, THREE.CanvasTexture> = {
-    plains: makeTopTex(grass, 'rgba(255,255,255,0.16)', 1, [
-      [3, 4, '#92c46d'],
-      [11, 9, '#92c46d'],
-      [7, 12, '#4d7a36'],
+    plains: makeTopTex(grass, 'rgba(255,244,210,0.16)', 1, [
+      [3, 4, '#a39f5d'],
+      [11, 9, '#a39f5d'],
+      [7, 12, '#596134'],
     ]),
-    forest: makeTopTex(forest, 'rgba(255,255,255,0.08)', 2, [
-      [4, 6, '#715335'],
-      [10, 4, '#2d4d27'],
-      [12, 11, '#715335'],
+    forest: makeTopTex(forest, 'rgba(245,232,196,0.09)', 2, [
+      [4, 6, '#7d5c3a'],
+      [10, 4, '#373f24'],
+      [12, 11, '#6d5238'],
     ]),
-    hill: makeTopTex(hillTop, 'rgba(255,245,215,0.2)', 3, [
-      [2, 12, '#8b8373'],
-      [12, 3, '#a8a090'],
+    hill: makeTopTex(hillTop, 'rgba(255,242,205,0.22)', 3, [
+      [2, 12, '#c7b899'],
+      [12, 3, '#a39476'],
     ]),
-    water: makeTopTex(bed, 'rgba(0,0,0,0.2)', 4, [
-      [5, 5, '#5b533e'],
-      [11, 10, '#9a8f72'],
+    water: makeTopTex(bed, 'rgba(0,0,0,0.22)', 4, [
+      [5, 5, '#544332'],
+      [11, 10, '#9a896c'],
     ]),
-    fortress: makeCobbleTopTex(cobble, '#475569'),
-    hqPlayer: makeCobbleTopTex(['#93b4dc', '#7ca1cc', '#a9c6e8'], '#2c4c7e', '#2563eb'),
-    hqEnemy: makeCobbleTopTex(['#d99c9c', '#c78585', '#e5b3b3'], '#7f2424', '#dc2626'),
+    fortress: makeCobbleTopTex(cobble, '#594d3b'),
+    hqPlayer: makeCobbleTopTex(['#8ea1b8', '#7c90a8', '#a1b2c6'], '#34475e', '#3b6ea5'),
+    hqEnemy: makeCobbleTopTex(['#c4998c', '#b5887c', '#d1aa9d'], '#63302b', '#b8433e'),
   }
 
   const sides: Record<TerrainId, THREE.CanvasTexture> = {
     plains: makeGrassCliffSide(grass, dirt, 11),
     forest: makeGrassCliffSide(forest, dirt, 22),
     hill: makeGrassCliffSide(hillTop, cliff, 33),
-    water: makeStoneSide(bed, '#3c352a'),
-    fortress: makeStoneSide(cobble, '#334155', '#64748b'),
-    hqPlayer: makeStoneSide(['#7e90a8', '#6b7e96', '#8fa1ba'], '#263850', '#3b82f6'),
-    hqEnemy: makeStoneSide(['#a37e7e', '#8e6b6b', '#b59090'], '#4a2626', '#ef4444'),
+    water: makeStoneSide(bed, '#3c3024'),
+    fortress: makeStoneSide(cobble, '#463b2d', '#85755c'),
+    hqPlayer: makeStoneSide(['#8c8982', '#7a7770', '#9c978e'], '#2d3b4d', '#3b6ea5'),
+    hqEnemy: makeStoneSide(['#99837b', '#87716a', '#a89189'], '#4a2824', '#b8433e'),
   }
 
   return {
