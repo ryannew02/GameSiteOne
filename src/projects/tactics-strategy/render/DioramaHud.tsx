@@ -90,7 +90,7 @@ export function DioramaHud() {
           {orderedUnits.map((u) => {
             const hpPct = Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100))
             const isActive = u.id === activeUnitId
-            const portrait = getUnitPortraitDataUrl(u.typeId, u.faction)
+            const portrait = getUnitPortraitDataUrl(u.typeId, u.faction, map.id)
             const def = UNITS[u.typeId]
             return (
               <button

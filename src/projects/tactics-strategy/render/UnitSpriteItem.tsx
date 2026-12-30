@@ -2,12 +2,11 @@
 // Animated 2.5D unit sprite: smooth lerp interpolation, idle bob, facing flip, hit flash, & HP bar.
 
 import { Billboard } from '@react-three/drei'
-import { type ThreeEvent, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { ensureTsAudio } from '../game/audio.ts'
-import { tacticsEngine } from '../game/engine.ts'
 import type { UnitInstance } from '../game/types.ts'
+import { handleBoardClick, handleBoardPointerMove } from './pickDispatch.ts'
 
 export interface UnitSpriteItemProps {
   unit: UnitInstance
@@ -42,6 +41,7 @@ export function UnitSpriteItem({
 }: UnitSpriteItemProps) {
   const rootRef = useRef<THREE.Group | null>(null)
   const bobRef = useRef<THREE.Group | null>(null)
+  const hpBarRef = useRef<THREE.Group | null>(null)
   const spriteMeshRef = useRef<THREE.Mesh | null>(null)
   const flashMeshRef = useRef<THREE.Mesh | null>(null)
 
@@ -126,11 +126,21 @@ export function UnitSpriteItem({
     const root = rootRef.current
     if (root) root.position.set(p.x + shakeX, p.y, p.z)
 
+    const t = clock.elapsedTime
     const bob = bobRef.current
     if (bob) {
-      const amp = unit.acted ? 0.015 : 0.032
-      bob.position.y = 0.56 + hop + Math.sin(clock.elapsedTime * 3.4 + unit.id * 1.1) * amp
+      const freq = selected ? 3.1 : unit.acted ? 1.15 : 2.1
+      const ampY = selected ? 0.042 : unit.acted ? 0.012 : 0.028
+      const ampX = selected ? 0.026 : unit.acted ? 0.008 : 0.018
+      const swayAmp = selected ? 0.024 : unit.acted ? 0 : 0.018
+      const breath = Math.sin(t * freq + unit.id * 1.37)
+      bob.position.y = hop
+      bob.scale.set(1 - breath * ampX, 1 + breath * ampY, 1)
+      bob.rotation.z = Math.sin(t * (freq * 0.5) + unit.id * 2.1) * swayAmp
     }
+
+    const hpBar = hpBarRef.current
+    if (hpBar) hpBar.position.y = 1.24 + hop
 
     const spriteMesh = spriteMeshRef.current
     if (spriteMesh) spriteMesh.scale.x = facingRef.current
@@ -144,19 +154,10 @@ export function UnitSpriteItem({
     }
   })
 
-  const handlePointerMove = (e: ThreeEvent<PointerEvent>) => {
-    e.stopPropagation()
-    if (e.pointerType !== 'mouse') return
-    const curr = tacticsEngine.getSnapshot().cursor
-    if (curr.col !== unit.col || curr.row !== unit.row) tacticsEngine.setCursor(unit.col, unit.row)
-  }
-
-  const handleClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation()
-    if (e.delta > 6) return
-    ensureTsAudio()
-    tacticsEngine.selectTile(unit.col, unit.row)
-  }
+  const pickMeta = useMemo(
+    () => ({ pickKind: 'unit' as const, unitId: unit.id, col: unit.col, row: unit.row, texture }),
+    [unit.id, unit.col, unit.row, texture],
+  )
 
   const barW = 0.62
   const fillW = Math.max(0.02, (barW - 0.06) * hpRatio)
@@ -166,31 +167,35 @@ export function UnitSpriteItem({
       <mesh geometry={shadowGeo} material={shadowMat} position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       <mesh geometry={ringGeo} material={ringMat} position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       <Billboard>
-        <group ref={bobRef} position={[0, 0.56, 0]}>
+        {/* Feet-anchored breathing & subtle weight-shift pivot */}
+        <group ref={bobRef} position={[0, 0, 0]}>
           <mesh
             ref={spriteMeshRef}
             geometry={spriteGeo}
             material={spriteMat}
-            onPointerMove={handlePointerMove}
-            onClick={handleClick}
+            position={[0, 0.56, 0]}
+            userData={pickMeta}
+            onPointerMove={handleBoardPointerMove}
+            onClick={handleBoardClick}
           />
           <mesh
             ref={flashMeshRef}
             geometry={spriteGeo}
             material={flashMat}
-            position={[0, 0, 0.01]}
+            position={[0, 0.56, 0.01]}
             visible={false}
+            raycast={() => null}
           />
-          {/* Micro HP bar floating cleanly above unit sprite */}
-          <group position={[0, 0.68, 0.02]}>
-            <mesh geometry={hpBgGeo} material={hpBgMat} />
-            <mesh
-              geometry={hpBgGeo}
-              material={hpFillMat}
-              position={[-(barW - 0.06 - fillW) / 2, 0, 0.005]}
-              scale={[fillW / barW, 0.52, 1]}
-            />
-          </group>
+        </group>
+        {/* Micro HP bar kept unscaled and rock-steady above unit */}
+        <group ref={hpBarRef} position={[0, 1.24, 0.02]}>
+          <mesh geometry={hpBgGeo} material={hpBgMat} />
+          <mesh
+            geometry={hpBgGeo}
+            material={hpFillMat}
+            position={[-(barW - 0.06 - fillW) / 2, 0, 0.005]}
+            scale={[fillW / barW, 0.52, 1]}
+          />
         </group>
       </Billboard>
     </group>

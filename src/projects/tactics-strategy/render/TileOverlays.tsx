@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { getTileAt } from '../game/maps.ts'
 import type { GridCoord, MapDef } from '../game/types.ts'
 import { getSurfaceY, tileToWorldXZ } from './dioramaMath.ts'
+import { handleBoardClick, handleBoardPointerMove } from './pickDispatch.ts'
 import { useDioramaState } from './useDioramaState.ts'
 
 const OVERLAY_Y = 0.02
@@ -77,6 +78,7 @@ interface OverlayInstancedProps {
   yExtra?: number
   name: string
   pulseRef?: { current: THREE.MeshBasicMaterial | null }
+  overlayKind?: 'move' | 'attack' | 'heal'
 }
 
 function OverlayInstanced({
@@ -87,8 +89,13 @@ function OverlayInstanced({
   yExtra = 0,
   name,
   pulseRef,
+  overlayKind,
 }: OverlayInstancedProps) {
   const meshRef = useRef<THREE.InstancedMesh | null>(null)
+  const pickMeta = useMemo(
+    () => (overlayKind ? { pickKind: 'overlay' as const, overlayKind, coords } : undefined),
+    [overlayKind, coords],
+  )
 
   useLayoutEffect(() => {
     const mesh = meshRef.current
@@ -119,7 +126,10 @@ function OverlayInstanced({
       ref={meshRef}
       args={[geometry, material, coords.length]}
       name={name}
-      raycast={() => null}
+      userData={pickMeta}
+      raycast={overlayKind ? undefined : () => null}
+      onPointerMove={overlayKind ? handleBoardPointerMove : undefined}
+      onClick={overlayKind ? handleBoardClick : undefined}
     />
   )
 }
@@ -209,9 +219,9 @@ export function TileOverlays() {
 
   return (
     <group name="tile-overlays">
-      <OverlayInstanced coords={moveCoords} map={map} geometry={res.quadGeo} material={res.moveMat} name="overlay-move" pulseRef={moveMatRef} />
-      <OverlayInstanced coords={attackCoords} map={map} geometry={res.quadGeo} material={res.attackMat} yExtra={0.005} name="overlay-attack" pulseRef={attackMatRef} />
-      <OverlayInstanced coords={healCoords} map={map} geometry={res.quadGeo} material={res.healMat} yExtra={0.005} name="overlay-heal" />
+      <OverlayInstanced coords={moveCoords} map={map} geometry={res.quadGeo} material={res.moveMat} name="overlay-move" pulseRef={moveMatRef} overlayKind="move" />
+      <OverlayInstanced coords={attackCoords} map={map} geometry={res.quadGeo} material={res.attackMat} yExtra={0.005} name="overlay-attack" pulseRef={attackMatRef} overlayKind="attack" />
+      <OverlayInstanced coords={healCoords} map={map} geometry={res.quadGeo} material={res.healMat} yExtra={0.005} name="overlay-heal" overlayKind="heal" />
       {movePath.length >= 2 && (
         <OverlayInstanced coords={movePath} map={map} geometry={res.pathDotGeo} material={res.pathMat} yExtra={0.012} name="overlay-path" />
       )}

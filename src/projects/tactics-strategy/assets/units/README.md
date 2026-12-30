@@ -1,20 +1,21 @@
 # Unit Sprite Assets
 
-Transparent `256×256` RGBA PNG unit sprites wired into `src/projects/tactics-strategy/render/spriteArt.ts` via `THREE.TextureLoader` (`NearestFilter`, `generateMipmaps = false`, `alphaTest = 0.5`).
+All 50 original chibi tactical RPG unit sprites (`01_knight.png`–`50_musketeer.png`, `864×1152` RGBA) are kept untouched in this folder.
 
-Converted from the uploaded magenta-keyed JPEGs with background removal, edge defringing, tight cropping, and bottom-center alignment so feet sit cleanly above the `y + 0.015` contact shadow oval. `cavalry-enemy.png` and `heavy-enemy.png` are crimson-cloth variants derived from `cavalry.png` and `heavy.png` so all 10 faction × class slots have distinct team colors.
+Tightly cropped, lightly defringed, bottom-aligned `192×192` runtime versions of the **21 active sprites** (~723 KB total) live in `roster/` and are wired into `src/projects/tactics-strategy/render/chibiRoster.ts` + `spriteArt.ts` via `THREE.TextureLoader` (`NearestFilter`, `generateMipmaps = false`, `alphaTest = 0.5`). `02_cavalry_enemy.png` is a crimson-cloth variant of `02_cavalry.png` so cavalry remains mounted and team-distinct on both sides.
 
-## Current Unit Mapping
-- `knight.png` → `player-infantry`
-- `heavy.png` → `player-heavy`
-- `crossbow.png` → `player-archer`
-- `cavalry.png` → `player-cavalry`
-- `alchemist.png` → `player-healer`
-- `lancer.png` → `enemy-infantry`
-- `heavy-enemy.png` → `enemy-heavy`
-- `archer.png` → `enemy-archer`
-- `cavalry-enemy.png` → `enemy-cavalry`
-- `cleric.png` → `enemy-healer`
-- `mage.png` → saved and keyed for future use
+## Active Campaign Rosters
 
-All active sprites natively face right and are flipped horizontally (`scale.x = -1`) when facing left.
+### Crossroads — Kingdom Vanguard vs. Crimson Legion
+- **Player:** `01_knight` (Infantry), `04_heavy_knight` (Heavy), `06_crossbowman` (Archer), `02_cavalry` (Cavalry), `03_alchemist` (Healer)
+- **Enemy:** `05_dragon_knight` (Infantry), `21_dark_knight` (Heavy), `08_longbowman` (Archer), `02_cavalry_enemy` (Cavalry), `09_cleric` (Healer)
+
+### River Ford — Crown River Watch vs. Frontier Raiders
+- **Player:** `20_pikeman` (Infantry), `34_shieldbearer` (Heavy), `06_crossbowman` (Archer), `02_cavalry` (Cavalry), `17_druid` (Healer)
+- **Enemy:** `11_barbarian` (Infantry), `31_executioner` (Heavy), `44_witch_hunter` (Archer), `02_cavalry_enemy` (Cavalry), `37_shaman` (Healer)
+
+### Twin Forts — Citadel Order vs. Dark Crusade
+- **Player:** `26_rune_knight` (Infantry), `15_paladin` (Heavy), `06_crossbowman` (Archer), `02_cavalry` (Cavalry), `32_bishop` (Healer)
+- **Enemy:** `35_crusader` (Infantry), `21_dark_knight` (Heavy), `08_longbowman` (Archer), `02_cavalry_enemy` (Cavalry), `09_cleric` (Healer)
+
+All sprites face right natively and are flipped horizontally (`scale.x = -1`) when facing left. Idle animation uses feet-anchored breathing squash-and-stretch plus a subtle weight-shift sway (no vertical bobbing).
