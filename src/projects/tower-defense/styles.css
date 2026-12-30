@@ -147,6 +147,8 @@
 .proj-tower-defense .td-pill-primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
 .proj-tower-defense .td-pill-danger { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
 .proj-tower-defense .td-wave-btn { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 700; }
+.proj-tower-defense .td-wave-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.proj-tower-defense .td-wave-preview { font-size: 0.78rem; font-weight: 600; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
 .proj-tower-defense .td-max-badge { font-size: 0.78rem; font-weight: 800; color: #d97706; padding: 4px 10px; background: #fef3c7; border-radius: 999px; }
 .proj-tower-defense .td-close-btn { min-width: 34px; justify-content: center; padding: 0; font-size: 1.05rem; }
 
@@ -202,11 +204,3 @@
 .proj-tower-defense .td-btn-secondary { background: #f1f5f9; border-color: #cbd5e1; color: #141518; }
 .proj-tower-defense .td-btn-ghost { background: transparent; border-color: #cbd5e1; color: #475569; }
 .proj-tower-defense .td-hint { font-size: 0.76rem; color: #64748b; margin: 2px 0 0; }
-
-@media (max-width: 720px) {
-  .proj-tower-defense .td-topbar { padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; gap: 6px; }
-  .proj-tower-defense .td-stage { padding: 6px; }
-  .proj-tower-defense .td-bottom-dock { padding: 8px 10px calc(68px + env(safe-area-inset-bottom, 0px)); }
-  .proj-tower-defense .td-shop-btn, .proj-tower-defense .td-pill-btn, .proj-tower-defense .td-wave-btn { min-height: 44px; padding: 6px 11px; font-size: 0.8rem; }
-  .proj-tower-defense .td-hotkey { display: none; }
-}

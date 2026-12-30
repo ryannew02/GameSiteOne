@@ -69,3 +69,15 @@ export function getWaveDefinition(waveNumber: number): WaveDefinition {
   if (waveNumber % 3 === 0) groups.push(wg('boss', 1, 1.2))
   return { waveNumber, groups }
 }
+
+const ENEMY_LABELS: Readonly<Record<EnemyTypeId, string>> = {
+  scout: 'Scout',
+  soldier: 'Soldier',
+  tank: 'Tank',
+  boss: 'Boss',
+}
+
+export function formatWavePreview(waveNumber: number): string {
+  const wave = getWaveDefinition(waveNumber)
+  return wave.groups.map((g) => `${g.count}× ${ENEMY_LABELS[g.enemyTypeId]}`).join(', ')
+}

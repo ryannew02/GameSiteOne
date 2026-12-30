@@ -2,33 +2,39 @@
 
 import { applyProjectileHit, advanceEnemyAlongPath, pickTarget } from './combat.ts'
 import { TOTAL_CAMPAIGN_WAVES } from './constants.ts'
+import { spawnKillFx, spawnLeakText, spawnSplashRing, stepFloatingTexts, stepParticles } from './fx.ts'
 import { TOWERS, getTowerStatsForLevel } from './towers.ts'
-import type { EnemyInstance, Projectile, TdSnapshot, TowerInstance } from './types.ts'
-import {
-  NEXT_WAVE_COUNTDOWN_SEC,
-  getSpawnInterval,
-  startWave,
-  type TickContext,
-} from './waveSpawner.ts'
+import type { EnemyInstance, FloatingText, Particle, Projectile, TdSnapshot, TowerInstance } from './types.ts'
+import { NEXT_WAVE_COUNTDOWN_SEC, getSpawnInterval, startWave, type TickContext } from './waveSpawner.ts'
 
 const MAX_DT_SEC = 0.05
+
+interface ProjectileStepResult {
+  enemies: readonly EnemyInstance[]
+  projectiles: Projectile[]
+  particles: Particle[]
+  floatingTexts: FloatingText[]
+  goldGain: number
+  scoreGain: number
+}
 
 function stepProjectiles(
   ctx: TickContext,
   projectiles: readonly Projectile[],
   initialEnemies: readonly EnemyInstance[],
+  initialParticles: Particle[],
+  initialTexts: FloatingText[],
   dt: number,
-): { enemies: readonly EnemyInstance[]; projectiles: Projectile[]; goldGain: number; scoreGain: number } {
+): ProjectileStepResult {
   let enemies: readonly EnemyInstance[] = initialEnemies
+  let particles = initialParticles
+  let floatingTexts = initialTexts
   let goldGain = 0
   let scoreGain = 0
   const surviving: Projectile[] = []
 
   for (const proj of projectiles) {
-    const liveTarget =
-      proj.targetEnemyId !== undefined
-        ? enemies.find((e) => e.id === proj.targetEnemyId)
-        : undefined
+    const liveTarget = proj.targetEnemyId !== undefined ? enemies.find((e) => e.id === proj.targetEnemyId) : undefined
     const targetCol = liveTarget ? liveTarget.x : proj.targetCol
     const targetRow = liveTarget ? liveTarget.y : proj.targetRow
     const dx = targetCol - proj.col
@@ -38,12 +44,18 @@ function stepProjectiles(
 
     if (dist <= step || dist === 0) {
       const landed: Projectile = { ...proj, col: targetCol, row: targetRow }
+      if (proj.splashRadius !== undefined && proj.splashRadius > 0) {
+        particles = spawnSplashRing(targetCol, targetRow, proj.splashRadius, proj.color, ctx.nextId, particles)
+      }
       const hit = applyProjectileHit(landed, enemies)
       const alive: EnemyInstance[] = []
       for (const e of hit.enemies) {
         if (e.hp <= 0) {
           scoreGain += e.bounty
           goldGain += e.bounty
+          const fx = spawnKillFx(e, ctx.nextId, particles, floatingTexts)
+          particles = fx.particles
+          floatingTexts = fx.floatingTexts
           ctx.emit({ type: 'ENEMY_KILLED', bounty: e.bounty, score: e.bounty })
         } else {
           alive.push(e)
@@ -60,7 +72,7 @@ function stepProjectiles(
       })
     }
   }
-  return { enemies, projectiles: surviving, goldGain, scoreGain }
+  return { enemies, projectiles: surviving, particles, floatingTexts, goldGain, scoreGain }
 }
 
 function stepWaveState(ctx: TickContext, s: TdSnapshot, dt: number): TdSnapshot {
@@ -118,12 +130,19 @@ export function tickEngine(ctx: TickContext, rawDt: number): void {
     }
   }
 
+  let particles = stepParticles(s.particles, dt)
+  let floatingTexts = stepFloatingTexts(s.floatingTexts, dt)
+  const exitCoord = s.map.waypoints[s.map.waypoints.length - 1]
   let leaked = 0
   const movedEnemies: EnemyInstance[] = []
   for (const enemy of enemies) {
     const result = advanceEnemyAlongPath(enemy, s.map.waypoints, dt)
-    if (result.reachedEnd) leaked += 1
-    else movedEnemies.push(result.enemy)
+    if (result.reachedEnd) {
+      leaked += 1
+      if (exitCoord) floatingTexts = spawnLeakText(exitCoord[0], exitCoord[1], ctx.nextId, floatingTexts)
+    } else {
+      movedEnemies.push(result.enemy)
+    }
   }
   enemies = movedEnemies
 
@@ -142,6 +161,8 @@ export function tickEngine(ctx: TickContext, rawDt: number): void {
       enemies,
       spawnQueue,
       spawnTimer,
+      particles,
+      floatingTexts,
       bestScore,
       bestWave,
     }
@@ -178,7 +199,9 @@ export function tickEngine(ctx: TickContext, rawDt: number): void {
     return { ...tower, cooldown: 1 / stats.fireRate }
   })
 
-  const projResult = stepProjectiles(ctx, nextProjectiles, enemies, dt)
+  const projResult = stepProjectiles(ctx, nextProjectiles, enemies, particles, floatingTexts, dt)
+  particles = projResult.particles
+  floatingTexts = projResult.floatingTexts
   const stepped: TdSnapshot = {
     ...s,
     gold: s.gold + projResult.goldGain,
@@ -189,12 +212,8 @@ export function tickEngine(ctx: TickContext, rawDt: number): void {
     projectiles: projResult.projectiles,
     spawnQueue,
     spawnTimer,
-    particles: s.particles
-      .map((p) => ({ ...p, x: p.x + p.vx * dt, y: p.y + p.vy * dt, life: p.life - dt }))
-      .filter((p) => p.life > 0),
-    floatingTexts: s.floatingTexts
-      .map((f) => ({ ...f, y: f.y - 0.5 * dt, life: f.life - dt }))
-      .filter((f) => f.life > 0),
+    particles,
+    floatingTexts,
   }
 
   ctx.snap.value = stepWaveState(ctx, stepped, dt)

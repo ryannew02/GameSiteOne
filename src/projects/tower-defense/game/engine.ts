@@ -2,6 +2,7 @@
 
 import { EARLY_WAVE_BONUS_GOLD, MAX_TOWER_LEVEL } from './constants.ts'
 import { tickEngine } from './engineTick.ts'
+import { spawnEarlyBonusText } from './fx.ts'
 import {
   FIRST_WAVE_COUNTDOWN_SEC,
   NEXT_WAVE_COUNTDOWN_SEC,
@@ -205,7 +206,15 @@ export function createTowerDefenseEngine(
       if (s.phase !== 'playing' || s.waveActive) return
       let nextSnap = s
       if (s.waveCountdown > 0) {
-        nextSnap = { ...s, gold: s.gold + EARLY_WAVE_BONUS_GOLD }
+        const spawn = s.map.waypoints[0] ?? [1, 1]
+        const floatingTexts = spawnEarlyBonusText(
+          Math.max(1.2, spawn[0] + 0.8),
+          Math.max(0.6, spawn[1]),
+          EARLY_WAVE_BONUS_GOLD,
+          nextId,
+          [...s.floatingTexts],
+        )
+        nextSnap = { ...s, gold: s.gold + EARLY_WAVE_BONUS_GOLD, floatingTexts }
         emit({ type: 'EARLY_BONUS', bonus: EARLY_WAVE_BONUS_GOLD })
       }
       snap.value = startWave(tickCtx, nextSnap)

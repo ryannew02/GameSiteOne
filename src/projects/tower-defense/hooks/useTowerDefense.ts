@@ -28,11 +28,19 @@ export function useTdLoop(phase: TdPhase) {
   const [remainingMs, setRemainingMs] = useState(0)
   const cooldownMs = phase === 'victory' || phase === 'gameover' ? remainingMs : 0
 
-  // Audio event subscription
+  // Audio event subscription + unlock on first interaction
   useEffect(() => {
-    return tdEngine.onEvent((evt) => {
+    const unlock = () => ensureTdAudio()
+    window.addEventListener('pointerdown', unlock, { once: true, passive: true })
+    window.addEventListener('keydown', unlock, { once: true, passive: true })
+    const unsubscribe = tdEngine.onEvent((evt) => {
       handleTdAudioEvent(evt, tdEngine.getSnapshot().muted)
     })
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+      unsubscribe()
+    }
   }, [])
 
   // Simulation RAF loop (runs only while actively playing)
