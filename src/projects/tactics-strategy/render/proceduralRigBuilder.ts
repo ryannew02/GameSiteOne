@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import type { UnitTypeId } from '../game/types.ts'
 import { addMesh, createRigMaterials, type RigMaterialBag } from './proceduralRigParts.ts'
 import { attachBackAndShoulders, attachCavalryMount, attachHeadgear, attachWeapons } from './proceduralRigWeapons.ts'
-import type { RigPose, TeamColor } from './unitRigMath.ts'
+import type { RigPose, TeamColor, UnitAnimState } from './unitRigMath.ts'
 
 export interface UnitRigHandles {
   readonly root: THREE.Group
@@ -22,6 +22,7 @@ export interface UnitRigHandles {
   readonly baseHipsY: number
   readonly baseTorsoY: number
   readonly materials: readonly THREE.MeshStandardMaterial[]
+  readonly updateClip?: (dt: number, slot: UnitAnimState) => boolean
   readonly dispose: () => void
   readonly applyVisualState: (acted: boolean, hitFlash: number, dead: boolean) => void
 }

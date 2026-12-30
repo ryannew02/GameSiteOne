@@ -192,9 +192,8 @@ export function UnitView3D({
     root.position.set(pos.x + fwdX * lungeOffset, pos.y + hopY, pos.z + fwdZ * lungeOffset)
     activeRig.root.rotation.y = yawRef.current
 
-    const pose = computeRigPose(activeState, clipTimeRef.current, unitId, unitType, acted)
-    applyRigPose(activeRig, pose)
-
+    const drivenByGltf = activeRig.updateClip ? activeRig.updateClip(dt, activeState) : false
+    if (!drivenByGltf) applyRigPose(activeRig, computeRigPose(activeState, clipTimeRef.current, unitId, unitType, acted))
     const hitFlash = activeState === 'hit' ? Math.max(0, 1 - clipTimeRef.current / 0.24) : 0
     activeRig.applyVisualState(acted && activeState !== 'attack', hitFlash, activeState === 'dead')
   })
