@@ -7,7 +7,6 @@ import { ensureTsAudio } from '../game/audio.ts'
 import { tacticsEngine } from '../game/engine.ts'
 import type { GridCoord } from '../game/types.ts'
 import { isTerrainTopFace, resolveBestPick, type PickCandidate } from './tilePicker.ts'
-import { isSpriteHitOpaque } from './unitAlphaMask.ts'
 import type { FlatTile } from './useDioramaState.ts'
 
 export interface TerrainPickMeta {
@@ -26,7 +25,6 @@ export interface UnitPickMeta {
   readonly unitId: number
   readonly col: number
   readonly row: number
-  readonly texture: THREE.Texture
 }
 
 const MAX_CLICK_DRAG_PX = 8
@@ -45,7 +43,7 @@ function collectCandidates(intersections: readonly THREE.Intersection[]): PickCa
         row: unitMeta.row,
         unitId: unitMeta.unitId,
         distance: hit.distance,
-        opaque: isSpriteHitOpaque(unitMeta.texture, hit.uv),
+        opaque: true,
       })
       continue
     }

@@ -166,7 +166,7 @@ export function EnvironmentalProps() {
       <InstancedPart key={`${keyBase}-bushes`} name="props-bushes" matrices={transforms.bushes} geometry={res.bushGeo} material={res.bushMat} />
       <InstancedPart key={`${keyBase}-walls`} name="props-fort-walls" matrices={transforms.walls} geometry={res.boxGeo} material={res.wallMat} />
       <InstancedPart key={`${keyBase}-caps`} name="props-fort-caps" matrices={transforms.caps} geometry={res.boxGeo} material={res.capMat} />
-      <InstancedPart key={`${keyBase}-decks`} name="props-bridge-decks" matrices={transforms.decks} geometry={res.boxGeo} material={res.deckMat} castShadow={false} />
+      <InstancedPart key={`${keyBase}-decks`} name="props-bridge-decks" matrices={transforms.decks} geometry={res.boxGeo} material={res.deckMat} />
       <InstancedPart key={`${keyBase}-rails`} name="props-bridge-rails" matrices={transforms.rails} geometry={res.boxGeo} material={res.railMat} />
 
       <HqFlag coord={map.playerHq} map={map} color="#2563eb" poleGeo={res.poleGeo} poleMat={res.poleMat} phaseOffset={0} />

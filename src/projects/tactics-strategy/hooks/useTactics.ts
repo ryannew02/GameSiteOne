@@ -5,6 +5,7 @@ import { ensureTsAudio, handleTsAudioEvent } from '../game/audio.ts'
 import { RESTART_COOLDOWN_MS } from '../game/constants.ts'
 import { tacticsEngine } from '../game/engine.ts'
 import type { TsPhase } from '../game/types.ts'
+import { requestCameraRotate } from '../render/cameraControl.ts'
 
 const CURSOR_DELTAS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowUp: [0, -1],
@@ -117,6 +118,17 @@ export function useTacticsLoop(phase: TsPhase) {
         return
       }
 
+      if (e.code === 'KeyQ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault()
+        requestCameraRotate(-1)
+        return
+      }
+      if (e.code === 'KeyE' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault()
+        requestCameraRotate(1)
+        return
+      }
+
       if (snap.phase === 'playerTurn') {
         const delta = CURSOR_DELTAS[e.code]
         if (delta) {
@@ -129,7 +141,7 @@ export function useTacticsLoop(phase: TsPhase) {
           tacticsEngine.undoLastMove()
           return
         }
-        if (e.code === 'KeyE') {
+        if (e.code === 'KeyT') {
           e.preventDefault()
           ensureTsAudio()
           tacticsEngine.endPlayerTurn()
