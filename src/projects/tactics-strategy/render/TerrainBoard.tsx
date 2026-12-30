@@ -1,11 +1,8 @@
 // src/projects/tactics-strategy/render/TerrainBoard.tsx
 // InstancedMesh stepped HD-2D terrain blocks keyed by TerrainId (<= 7 draw calls).
 
-import { type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { ensureTsAudio } from '../game/audio.ts'
-import { tacticsEngine } from '../game/engine.ts'
 import type { MapDef, TerrainId } from '../game/types.ts'
 import {
   computeTileTintRGB,
@@ -14,6 +11,7 @@ import {
   tileToWorldXZ,
 } from './dioramaMath.ts'
 import { createTerrainTextures } from './dioramaTextures.ts'
+import { handleBoardClick, handleBoardPointerMove } from './pickDispatch.ts'
 import { useDioramaState, type FlatTile } from './useDioramaState.ts'
 
 const BOTTOM_COLOR = '#26211c'
@@ -58,25 +56,7 @@ function TerrainGroupMesh({
     mesh.computeBoundingSphere()
   }, [tiles, map, height])
 
-  const handlePointerMove = (e: ThreeEvent<PointerEvent>) => {
-    e.stopPropagation()
-    if (e.pointerType !== 'mouse' || e.instanceId === undefined) return
-    const tile = tiles[e.instanceId]
-    if (!tile) return
-    const curr = tacticsEngine.getSnapshot().cursor
-    if (curr.col !== tile.col || curr.row !== tile.row) {
-      tacticsEngine.setCursor(tile.col, tile.row)
-    }
-  }
-
-  const handleClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation()
-    if (e.delta > 6 || e.instanceId === undefined) return
-    const tile = tiles[e.instanceId]
-    if (!tile) return
-    ensureTsAudio()
-    tacticsEngine.selectTile(tile.col, tile.row)
-  }
+  const pickMeta = useMemo(() => ({ pickKind: 'terrain' as const, tiles }), [tiles])
 
   return (
     <instancedMesh
@@ -85,8 +65,9 @@ function TerrainGroupMesh({
       receiveShadow
       castShadow
       name={`terrain-${terrain}`}
-      onPointerMove={handlePointerMove}
-      onClick={handleClick}
+      userData={pickMeta}
+      onPointerMove={handleBoardPointerMove}
+      onClick={handleBoardClick}
     />
   )
 }
