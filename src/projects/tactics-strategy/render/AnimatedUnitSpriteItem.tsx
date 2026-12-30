@@ -37,9 +37,12 @@ export function AnimatedUnitSpriteItem({
 }: AnimatedUnitSpriteItemProps) {
   const rootRef = useRef<THREE.Group | null>(null)
   const spriteMeshRef = useRef<THREE.Mesh | null>(null)
+  const corpseGroupRef = useRef<THREE.Group | null>(null)
+  const corpseMeshRef = useRef<THREE.Mesh | null>(null)
   const flashMeshRef = useRef<THREE.Mesh | null>(null)
   const dustMeshRef = useRef<THREE.Mesh | null>(null)
   const rightVecRef = useRef(new THREE.Vector3())
+  const backVecRef = useRef(new THREE.Vector3())
 
   const posRef = useRef({ x: targetX, y: targetY, z: targetZ })
   const facingRef = useRef<1 | -1>(unit.faction === 'player' ? 1 : -1)
@@ -138,6 +141,7 @@ export function AnimatedUnitSpriteItem({
 
     const decision = advanceSpriteAnim(clocksRef.current, sheetDef, dt, dead, movingDist, selected, unit.acted, facingRef.current)
     const { frame, isAttacking, lungeX, showDust, dustClock } = decision
+    const showFlatCorpse = dead && clocksRef.current.deathDone
 
     if (spriteTexRef.current) {
       const uv = getSpriteFrameUV(frame.col, frame.row, sheetDef.cols, sheetDef.rows)
@@ -147,11 +151,23 @@ export function AnimatedUnitSpriteItem({
       spriteMatRef.current.color.copy(dead ? DEAD_TINT : isAttacking || !unit.acted ? WHITE : ACTED_TINT)
     }
     if (rootRef.current) rootRef.current.position.set(p.x + shakeX, p.y, p.z)
-    if (spriteMeshRef.current) { spriteMeshRef.current.scale.x = facingRef.current; spriteMeshRef.current.position.x = lungeX }
+    if (spriteMeshRef.current) {
+      spriteMeshRef.current.visible = !showFlatCorpse
+      spriteMeshRef.current.scale.x = facingRef.current
+      spriteMeshRef.current.position.x = lungeX
+    }
+    if (corpseGroupRef.current && corpseMeshRef.current) {
+      corpseGroupRef.current.visible = showFlatCorpse
+      if (showFlatCorpse) {
+        const back = backVecRef.current.setFromMatrixColumn(camera.matrixWorld, 2)
+        corpseGroupRef.current.rotation.y = Math.atan2(back.x, back.z)
+        corpseMeshRef.current.scale.set(facingRef.current * 0.92, 1.18, 1)
+      }
+    }
     if (flashMeshRef.current && flashMatRef.current) {
       flashMeshRef.current.scale.x = facingRef.current
       flashMeshRef.current.position.x = lungeX
-      flashMeshRef.current.visible = flashRef.current > 0
+      flashMeshRef.current.visible = !showFlatCorpse && flashRef.current > 0
       flashMatRef.current.opacity = Math.min(0.95, (flashRef.current / 0.26) * 0.95)
     }
     if (dustMeshRef.current && dustTexRef.current && sheetDef.dust) {
@@ -175,8 +191,11 @@ export function AnimatedUnitSpriteItem({
 
   return (
     <group ref={rootRef} position={[targetX, targetY, targetZ]} name={`unit-${unit.id}${dead ? '-dead' : ''}`}>
-      <mesh geometry={shadowGeo} material={shadowMat} position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={dead ? [1.3, 0.76, 1] : [1, 1, 1]} />
+      <mesh geometry={shadowGeo} material={shadowMat} position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={dead ? [1.22, 0.72, 1] : [1, 1, 1]} />
       {!dead && <mesh geometry={ringGeo} material={ringMat} position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]} />}
+      <group ref={corpseGroupRef} visible={false}>
+        <mesh ref={corpseMeshRef} geometry={res.planeGeo} material={res.spriteMat} position={[0, 0.048, -0.4]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-1} raycast={() => null} />
+      </group>
       <Billboard>
         <mesh ref={dustMeshRef} geometry={res.planeGeo} material={res.dustMat} position={[-0.34, planeCenterY * 0.78, -0.02]} visible={false} raycast={() => null} />
         <mesh ref={spriteMeshRef} geometry={res.planeGeo} material={res.spriteMat} position={[0, planeCenterY, 0]} renderOrder={dead ? -1 : 0} userData={pickMeta} raycast={dead ? () => null : undefined} onPointerMove={dead ? undefined : handleBoardPointerMove} onClick={dead ? undefined : handleBoardClick} />

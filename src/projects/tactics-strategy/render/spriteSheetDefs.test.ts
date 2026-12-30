@@ -10,7 +10,7 @@ import {
 describe('spriteSheetDefs pure animation helpers', () => {
   it('loops 8-frame idle/walk/deadIdle clips and finishes one-shot attack/death clips cleanly', () => {
     expect(sampleClipFrame(KNIGHT_SHEET_DEF.idle, 0)).toEqual({ col: 0, row: 0, done: false })
-    expect(sampleClipFrame(KNIGHT_SHEET_DEF.idle, 8 / 11.0)).toEqual({ col: 0, row: 0, done: false })
+    expect(sampleClipFrame(KNIGHT_SHEET_DEF.idle, 8 / 6.0)).toEqual({ col: 0, row: 0, done: false })
     expect(sampleClipFrame(KNIGHT_SHEET_DEF.walk, 5.5 / 21.0)).toEqual({ col: 5, row: 1, done: false })
     expect(sampleClipFrame(KNIGHT_SHEET_DEF.attack, 3.2 / 19.0)).toEqual({ col: 3, row: 2, done: false })
     expect(sampleClipFrame(KNIGHT_SHEET_DEF.attack, 1.0)).toEqual({ col: 7, row: 2, done: true })
