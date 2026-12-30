@@ -2,18 +2,21 @@
 
 import { useEffect, useState } from 'react'
 import { Overlays } from './components/Overlays.tsx'
-import { TopBar } from './components/TopBar.tsx'
-import { UnitPanel } from './components/UnitPanel.tsx'
 import { tacticsEngine } from './game/engine.ts'
 import { useTacticsLoop, useTacticsSnapshot } from './hooks/useTactics.ts'
 import { DioramaBase } from './render/DioramaBase.tsx'
+import { DioramaHud } from './render/DioramaHud.tsx'
 import { DioramaLights } from './render/DioramaLights.tsx'
 import { DioramaScene } from './render/DioramaScene.tsx'
 import { EnvironmentalProps } from './render/EnvironmentalProps.tsx'
+import { FloatingPopups } from './render/FloatingPopups.tsx'
 import { SelectionGlow } from './render/SelectionGlow.tsx'
 import { TerrainBoard } from './render/TerrainBoard.tsx'
+import { TileOverlays } from './render/TileOverlays.tsx'
+import { UnitBillboards } from './render/UnitBillboards.tsx'
 import './styles.css'
 import './styles-mobile.css'
+import './render/dioramaHud.css'
 
 export default function TacticsStrategyApp() {
   const snap = useTacticsSnapshot()
@@ -28,17 +31,19 @@ export default function TacticsStrategyApp() {
 
   return (
     <section className="proj-tactics-strategy" aria-label="Tactics Strategy game">
-      <TopBar snap={snap} />
       <main className="ts-stage">
         <DioramaScene>
           <DioramaLights glowEnabled={glowEnabled} />
           <DioramaBase />
           <TerrainBoard />
           <EnvironmentalProps />
+          <TileOverlays />
           <SelectionGlow glowEnabled={glowEnabled} />
+          <UnitBillboards />
+          <FloatingPopups />
         </DioramaScene>
       </main>
-      <UnitPanel snap={snap} />
+      <DioramaHud />
       <Overlays
         snap={snap}
         cooldownMs={cooldownMs}

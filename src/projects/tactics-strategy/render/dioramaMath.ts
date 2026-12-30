@@ -83,3 +83,18 @@ export function getBrazierCoords(map: MapDef): GridCoord[] {
   if (forts.length > 1) coords.push(forts[forts.length - 1]!)
   return coords
 }
+
+export function computeOrthoZoom(
+  cols: number,
+  rows: number,
+  viewportWidth: number,
+  viewportHeight: number,
+): number {
+  const diag = Math.hypot(cols, rows)
+  const isoWidth = diag * 0.94
+  const isoHeight = diag * 0.62 + 2.6
+  const padW = viewportWidth * 0.86
+  const padH = viewportHeight * 0.66
+  const zoom = Math.min(padW / isoWidth, padH / isoHeight)
+  return Math.max(20, Math.min(82, zoom))
+}
