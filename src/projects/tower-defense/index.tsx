@@ -8,6 +8,7 @@ import { TopBar } from './components/TopBar.tsx'
 import { tdEngine } from './game/engine.ts'
 import { useTdLoop, useTdSnapshot } from './hooks/useTowerDefense.ts'
 import './styles.css'
+import './styles-mobile.css'
 
 export default function TowerDefenseApp() {
   const snap = useTdSnapshot()

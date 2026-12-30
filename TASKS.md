@@ -249,21 +249,21 @@ src/projects/tower-defense/
 
 ## Phase 5: TD Gameplay Depth & Game Feel
 
-- [ ] **T16 — Add hit particles & floating gold/reward popups**
+- [x] **T16 — Add hit particles & floating gold/reward popups**
   - Enhance `engine.ts` + `canvasDraw.ts`: enemy kills spawn 6–10 radial particles and rising `+$N`; cannon splash spawns expanding shockwave ring; leaks flash `-1 ♥` at exit; cap active particles (`<= 120`).
   - **Verify**: `npm run check:fast`
 
-- [ ] **T17 — Add Next-Wave Preview & Early-Send Bonus polish**
+- [x] **T17 — Add Next-Wave Preview & Early-Send Bonus polish**
   - Add compact next-wave preview badge in `BuildBar.tsx` (e.g. `Next: 8× Scout, 2× Tank`).
   - Award `EARLY_WAVE_BONUS_GOLD` + floating `+$20 Early!` notice on early send; add unit test in `engine.test.ts`.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T18 — Polish Endless Mode scaling & Victory transition**
+- [x] **T18 — Polish Endless Mode scaling & Victory transition**
   - Verify Wave 12 → `victory`, persists `bestWave`/`bestScore`, `Continue Endless` enters Wave 13+ with scaled HP/bounty and `Endless · Wave 13` label.
   - Add headless test in `engine.test.ts` simulating Wave 12 → `victory` → `continueEndless()` → Wave 13 spawn.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T19 — Refine Web Audio SFX ergonomics**
+- [x] **T19 — Refine Web Audio SFX ergonomics**
   - Add `45ms` cooldown throttling for `TOWER_SHOT` in `audio.ts` so `2×` speed never clips; unlock `AudioContext` cleanly on first interaction.
   - **Verify**: `npm run check`
 
@@ -271,11 +271,11 @@ src/projects/tower-defense/
 
 ## Phase 6: TD Responsive Polish, Edge Cases & Final QA
 
-- [ ] **T20 — Responsive mobile layout & `← Games` pill clearance**
+- [x] **T20 — Responsive mobile layout & `← Games` pill clearance**
   - Refine `src/projects/tower-defense/styles.css` (`max-width: 720px`) so `TopBar` wraps cleanly, `BuildBar` buttons keep `min-height: 44px`, and `#floating-back-btn` (`← Games`) never covers tower buttons or overlay CTAs.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T21 — Edge-case & menu/exit-path regression tests**
+- [x] **T21 — Edge-case & menu/exit-path regression tests**
   - Expand `src/projects/tower-defense/game/engine.test.ts`:
     - Double-selling the same tower is a safe no-op; upgrading past `MAX_TOWER_LEVEL` is rejected; placing with exact gold leaves `0`.
     - Switching maps on Title updates path and invalidates old path tiles.
@@ -283,7 +283,7 @@ src/projects/tower-defense/
     - Menu transitions: `pause()` → `restart()` enters `playing` reset; `pause()` / `victory` / `gameover` → `returnToTitle()` enters `title` preserving `bestScore`, `bestWave`, `selectedMapId`, `muted`.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T22 — Final TD QA audit & clean production build**
+- [x] **T22 — Final TD QA audit & clean production build**
   - Run `npm run map tower-defense`; confirm every file is under 240 lines, remove any leftover starter code, and confirm all overlays stay `< z-index: 80` so `← Games` is always reachable.
   - **Verify**: `npm run check`
 
@@ -329,7 +329,7 @@ src/projects/tactics-strategy/
 
 ## Phase 7: Strategy Scaffold & Pure Data Layer
 
-- [ ] **T23 — Scaffold isolated `tactics-strategy` project**
+- [x] **T23 — Scaffold isolated `tactics-strategy` project**
   - Run `npm run new:project tactics-strategy games`.
   - Update `src/projects/tactics-strategy/manifest.ts` with:
     - `title: 'Tactics Strategy'`
@@ -339,7 +339,7 @@ src/projects/tactics-strategy/
     - `tags: ['Strategy', 'Turn-Based', '2D Canvas']`
   - **Verify**: `npm run check:fast`
 
-- [ ] **T24 — Define strategy types & constants (`types.ts`, `constants.ts`)**
+- [x] **T24 — Define strategy types & constants (`types.ts`, `constants.ts`)**
   - Create `src/projects/tactics-strategy/game/types.ts`:
     - `TsPhase = 'title' | 'playerTurn' | 'enemyTurn' | 'paused' | 'victory' | 'defeat'`
     - `Faction = 'player' | 'enemy'`
@@ -351,7 +351,7 @@ src/projects/tactics-strategy/
     - `RESTART_COOLDOWN_MS = 400`, `AI_STEP_INTERVAL_SEC = 0.45`, `TURN_BANNER_MS = 950`, `DIFFICULTIES` (`easy`/`normal`/`hard` with enemy stat & aggression multipliers).
   - **Verify**: `npm run check:fast`
 
-- [ ] **T25 — Build terrain & unit catalogs (`terrain.ts`, `units.ts`)**
+- [x] **T25 — Build terrain & unit catalogs (`terrain.ts`, `units.ts`)**
   - Create `src/projects/tactics-strategy/game/terrain.ts` with `TERRAIN` (`moveCost`, `defenseBonus`, `passable`, `color`, `label`): `plains` (1, 0), `forest` (2, 2), `hill` (2, 3), `water` (99, 0, impassable), `fortress` (1, 3), `hqPlayer` (1, 3), `hqEnemy` (1, 3).
   - Create `src/projects/tactics-strategy/game/units.ts` with `UNITS`:
     - `infantry` (balanced melee, MOV 3, RNG 1)
@@ -361,7 +361,7 @@ src/projects/tactics-strategy/
     - `healer` (support, MOV 3, `healRange: 1`, `healAmount: 10`, light self-defense)
   - **Verify**: `npm run check:fast`
 
-- [ ] **T26 — Create 3 balanced grid maps & data tests (`maps.ts`, `combat.test.ts`)**
+- [x] **T26 — Create 3 balanced grid maps & data tests (`maps.ts`, `combat.test.ts`)**
   - Create `src/projects/tactics-strategy/game/maps.ts` with `MAPS`, `MAP_LIST`, `getMap(id)`, `getTileAt(map, col, row)`:
     1. `crossroads` ("Crossroads", 8×8) — symmetric valley with central fortress and balanced 5v5 squads.
     2. `river-ford` ("River Ford", 10×8) — river choke crossings forcing Archer/Heavy control.
@@ -373,7 +373,7 @@ src/projects/tactics-strategy/
 
 ## Phase 8: Pathfinding, Combat, AI & Headless Engine
 
-- [ ] **T27 — Implement BFS/Dijkstra pathfinding & range helpers (`pathfinding.ts`)**
+- [x] **T27 — Implement BFS/Dijkstra pathfinding & range helpers (`pathfinding.ts`)**
   - Create `src/projects/tactics-strategy/game/pathfinding.ts` (pure, deterministic):
     - `manhattan(a, b)`
     - `getReachableTiles(unit, map, units)`: movement budget respecting terrain `moveCost`, impassable tiles, and enemy unit blocking (allies passable to move through, not to stop on).
@@ -382,7 +382,7 @@ src/projects/tactics-strategy/
   - Expand `combat.test.ts` to verify forest/water blocking, enemy blocking, and Archer min/max range (`2–3`).
   - **Verify**: `npm run check:fast`
 
-- [ ] **T28 — Implement combat, counterattack, healing & victory rules (`combat.ts`)**
+- [x] **T28 — Implement combat, counterattack, healing & victory rules (`combat.ts`)**
   - Create `src/projects/tactics-strategy/game/combat.ts` (pure, no mutations):
     - `previewAttack(attacker, defender, map, diff)`: computes expected damage (`max(2, atk - def - terrainBonus)` scaled by difficulty for enemy units) and whether defender will counterattack (survives + distance within defender's min/max range).
     - `resolveAttack(attacker, defender, map, diff)`: applies damage + counterattack, returns updated units & combat event summary.
@@ -391,7 +391,7 @@ src/projects/tactics-strategy/
   - Add unit tests in `combat.test.ts` covering terrain defense, counterattack skipping out-of-range Archers, healing capping at `maxHp`, rout win, and HQ capture win.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T29 — Build pure greedy enemy AI planner (`ai.ts`)**
+- [x] **T29 — Build pure greedy enemy AI planner (`ai.ts`)**
   - Create `src/projects/tactics-strategy/game/ai.ts` with `planNextEnemyAction(units, map, difficulty)`:
     - Picks the first un-acted enemy unit and chooses the best deterministic action from its reachable tiles:
       1. Capture `hqPlayer` immediately if reachable and unobstructed.
@@ -401,12 +401,12 @@ src/projects/tactics-strategy/
   - Returns a typed discrete action (`move` / `attack` / `heal` / `wait` / `done`) so `engine.ts` animates step-by-step smoothly.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T30 — Add safe storage & Web Audio SFX (`storage.ts`, `audio.ts`)**
+- [x] **T30 — Add safe storage & Web Audio SFX (`storage.ts`, `audio.ts`)**
   - Create `src/projects/tactics-strategy/game/storage.ts` (`ts_` prefix, `browserStorage` + `createMemoryStorage()`): `selectedMapId`, `difficulty`, `muted`, `wins`, `gamesPlayed`, `bestTurnsByMap`.
   - Create `src/projects/tactics-strategy/game/audio.ts` (`ensureTsAudio()`, `handleTsAudioEvent(event, muted)`): clean synthesized tones for select, move, attack, heal, unit defeat, turn start, victory, defeat.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T31 — Build headless `TacticsEngine` (`engineTypes.ts`, `engine.ts`)**
+- [x] **T31 — Build headless `TacticsEngine` (`engineTypes.ts`, `engine.ts`)**
   - Create `src/projects/tactics-strategy/game/engineTypes.ts` (`TacticsEngine` interface, `createInitialTacticsSnapshot()`, `createResetBattlePatch()`).
   - Create `src/projects/tactics-strategy/game/engine.ts` (`createTacticsEngine(storage?)` + singleton `tacticsEngine`):
     - Menu/session actions: `selectMap(id)`, `selectDifficulty(id)`, `start()`, `restart()`, `returnToTitle()`, `pause()`, `resume()`, `togglePause()`, `toggleMute()`. `pause()` stores `pausedFromPhase` (`'playerTurn' | 'enemyTurn'`) so `resume()` restores the exact turn phase!
@@ -415,7 +415,7 @@ src/projects/tactics-strategy/
   - Keep `engine.ts` ≤ 230 lines (delegate AI/combat cleanly to `ai.ts` & `combat.ts`).
   - **Verify**: `npm run check:fast`
 
-- [ ] **T32 — Write headless turn loop, AI & menu tests (`engine.test.ts`)**
+- [x] **T32 — Write headless turn loop, AI & menu tests (`engine.test.ts`)**
   - Create `src/projects/tactics-strategy/game/engine.test.ts` testing:
     - Selecting, moving (valid vs blocked), and `undoLastMove()` restoring unit position & clearing after attack/wait.
     - Attacking, counterattacking, healing, and ending turn into `enemyTurn`.
@@ -428,7 +428,7 @@ src/projects/tactics-strategy/
 
 ## Phase 9: Strategy Canvas2D Board & Controls
 
-- [ ] **T33 — Build `useTactics.ts` hook (RAF, cooldown, keys & auto-pause)**
+- [x] **T33 — Build `useTactics.ts` hook (RAF, cooldown, keys & auto-pause)**
   - Create `src/projects/tactics-strategy/hooks/useTactics.ts`:
     - `useTacticsSnapshot()` via `useSyncExternalStore`.
     - `useTacticsLoop()`: RAF loop calling `tacticsEngine.tick(dt)` (active during `enemyTurn` / popup animations), audio subscription, `400ms` end-screen cooldown timer on `victory` / `defeat`, auto-pause on `document.hidden`.
@@ -439,14 +439,14 @@ src/projects/tactics-strategy/
       - `P`: toggles pause; `R` (no `Ctrl`/`Cmd`/`Alt`) restarts battle.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T34 — Build procedural tactical Canvas2D drawer (`boardDraw.ts`)**
+- [x] **T34 — Build procedural tactical Canvas2D drawer (`boardDraw.ts`)**
   - Create `src/projects/tactics-strategy/components/boardDraw.ts` (≤ 200 lines):
     - Crisp light-tactical terrain palette: meadow plains, conifer-dotted forest, shaded hill contour, rippled water, stone fortress, blue player HQ & crimson enemy HQ flags.
     - Translucent blue reachable-move overlay, amber path preview arrow, red attack-target ring, green heal-target ring, subtle keyboard cursor box.
     - Distinct vector unit emblems (shield/sword Infantry, bow Archer, chevron Cavalry, armor Heavy, cross Healer), faction badge, muted opacity for acted units, crisp HP bar below each unit, and floating damage/heal popups.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T35 — Build responsive HiDPI `BoardCanvas.tsx`**
+- [x] **T35 — Build responsive HiDPI `BoardCanvas.tsx`**
   - Create `src/projects/tactics-strategy/components/BoardCanvas.tsx`:
     - `ResizeObserver` + DPR cap (`<= 2`) sizing cleanly inside viewport aspect ratio.
     - Converts pointer/touch coordinates into `(col, row)` grid coordinates; updates hover cursor on desktop pointer move; dispatches `tacticsEngine.selectTile(col, row)` on click/tap.
@@ -456,21 +456,21 @@ src/projects/tactics-strategy/
 
 ## Phase 10: Strategy Menus, HUD & Exit Paths (Match Tower Builder)
 
-- [ ] **T36 — Build compact `TopBar.tsx` HUD**
+- [x] **T36 — Build compact `TopBar.tsx` HUD**
   - Create `src/projects/tactics-strategy/components/TopBar.tsx`:
     - Displays `Turn N`, Phase badge (`Your Turn` / `Enemy Turn` / `Paused`), and unit counts (`You X · AI Y`).
     - Icon controls matching Tower Builder: Pause & Settings (`⏸`/`▶`), Quick Restart (`↻`), and Mute (`🔊`/`🔇`).
     - All controls call `stopPropagation()` on `onPointerDown` + `onClick` with clear `aria-label` and `title` (`"Restart Battle (R)"`).
   - **Verify**: `npm run check:fast`
 
-- [ ] **T37 — Build `UnitPanel.tsx` inspector & turn actions**
+- [x] **T37 — Build `UnitPanel.tsx` inspector & turn actions**
   - Create `src/projects/tactics-strategy/components/UnitPanel.tsx`:
     - Shows selected unit (name, faction, `HP`, `ATK`, `DEF`, `MOV`, `RNG`) plus current tile terrain name & defense bonus (`+2 DEF`).
     - Contextual buttons: `↩ Undo` (enabled when `moveUndo` exists), `Wait`, `End Turn →` (during `playerTurn`), and `Skip AI ⏭` (during `enemyTurn`).
     - Shows compact combat forecast preview (`DMG 9 · Counter 4`) when hovering/targeting an enemy.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T38 — Build `SettingsPickers.tsx` & `PauseOverlay.tsx`**
+- [x] **T38 — Build `SettingsPickers.tsx` & `PauseOverlay.tsx`**
   - Create `src/projects/tactics-strategy/components/SettingsPickers.tsx` (reused on both Title Screen and Pause Menu):
     - **Map Picker** pills (`Crossroads`, `River Ford`, `Twin Forts`).
     - **Difficulty Picker** pills (`Easy`, `Normal`, `Hard`) with concise description line.
@@ -481,7 +481,7 @@ src/projects/tactics-strategy/
     - Hint line: `Tap outside or press P to resume · R to restart`.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T39 — Build `Overlays.tsx` (Title, Turn Banner, Victory & Defeat)**
+- [x] **T39 — Build `Overlays.tsx` (Title, Turn Banner, Victory & Defeat)**
   - Create `src/projects/tactics-strategy/components/Overlays.tsx`:
     - **Title Overlay (`z-index: 50`)**: Game title, short subtitle, `<SettingsPickers />`, Best Record / Wins summary, and `▶ Start Battle` CTA.
     - **Pause Overlay**: Renders `<PauseOverlay />` when `phase === 'paused'`.
@@ -491,7 +491,7 @@ src/projects/tactics-strategy/
     - Keep every overlay below `z-index: 80` so `#floating-back-btn` (`← Games`) is always reachable.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T40 — Assemble `index.tsx` and scoped `styles.css`**
+- [x] **T40 — Assemble `index.tsx` and scoped `styles.css`**
   - Update `src/projects/tactics-strategy/index.tsx` to mount `.proj-tactics-strategy` with `TopBar`, `BoardCanvas`, `UnitPanel`, and `Overlays`, wiring `useTacticsLoop()` and auto-pausing `tacticsEngine.pause()` on unmount.
   - Update `src/projects/tactics-strategy/styles.css` (≤ 220 lines, strictly scoped under `.proj-tactics-strategy`, clean modern light-tactical palette cohesive with Project Hub, respecting safe-area insets and keeping bottom-left ~`120×48px` clear for `← Games`).
   - **Verify**: `npm run check`
@@ -500,15 +500,15 @@ src/projects/tactics-strategy/
 
 ## Phase 11: Strategy Combat Feedback & Polish
 
-- [ ] **T41 — Add floating damage/heal popups & attack preview highlights**
+- [x] **T41 — Add floating damage/heal popups & attack preview highlights**
   - Enhance `boardDraw.ts` and `engine.ts` so attacks spawn crisp floating `-N` (and counter `-M`), heals spawn `+N`, captures flash `HQ Captured!`, and hovering an attackable enemy renders an inline projected damage badge.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T42 — Polish enemy turn pacing, `Skip AI` & turn banners**
+- [x] **T42 — Polish enemy turn pacing, `Skip AI` & turn banners**
   - Ensure AI steps smoothly (`AI_STEP_INTERVAL_SEC`) so players can read every move/attack, clicking `Skip AI` resolves remaining AI actions instantaneously without skipping victory/defeat checks, and Turn Banner displays briefly (`TURN_BANNER_MS`).
   - **Verify**: `npm run check:fast`
 
-- [ ] **T43 — Refine Web Audio SFX ergonomics**
+- [x] **T43 — Refine Web Audio SFX ergonomics**
   - Throttle rapid AI move SFX in `audio.ts` (`>= 80ms`) during `Skip AI` bursts so audio never clips, and unlock `AudioContext` on first tap/key press.
   - **Verify**: `npm run check`
 
@@ -516,11 +516,11 @@ src/projects/tactics-strategy/
 
 ## Phase 12: Strategy Responsive Polish, Edge Cases & Final QA
 
-- [ ] **T44 — Responsive mobile layout & `← Games` pill clearance**
+- [x] **T44 — Responsive mobile layout & `← Games` pill clearance**
   - Refine `src/projects/tactics-strategy/styles.css` (`max-width: 720px`) so `TopBar` wraps cleanly, `UnitPanel` buttons stay `min-height: 44px`, and `#floating-back-btn` (`← Games`) never covers unit actions or overlay buttons.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T45 — Edge-case & menu/exit-path regression tests**
+- [x] **T45 — Edge-case & menu/exit-path regression tests**
   - Expand `src/projects/tactics-strategy/game/engine.test.ts`:
     - Cannot move/act with an already-acted unit or enemy unit during `playerTurn`.
     - Undo is disabled after attacking, healing, waiting, or ending turn.
@@ -529,7 +529,7 @@ src/projects/tactics-strategy/
     - Menu transitions: pausing during `enemyTurn` resumes `enemyTurn`; `returnToTitle()` from `paused` / `victory` / `defeat` enters `title` preserving settings and records.
   - **Verify**: `npm run check:fast`
 
-- [ ] **T46 — Final Strategy QA audit & clean production build**
+- [x] **T46 — Final Strategy QA audit & clean production build**
   - Run `npm run map tactics-strategy`; confirm every file is under 240 lines, remove unused starter code, confirm all overlays stay `< z-index: 80` for unobstructed `← Games` exit on every screen, and run full verification.
   - **Verify**: `npm run check`
 

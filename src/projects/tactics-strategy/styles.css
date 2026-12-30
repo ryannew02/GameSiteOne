@@ -1,0 +1,207 @@
+/* Strictly scoped to .proj-tactics-strategy — light modern tactical palette */
+.proj-tactics-strategy {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #f2f4ee;
+  color: var(--pf-ink, #141518);
+  font-family: var(--pf-font-body, Inter, system-ui, sans-serif);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.proj-tactics-strategy .ts-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid var(--pf-border, #e2e4dd);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  z-index: 20;
+  flex-wrap: wrap;
+}
+.proj-tactics-strategy .ts-hud-stats,
+.proj-tactics-strategy .ts-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.proj-tactics-strategy .ts-stat {
+  background: #f6f7f3;
+  border: 1px solid var(--pf-border, #e2e4dd);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.proj-tactics-strategy .ts-phase-badge.is-player { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+.proj-tactics-strategy .ts-phase-badge.is-enemy { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+.proj-tactics-strategy .ts-icon-btn {
+  min-width: 38px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--pf-border-strong, #d0d3ca);
+  background: #ffffff;
+  color: var(--pf-ink, #141518);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.proj-tactics-strategy .ts-icon-btn:hover { background: #f3f4f0; }
+
+.proj-tactics-strategy .ts-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+}
+.proj-tactics-strategy .ts-canvas-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.proj-tactics-strategy .ts-canvas {
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Bottom unit dock — reserves bottom-left room for platform #floating-back-btn */
+.proj-tactics-strategy .ts-unit-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)) max(138px, calc(128px + env(safe-area-inset-left, 0px)));
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid var(--pf-border, #e2e4dd);
+  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05);
+  z-index: 20;
+}
+.proj-tactics-strategy .ts-inspector-info,
+.proj-tactics-strategy .ts-unit-summary,
+.proj-tactics-strategy .ts-meta-badges,
+.proj-tactics-strategy .ts-turn-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.proj-tactics-strategy .ts-faction-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.proj-tactics-strategy .ts-faction-dot.is-player { background: #2563eb; }
+.proj-tactics-strategy .ts-faction-dot.is-enemy { background: #dc2626; }
+.proj-tactics-strategy .ts-unit-stats { font-size: 0.82rem; font-weight: 600; color: #334155; }
+.proj-tactics-strategy .ts-unit-placeholder { font-size: 0.84rem; color: #64748b; font-weight: 500; }
+.proj-tactics-strategy .ts-terrain-badge { font-size: 0.78rem; font-weight: 700; color: #334155; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 3px 9px; }
+.proj-tactics-strategy .ts-forecast-badge { font-size: 0.78rem; font-weight: 800; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 999px; padding: 3px 10px; }
+
+.proj-tactics-strategy .ts-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--pf-border-strong, #cbd5e1);
+  background: #ffffff;
+  color: var(--pf-ink, #141518);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.proj-tactics-strategy .ts-pill-primary { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+.proj-tactics-strategy .ts-pill-btn:disabled,
+.proj-tactics-strategy .ts-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Non-blocking turn banner */
+.proj-tactics-strategy .ts-turn-banner {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+  pointer-events: none;
+  z-index: 30;
+  animation: ts-banner-pop 0.22s ease-out;
+}
+.proj-tactics-strategy .ts-turn-banner.is-player { background: #1d4ed8; color: #fff; }
+.proj-tactics-strategy .ts-turn-banner.is-enemy { background: #dc2626; color: #fff; }
+@keyframes ts-banner-pop {
+  from { opacity: 0; transform: translate(-50%, -8px) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* Overlays — strictly below platform #floating-back-btn (z-index: 80) */
+.proj-tactics-strategy .ts-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.proj-tactics-strategy .ts-overlay-pause { z-index: 40; background: rgba(241, 245, 249, 0.76); }
+.proj-tactics-strategy .ts-overlay-end { z-index: 45; background: rgba(241, 245, 249, 0.84); }
+.proj-tactics-strategy .ts-overlay-title { z-index: 50; background: rgba(242, 244, 238, 0.78); }
+
+.proj-tactics-strategy .ts-card {
+  width: min(460px, 100%);
+  background: #ffffff;
+  border: 1px solid #e2e4dd;
+  border-radius: 22px;
+  padding: clamp(20px, 4vw, 30px);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+}
+.proj-tactics-strategy .ts-title { font-family: var(--pf-font-display, 'Plus Jakarta Sans', system-ui, sans-serif); font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; margin: 0; }
+.proj-tactics-strategy .ts-subtitle { font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.14em; color: #64748b; margin: -6px 0 2px; }
+.proj-tactics-strategy .ts-card-title { font-size: 1.7rem; font-weight: 800; margin: 0; }
+.proj-tactics-strategy .ts-card-title.is-win { color: #15803d; }
+.proj-tactics-strategy .ts-card-title.is-loss { color: #dc2626; }
+.proj-tactics-strategy .ts-pickers { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.proj-tactics-strategy .ts-picker-group { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.proj-tactics-strategy .ts-picker-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #64748b; }
+.proj-tactics-strategy .ts-picker-row, .proj-tactics-strategy .ts-settings-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.proj-tactics-strategy .ts-picker-desc { font-size: 0.78rem; color: #475569; margin: 0; }
+.proj-tactics-strategy .ts-picker-note { font-size: 0.74rem; color: #b45309; background: #fef3c7; border-radius: 8px; padding: 4px 10px; margin: 0; }
+.proj-tactics-strategy .ts-choice-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.proj-tactics-strategy .ts-choice-btn.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.proj-tactics-strategy .ts-best-summary { display: flex; gap: 16px; font-size: 0.88rem; color: #475569; }
+.proj-tactics-strategy .ts-stats-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.proj-tactics-strategy .ts-stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; }
+.proj-tactics-strategy .ts-stat-label { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; }
+.proj-tactics-strategy .ts-stat-val { display: block; font-size: 1.45rem; font-weight: 800; color: #141518; }
+.proj-tactics-strategy .ts-stat-val.is-best { color: #1d4ed8; }
+.proj-tactics-strategy .ts-cooldown-bar { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.proj-tactics-strategy .ts-cooldown-fill { height: 100%; background: #1d4ed8; transition: width 0.05s linear; }
+.proj-tactics-strategy .ts-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.proj-tactics-strategy .ts-btn { width: 100%; min-height: 44px; padding: 10px 20px; border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
+.proj-tactics-strategy .ts-btn-start { background: #16a34a; color: #fff; font-size: 1.05rem; min-height: 48px; }
+.proj-tactics-strategy .ts-btn-primary { background: #1d4ed8; color: #fff; }
+.proj-tactics-strategy .ts-btn-secondary { background: #f1f5f9; border-color: #cbd5e1; color: #141518; }
+.proj-tactics-strategy .ts-btn-ghost { background: transparent; border-color: #cbd5e1; color: #475569; }
+.proj-tactics-strategy .ts-hint { font-size: 0.76rem; color: #64748b; margin: 2px 0 0; }

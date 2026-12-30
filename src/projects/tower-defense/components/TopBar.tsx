@@ -14,7 +14,7 @@ export function TopBar({ snap }: TopBarProps) {
   const { phase, gold, lives, wave, isEndless, score, gameSpeed, muted } = snap
   const inRound = phase === 'playing' || phase === 'paused'
   const waveLabel = isEndless
-    ? `Endless · W${wave}`
+    ? `Endless · Wave ${wave}`
     : `Wave ${wave} / ${TOTAL_CAMPAIGN_WAVES}`
 
   const stop = (e: PointerEvent<HTMLButtonElement>) => e.stopPropagation()

@@ -12,6 +12,7 @@ import { createTowerDefenseEngine } from './engine.ts'
 import { getPathTileSet } from './maps.ts'
 import { createMemoryStorage } from './storage.ts'
 import { TOWERS, getUpgradeCost } from './towers.ts'
+import { ENEMIES } from './waves.ts'
 
 type Engine = ReturnType<typeof createTowerDefenseEngine>
 
@@ -146,6 +147,7 @@ describe('combat, economy & balance', () => {
     e.sendNextWave()
     expect(events).toContain('EARLY_BONUS')
     expect(e.getSnapshot().gold).toBe(goldBefore + EARLY_WAVE_BONUS_GOLD)
+    expect(e.getSnapshot().floatingTexts.some((f) => f.text === `+$${EARLY_WAVE_BONUS_GOLD} Early!`)).toBe(true)
     tickSec(e, 18)
     expect(e.getSnapshot().wave).toBeGreaterThanOrEqual(2)
     expect(e.getSnapshot().score).toBeGreaterThan(0)
@@ -185,8 +187,11 @@ describe('combat, economy & balance', () => {
     e.continueEndless()
     expect(e.getSnapshot().phase).toBe('playing')
     expect(e.getSnapshot().isEndless).toBe(true)
-    tickSec(e, 6)
-    expect(e.getSnapshot().wave).toBeGreaterThanOrEqual(TOTAL_CAMPAIGN_WAVES + 1)
+    e.sendNextWave()
+    expect(e.getSnapshot().wave).toBe(TOTAL_CAMPAIGN_WAVES + 1)
+    expect(e.getSnapshot().spawnQueue[0]?.maxHp).toBe(Math.round(ENEMIES.scout.hp * 1.22))
+    tickSec(e, 1)
+    expect(e.getSnapshot().bestWave).toBeGreaterThanOrEqual(TOTAL_CAMPAIGN_WAVES + 1)
   })
 })
 

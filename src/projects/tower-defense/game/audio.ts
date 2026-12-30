@@ -7,12 +7,13 @@ let audioCtx: AudioContext | null = null
 
 export function ensureTdAudio(): AudioContext | null {
   try {
+    if (typeof window === 'undefined') return null
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AudioCtx) return null
     if (!audioCtx) audioCtx = new AudioCtx()
-    if (audioCtx.state === 'suspended') void audioCtx.resume()
+    if (audioCtx.state === 'suspended') void audioCtx.resume().catch(() => undefined)
     return audioCtx
   } catch {
     return null
@@ -63,17 +64,17 @@ function playNoise(ctx: AudioContext, duration = 0.1): void {
   src.stop(t + duration + 0.02)
 }
 
-// Per-type cooldowns to prevent audio clipping at 2x speed
-const shotCooldowns = new Map<string, number>()
+// Per-event cooldowns to prevent audio clipping at 2x speed
+const sfxCooldowns = new Map<string, number>()
 const SHOT_COOLDOWN_MS = 45
+const KILL_COOLDOWN_MS = 50
 
-function throttledShot(key: string, muted: boolean): void {
-  if (muted) return
+function allowSfx(key: string, cooldownMs: number): boolean {
   const now = performance.now()
-  const last = shotCooldowns.get(key) ?? 0
-  if (now - last < SHOT_COOLDOWN_MS) return
-  shotCooldowns.set(key, now)
-  playTone(800, 0.06, 'square', 0.08)
+  const last = sfxCooldowns.get(key) ?? -cooldownMs
+  if (now - last < cooldownMs) return false
+  sfxCooldowns.set(key, now)
+  return true
 }
 
 export function handleTdAudioEvent(event: TdEvent, muted: boolean): void {
@@ -93,11 +94,13 @@ export function handleTdAudioEvent(event: TdEvent, muted: boolean): void {
       playTone(400, 0.15, 'triangle', 0.12, 200)
       break
     case 'TOWER_SHOT':
-      throttledShot('shot', muted)
+      if (allowSfx('shot', SHOT_COOLDOWN_MS)) playTone(800, 0.06, 'square', 0.08)
       break
     case 'ENEMY_KILLED':
-      playNoise(ctx, 0.08)
-      playTone(200, 0.1, 'sawtooth', 0.1, 80)
+      if (allowSfx('kill', KILL_COOLDOWN_MS)) {
+        playNoise(ctx, 0.08)
+        playTone(200, 0.1, 'sawtooth', 0.1, 80)
+      }
       break
     case 'LIFE_LOST':
       playTone(250, 0.3, 'sawtooth', 0.18, 60)

@@ -102,6 +102,8 @@ export interface Particle {
   readonly life: number
   readonly maxLife: number
   readonly color: string
+  readonly kind?: 'dot' | 'ring'
+  readonly radius?: number
 }
 
 export interface FloatingText {

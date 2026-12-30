@@ -6,6 +6,7 @@ import { EARLY_WAVE_BONUS_GOLD, MAX_TOWER_LEVEL } from '../game/constants.ts'
 import { tdEngine } from '../game/engine.ts'
 import { TOWERS, getSellValue, getTowerStatsForLevel, getUpgradeCost } from '../game/towers.ts'
 import type { TdSnapshot, TowerTypeId } from '../game/types.ts'
+import { formatWavePreview } from '../game/waves.ts'
 
 interface BuildBarProps {
   snap: TdSnapshot
@@ -140,23 +141,28 @@ export function BuildBar({ snap }: BuildBarProps) {
           })}
         </div>
 
-        <button
-          type="button"
-          className="td-wave-btn"
-          disabled={waveActive}
-          onPointerDown={stop}
-          onClick={(e) => {
-            e.stopPropagation()
-            ensureTdAudio()
-            tdEngine.sendNextWave()
-          }}
-        >
-          {waveActive
-            ? `Wave ${snap.wave} Active`
-            : waveCountdown > 0
-              ? `▶ Send Wave (+${EARLY_WAVE_BONUS_GOLD}g) · ${Math.ceil(waveCountdown)}s`
-              : '▶ Send Wave'}
-        </button>
+        <div className="td-wave-controls">
+          <span className="td-wave-preview" aria-label={`Next wave: ${formatWavePreview(snap.wave + 1)}`}>
+            Next: {formatWavePreview(snap.wave + 1)}
+          </span>
+          <button
+            type="button"
+            className="td-wave-btn"
+            disabled={waveActive}
+            onPointerDown={stop}
+            onClick={(e) => {
+              e.stopPropagation()
+              ensureTdAudio()
+              tdEngine.sendNextWave()
+            }}
+          >
+            {waveActive
+              ? `Wave ${snap.wave} Active`
+              : waveCountdown > 0
+                ? `▶ Send Wave (+${EARLY_WAVE_BONUS_GOLD}g) · ${Math.ceil(waveCountdown)}s`
+                : '▶ Send Wave'}
+          </button>
+        </div>
       </div>
     </div>
   )

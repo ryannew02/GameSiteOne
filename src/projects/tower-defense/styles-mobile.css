@@ -1,0 +1,94 @@
+/* Responsive mobile layout (<= 720px) — strictly scoped to .proj-tower-defense */
+@media (max-width: 720px) {
+  .proj-tower-defense .td-topbar {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+    gap: 6px;
+  }
+
+  .proj-tower-defense .td-hud-stats,
+  .proj-tower-defense .td-hud-actions {
+    gap: 5px;
+  }
+
+  .proj-tower-defense .td-stat {
+    padding: 4px 9px;
+    font-size: 0.78rem;
+  }
+
+  .proj-tower-defense .td-icon-btn {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 10px;
+  }
+
+  .proj-tower-defense .td-stage {
+    padding: 6px;
+  }
+
+  /* Lift bottom dock completely above platform #floating-back-btn (bottom: 16px, ~48px tall) */
+  .proj-tower-defense .td-bottom-dock {
+    padding: 8px 10px calc(76px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+
+  .proj-tower-defense .td-buildbar {
+    gap: 6px;
+  }
+
+  .proj-tower-defense .td-shop {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .proj-tower-defense .td-shop-btn,
+  .proj-tower-defense .td-pill-btn,
+  .proj-tower-defense .td-wave-btn,
+  .proj-tower-defense .td-close-btn,
+  .proj-tower-defense .td-choice-btn {
+    min-height: 44px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+  }
+
+  .proj-tower-defense .td-shop-btn {
+    justify-content: center;
+  }
+
+  .proj-tower-defense .td-close-btn {
+    min-width: 44px;
+  }
+
+  .proj-tower-defense .td-wave-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .proj-tower-defense .td-wave-preview {
+    white-space: normal;
+    font-size: 0.74rem;
+    flex: 1 1 140px;
+  }
+
+  .proj-tower-defense .td-wave-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .proj-tower-defense .td-hotkey {
+    display: none;
+  }
+
+  /* Reserve bottom clearance so overlay CTAs stay reachable above #floating-back-btn */
+  .proj-tower-defense .td-overlay {
+    padding: 16px 16px calc(76px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    align-items: safe center;
+  }
+
+  .proj-tower-defense .td-card {
+    padding: 20px 18px;
+    gap: 12px;
+  }
+}

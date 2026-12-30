@@ -158,21 +158,34 @@ export function drawFx(ctx: CanvasRenderingContext2D, s: TdSnapshot, cs: number)
 
   for (const pt of s.particles) {
     const [px, py] = cellCenter(pt.x, pt.y, cs)
-    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife)
+    const ratio = Math.max(0, Math.min(1, pt.life / pt.maxLife))
+    ctx.globalAlpha = ratio
     ctx.beginPath()
-    ctx.arc(px, py, Math.max(2, cs * 0.05), 0, Math.PI * 2)
-    ctx.fillStyle = pt.color
-    ctx.fill()
+    if (pt.kind === 'ring') {
+      const maxR = (pt.radius ?? 1) * cs
+      const currR = maxR * (0.25 + 0.75 * (1 - ratio))
+      ctx.arc(px, py, Math.max(4, currR), 0, Math.PI * 2)
+      ctx.strokeStyle = pt.color
+      ctx.lineWidth = Math.max(1.5, 4 * ratio)
+      ctx.stroke()
+    } else {
+      ctx.arc(px, py, Math.max(2, cs * 0.055), 0, Math.PI * 2)
+      ctx.fillStyle = pt.color
+      ctx.fill()
+    }
   }
   ctx.globalAlpha = 1
 
   for (const ft of s.floatingTexts) {
     const [fx, fy] = cellCenter(ft.x, ft.y, cs)
-    ctx.globalAlpha = Math.max(0, ft.life)
-    ctx.fillStyle = ft.color
-    ctx.font = `700 ${Math.round(cs * 0.26)}px sans-serif`
+    ctx.globalAlpha = Math.max(0, Math.min(1, ft.life))
+    ctx.font = `800 ${Math.round(cs * 0.26)}px sans-serif`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
+    ctx.lineWidth = 3
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)'
+    ctx.strokeText(ft.text, fx, fy)
+    ctx.fillStyle = ft.color
     ctx.fillText(ft.text, fx, fy)
   }
   ctx.globalAlpha = 1

@@ -1,0 +1,72 @@
+/* Responsive mobile rules (<= 720px) — strictly scoped to .proj-tactics-strategy */
+@media (max-width: 720px) {
+  .proj-tactics-strategy .ts-topbar {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+    gap: 6px;
+  }
+
+  .proj-tactics-strategy .ts-stat {
+    padding: 4px 9px;
+    font-size: 0.78rem;
+  }
+
+  .proj-tactics-strategy .ts-icon-btn,
+  .proj-tactics-strategy .ts-pill-btn,
+  .proj-tactics-strategy .ts-choice-btn {
+    min-height: 44px;
+  }
+
+  .proj-tactics-strategy .ts-icon-btn {
+    min-width: 44px;
+  }
+
+  .proj-tactics-strategy .ts-stage {
+    padding: 6px;
+  }
+
+  /* Clear platform #floating-back-btn at bottom-left on mobile viewports */
+  .proj-tactics-strategy .ts-unit-dock {
+    padding: 8px 10px calc(76px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+
+  .proj-tactics-strategy .ts-hud-stats,
+  .proj-tactics-strategy .ts-hud-actions {
+    gap: 5px;
+  }
+
+  .proj-tactics-strategy .ts-unit-stats {
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .proj-tactics-strategy .ts-turn-banner {
+    top: 64px;
+    font-size: 0.86rem;
+    padding: 6px 15px;
+    white-space: nowrap;
+  }
+
+  .proj-tactics-strategy .ts-turn-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .proj-tactics-strategy .ts-pill-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+  }
+
+  .proj-tactics-strategy .ts-overlay {
+    padding: 16px 16px calc(76px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    align-items: safe center;
+  }
+
+  .proj-tactics-strategy .ts-card {
+    padding: 20px 18px;
+    gap: 11px;
+  }
+}
