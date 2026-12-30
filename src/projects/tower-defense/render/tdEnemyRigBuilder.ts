@@ -3,6 +3,7 @@
 
 import * as THREE from 'three'
 import type { EnemyTypeId } from '../game/types.ts'
+import type { TdClipSlot } from './gltfSpec.ts'
 import type { TdEnemyPose } from './tdRigMath.ts'
 
 export interface TdEnemyRigHandles {
@@ -16,6 +17,7 @@ export interface TdEnemyRigHandles {
   readonly rightLeg: THREE.Group
   readonly headBarY: number
   readonly baseHipsY: number
+  readonly updateClip?: (dt: number, slot: TdClipSlot) => boolean
   readonly applySlowTint: (slowed: boolean, dead: boolean) => void
   readonly dispose: () => void
 }

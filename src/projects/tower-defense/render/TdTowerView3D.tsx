@@ -75,6 +75,9 @@ export function TdTowerView3D({ tower, map, enemies, selected, onSelect }: TdTow
       if (tower.typeId !== 'frost') active.turret.rotation.y = yawRef.current
     }
 
+    if (active.updateClip) {
+      active.updateClip(dt, shotAgeRef.current < 0.25 ? 'attack' : 'idle')
+    }
     if (active.barrel) {
       const recoil = computeTowerRecoil(shotAgeRef.current)
       active.barrel.position.z = -recoil * (tower.typeId === 'cannon' ? 0.14 : 0.08)

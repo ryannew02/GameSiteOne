@@ -60,8 +60,14 @@ export function TdEnemyView3D({
     }
 
     active.root.rotation.y = yawRef.current
-    const pose = computeEnemyPose(enemy.typeId, walkClockRef.current, enemy.slowTimer > 0, dead ? deadClockRef.current : null)
-    applyTdEnemyPose(active, pose)
+    const clipSlot = dead ? 'dead' : 'move'
+    const drivenByGltf = active.updateClip
+      ? active.updateClip(dt * (enemy.slowTimer > 0 && !dead ? 0.5 : 1), clipSlot)
+      : false
+    if (!drivenByGltf) {
+      const pose = computeEnemyPose(enemy.typeId, walkClockRef.current, enemy.slowTimer > 0, dead ? deadClockRef.current : null)
+      applyTdEnemyPose(active, pose)
+    }
     active.applySlowTint(enemy.slowTimer > 0, dead)
   })
 

@@ -3,6 +3,7 @@
 
 import * as THREE from 'three'
 import type { TowerTypeId } from '../game/types.ts'
+import type { TdClipSlot } from './gltfSpec.ts'
 
 export interface TdTowerRigHandles {
   readonly root: THREE.Group
@@ -10,6 +11,7 @@ export interface TdTowerRigHandles {
   readonly barrel: THREE.Group | null
   readonly crystal: THREE.Mesh | null
   readonly ring: THREE.Group | null
+  readonly updateClip?: (dt: number, slot: TdClipSlot) => boolean
   readonly dispose: () => void
 }
 
