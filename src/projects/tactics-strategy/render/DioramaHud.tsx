@@ -107,7 +107,7 @@ export function DioramaHud() {
                   tacticsEngine.selectTile(u.col, u.row)
                 }}
               >
-                {portrait && <img src={portrait} alt="" className="ts-hd-portrait-img" />}
+                {portrait && <img src={portrait} alt="" className="ts-hd-portrait-img" crossOrigin="anonymous" />}
                 <span className="ts-hd-chip-hp">
                   <span
                     className="ts-hd-chip-hp-fill"

@@ -14,7 +14,7 @@ export interface UnitSpriteItemProps {
   targetX: number
   targetY: number
   targetZ: number
-  texture: THREE.CanvasTexture
+  texture: THREE.Texture
   selected: boolean
   spriteGeo: THREE.PlaneGeometry
   shadowGeo: THREE.PlaneGeometry
@@ -129,7 +129,7 @@ export function UnitSpriteItem({
     const bob = bobRef.current
     if (bob) {
       const amp = unit.acted ? 0.015 : 0.032
-      bob.position.y = 0.52 + hop + Math.sin(clock.elapsedTime * 3.4 + unit.id * 1.1) * amp
+      bob.position.y = 0.56 + hop + Math.sin(clock.elapsedTime * 3.4 + unit.id * 1.1) * amp
     }
 
     const spriteMesh = spriteMeshRef.current
@@ -166,7 +166,7 @@ export function UnitSpriteItem({
       <mesh geometry={shadowGeo} material={shadowMat} position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       <mesh geometry={ringGeo} material={ringMat} position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       <Billboard>
-        <group ref={bobRef} position={[0, 0.52, 0]}>
+        <group ref={bobRef} position={[0, 0.56, 0]}>
           <mesh
             ref={spriteMeshRef}
             geometry={spriteGeo}
@@ -182,7 +182,7 @@ export function UnitSpriteItem({
             visible={false}
           />
           {/* Micro HP bar floating cleanly above unit sprite */}
-          <group position={[0, 0.56, 0.02]}>
+          <group position={[0, 0.68, 0.02]}>
             <mesh geometry={hpBgGeo} material={hpBgMat} />
             <mesh
               geometry={hpBgGeo}
