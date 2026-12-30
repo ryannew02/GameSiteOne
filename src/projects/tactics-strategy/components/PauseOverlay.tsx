@@ -7,9 +7,11 @@ import { SettingsPickers } from './SettingsPickers.tsx'
 
 interface PauseOverlayProps {
   snap: TsSnapshot
+  glowEnabled?: boolean
+  onToggleGlow?: () => void
 }
 
-export function PauseOverlay({ snap }: PauseOverlayProps) {
+export function PauseOverlay({ snap, glowEnabled = true, onToggleGlow }: PauseOverlayProps) {
   return (
     <div
       className="ts-overlay ts-overlay-pause"
@@ -34,6 +36,16 @@ export function PauseOverlay({ snap }: PauseOverlayProps) {
           >
             {snap.muted ? '🔇 Audio Off' : '🔊 Audio On'}
           </button>
+          {onToggleGlow && (
+            <button
+              type="button"
+              className={`ts-choice-btn${glowEnabled ? ' active' : ''}`}
+              aria-pressed={glowEnabled}
+              onClick={onToggleGlow}
+            >
+              {glowEnabled ? '✨ Glow FX On' : '○ Glow FX Off'}
+            </button>
+          )}
         </div>
 
         <div className="ts-actions">

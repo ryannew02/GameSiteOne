@@ -10,9 +10,11 @@ import { SettingsPickers } from './SettingsPickers.tsx'
 interface OverlaysProps {
   snap: TsSnapshot
   cooldownMs: number
+  glowEnabled?: boolean
+  onToggleGlow?: () => void
 }
 
-export function Overlays({ snap, cooldownMs }: OverlaysProps) {
+export function Overlays({ snap, cooldownMs, glowEnabled = true, onToggleGlow }: OverlaysProps) {
   const {
     phase,
     mapId,
@@ -60,7 +62,7 @@ export function Overlays({ snap, cooldownMs }: OverlaysProps) {
   }
 
   if (phase === 'paused') {
-    return <PauseOverlay snap={snap} />
+    return <PauseOverlay snap={snap} glowEnabled={glowEnabled} onToggleGlow={onToggleGlow} />
   }
 
   if (phase === 'victory' || phase === 'defeat') {
