@@ -1,6 +1,7 @@
 import { towerBuilderManifest } from '../projects/tower-builder/manifest.ts'
 import { towerDefenseManifest } from '../projects/tower-defense/manifest.ts'
 import { tacticsStrategyManifest } from '../projects/tactics-strategy/manifest.ts'
+import { rvReservationsManifest } from '../projects/rv-reservations/manifest.ts'
 // <registry:imports>
 import type { ProjectCategoryId, ProjectManifest } from './types.ts'
 
@@ -12,6 +13,7 @@ export const PROJECTS: readonly ProjectManifest[] = [
   towerBuilderManifest,
   towerDefenseManifest,
   tacticsStrategyManifest,
+  rvReservationsManifest,
   // <registry:entries>
 ]
 
