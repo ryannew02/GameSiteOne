@@ -36,7 +36,7 @@ export function AdminLayout({ children, activeTab, onTabChange, onLogout }: Admi
     <div className="rvr-admin">
       <aside className="rvr-admin-sidebar">
         <button type="button" className="rvr-admin-brand" onClick={() => navigate('home')}>
-          <span aria-hidden="true">🏕️</span> Coastal Admin
+          <span aria-hidden="true">🏕️</span> RV Ops Admin
         </button>
 
         <nav className="rvr-admin-nav" aria-label="Admin sections">

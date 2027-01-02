@@ -4,8 +4,12 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { clearAdminVerified, getState, navigate, subscribe, verifyAdmin } from '../store.ts'
 import { verifyAdminPin } from '../storage.ts'
 import { AdminLayout, type AdminTab } from '../components/AdminLayout.tsx'
-import { AdminListingsForm, AdminUsersTable } from '../components/AdminCatalogForms.tsx'
-import { AdminReservationsForm, AdminReviewsForm } from '../components/AdminForms.tsx'
+import { AdminUsersTable } from '../components/AdminCatalogForms.tsx'
+import {
+  AdminFleet45Listings,
+  AdminFleet45Reservations,
+  AdminFleet45Reviews,
+} from '../components/AdminFleet45Tabs.tsx'
 import { AdminGanttCalendar } from '../components/AdminGanttCalendar.tsx'
 import { AdminDispatchOps } from '../components/AdminDispatchOps.tsx'
 import { AdminPaymentsConsole } from '../components/AdminPaymentsConsole.tsx'
@@ -84,7 +88,8 @@ export function AdminPage() {
               <button type="button" className="rvr-link" onClick={() => navigate('home')}>← Back to Site</button>
             </div>
           </form>
-          <p className="rvr-hint">Demo PIN: 1234 (TODO(review): replace with server-side RBAC auth)</p>
+          {/* TODO(review): replace demo PIN with server-side RBAC auth */}
+          <p className="rvr-hint">Demo PIN: 1234</p>
         </div>
       </div>
     )
@@ -111,9 +116,9 @@ export function AdminPage() {
         {activeTab === 'dispatch' && <AdminDispatchOps />}
         {activeTab === 'payments' && <AdminPaymentsConsole />}
         {activeTab === 'bulk-rates' && <AdminBulkRates />}
-        {activeTab === 'listings' && <AdminListingsForm />}
-        {activeTab === 'reservations' && <AdminReservationsForm />}
-        {activeTab === 'reviews' && <AdminReviewsForm />}
+        {activeTab === 'listings' && <AdminFleet45Listings />}
+        {activeTab === 'reservations' && <AdminFleet45Reservations />}
+        {activeTab === 'reviews' && <AdminFleet45Reviews />}
         {activeTab === 'users' && <AdminUsersTable />}
       </div>
     </AdminLayout>

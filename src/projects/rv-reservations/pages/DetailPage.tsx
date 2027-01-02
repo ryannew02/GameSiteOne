@@ -53,7 +53,7 @@ export function DetailPage() {
         ← Back to 45-Unit Inventory
       </button>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(300px, 1fr)', gap: 24, alignItems: 'start' }}>
+      <div className="rvr-split-detail">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div
             className="rvr-card-media-16x10"
@@ -80,7 +80,7 @@ export function DetailPage() {
                 <span key={feat} className="rvr-tow-badge">{FEATURE_LABELS[feat]}</span>
               ))}
             </div>
-            <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
               <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => navigate('gallery-hub')}>
                 View Adventure Gallery
               </button>

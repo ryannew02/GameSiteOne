@@ -59,7 +59,7 @@ export function LandingPage() {
           <div className="rvr-form-group" style={{ margin: 0 }}>
             <label htmlFor="rvr-hero-tow">Tow Class</label>
             <select id="rvr-hero-tow" value={towClass} onChange={(e) => setTowClass(e.target.value as TowClass | 'all')}>
-              <option value="all">Any Tow Class / Delivery</option>
+              <option value="all">Any Tow Class</option>
               <option value="midsize-suv">Midsize SUV Towable</option>
               <option value="half-ton">Half-Ton Truck</option>
               <option value="three-quarter-ton">3/4-Ton+ Truck</option>
