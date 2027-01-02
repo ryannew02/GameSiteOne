@@ -209,22 +209,22 @@ src/projects/rv-reservations/
 
 ## Phase 6 — Checkout, Square Mock UI, Check-In & Customer Account (`R24`–`R27`)
 
-- [ ] **R24 — Build `components/SquareCardForm.tsx` (sandbox UI scaffold)**
+- [x] **R24 — Build `components/SquareCardForm.tsx` (sandbox UI scaffold)**
   - **Files:** Create `src/projects/rv-reservations/components/SquareCardForm.tsx`.
   - **Must include:** Clearly labeled **Square Web Payments SDK scaffold** (no real card numbers collected/stored in real mode; emits mock payment tokens `'tok_ok'` or `'tok_decline'` for testing!). Displays payment schedule clearly (Down Payment today, Balance due 14 days prior, `$1,000` non-debit credit-card pre-auth 3 days prior, warning for `> 7`-day stays). Mark `// TODO(review): mount real @square/web-sdk card element`.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R25 — Upgrade `BookingPage.tsx` (5-step real-world checkout)**
+- [x] **R25 — Upgrade `BookingPage.tsx` (5-step real-world checkout)**
   - **Files:** Split cleanly into `src/projects/rv-reservations/pages/BookingPage.tsx` and `src/projects/rv-reservations/components/BookingSteps.tsx` (each `<= 190L`).
   - **Must include:** Step 1 Dates/Delivery/Zone + lead-time check + buffer availability; Step 2 Tow-Vehicle & Add-Ons (hitch, 7-pin, mandatory brake controller → auto-suggests `$40` Curt Echo; boondocking warning: no generators!); Step 3 Guest Details & Discounts (repeat/hero request flags); Step 4 Agreement Checkboxes (driver age from `BUSINESS_CONFIG`, non-debit card rule, Oct–Mar winterization notice, dump tank/late fee, no smoking, cancellation tiers); Step 5 `SquareCardForm` + `mockApiClient.payReservation()` creating a real ledger entry and showing confirmation code + receipt breakdown.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R26 — Upgrade `CheckinPage.tsx` (code + email lookup + orientation)**
+- [x] **R26 — Upgrade `CheckinPage.tsx` (code + email lookup + orientation)**
   - **Files:** Edit `src/projects/rv-reservations/pages/CheckinPage.tsx`.
   - **Must include:** Require **both** Reservation Code **and** Guest Email (fixes lookup-by-code-alone privacy flaw!). Show pickup/return window, tow checklist confirmation, placeholder file-upload inputs (marked `TODO(review): signed private bucket upload`) for DL/insurance binder, digital signature name input, and status progression.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R27 — Create `pages/AccountPage.tsx` (guest booking portal)**
+- [x] **R27 — Create `pages/AccountPage.tsx` (guest booking portal)**
   - **Files:** Create `src/projects/rv-reservations/pages/AccountPage.tsx` and wire into `index.tsx`.
   - **Must include:** Shows signed-in guest's **My Bookings** (filtered by email/userId), payment ledger status (down payment paid, 14-day balance due, deposit hold status), cancellation-tier preview calculator (no fake instant card refund), change-request trigger, and repeat-renter discount status banner. Prompt sign-in if logged out.
   - **Verify:** `npm run check:fast`

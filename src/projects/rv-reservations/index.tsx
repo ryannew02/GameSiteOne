@@ -18,6 +18,7 @@ import { FloorPlanPage } from './pages/FloorPlanPage.tsx'
 import { GalleryPage } from './pages/GalleryPage.tsx'
 import { BookingPage } from './pages/BookingPage.tsx'
 import { CheckinPage } from './pages/CheckinPage.tsx'
+import { AccountPage } from './pages/AccountPage.tsx'
 import { AdminPage } from './pages/AdminPage.tsx'
 import './styles.css'
 import './styles-brand.css'
@@ -46,6 +47,7 @@ export default function RvReservationsApp({ subpath, navigate: platformNavigate 
       case 'gallery': return <GalleryPage />
       case 'booking': return <BookingPage />
       case 'checkin': return <CheckinPage />
+      case 'account': return <AccountPage />
       case 'admin':
       case 'admin-listings':
       case 'admin-reservations':
