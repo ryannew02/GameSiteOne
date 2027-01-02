@@ -1,102 +1,94 @@
-// src/projects/rv-reservations/components/AdminForms.tsx — CRUD forms for listings & reservations
+// src/projects/rv-reservations/components/AdminForms.tsx — Reactive Reservations & Reviews admin panels
 
-import { useState } from 'react'
-import { RV_LISTINGS } from '../data.ts'
-import { getReservations, addReservation, updateReservationStatus, getReviews, deleteReview } from '../storage.ts'
+import { useState, useSyncExternalStore } from 'react'
+import { getNightsBetween } from '../dateUtils.ts'
+import {
+  createReservation,
+  getState,
+  removeReview,
+  setReservationStatus,
+  subscribe,
+} from '../store.ts'
 import type { Reservation } from '../types.ts'
 
-interface AdminFormsProps {
-  onNotify: () => void
-}
-
-export function AdminListingsForm(_props: AdminFormsProps) {
-  return (
-    <div className="rvr-admin-table-wrap">
-      <table className="rvr-admin-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Make/Model</th>
-            <th>Price/Day</th>
-            <th>Sleeps</th>
-            <th>Sqft</th>
-            <th>Rating</th>
-          </tr>
-        </thead>
-        <tbody>
-          {RV_LISTINGS.map((rv) => (
-            <tr key={rv.id}>
-              <td><code>{rv.id}</code></td>
-              <td>{rv.name}</td>
-              <td>{rv.make} {rv.model}</td>
-              <td>${rv.pricePerDay}</td>
-              <td>{rv.sleeps}</td>
-              <td>{rv.sqft}</td>
-              <td>{rv.rating} ({rv.reviewCount})</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-export function AdminReservationsForm({ onNotify }: AdminFormsProps) {
+export function AdminReservationsForm() {
+  const { listings, reservations } = useSyncExternalStore(subscribe, getState, getState)
   const [showForm, setShowForm] = useState(false)
-  const reservations = getReservations()
+  const [selectedRvId, setSelectedRvId] = useState('')
+  const [checkIn, setCheckIn] = useState('')
+  const [checkOut, setCheckOut] = useState('')
+  const [error, setError] = useState('')
 
-  const handleStatusChange = (id: string, status: Reservation['status']) => {
-    updateReservationStatus(id, status)
-    onNotify()
-  }
+  const selectedRv = listings.find((rv) => rv.id === selectedRvId)
+  const nights = checkIn && checkOut ? getNightsBetween(checkIn, checkOut) : 0
+  const subtotal = selectedRv && nights > 0 ? selectedRv.pricePerDay * nights : 0
+  const computedTotal = subtotal > 0 ? subtotal + Math.round(subtotal * 0.1) : 0
 
   const handleNewReservation = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const fd = new FormData(e.currentTarget)
-    const newRes: Reservation = {
-      id: `res-${Date.now()}`,
-      rvId: fd.get('rvId') as string,
-      rvName: fd.get('rvName') as string,
-      guestName: fd.get('guestName') as string,
-      guestEmail: fd.get('guestEmail') as string,
-      guestPhone: fd.get('guestPhone') as string,
-      guestCount: Number(fd.get('guestCount')),
-      checkIn: fd.get('checkIn') as string,
-      checkOut: fd.get('checkOut') as string,
-      totalPrice: Number(fd.get('totalPrice')),
-      status: 'pending',
-      createdAt: new Date().toISOString(),
+    if (!selectedRv) {
+      setError('Please select an RV.')
+      return
     }
-    addReservation(newRes)
+    const fd = new FormData(e.currentTarget)
+    const result = createReservation({
+      rvId: selectedRv.id,
+      rvName: selectedRv.name,
+      guestName: String(fd.get('guestName') ?? '').trim(),
+      guestEmail: String(fd.get('guestEmail') ?? '').trim(),
+      guestPhone: String(fd.get('guestPhone') ?? '').trim(),
+      guestCount: Number(fd.get('guestCount')),
+      checkIn,
+      checkOut,
+      totalPrice: computedTotal,
+      status: 'confirmed',
+    })
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+    setError('')
+    setSelectedRvId('')
+    setCheckIn('')
+    setCheckOut('')
     setShowForm(false)
-    onNotify()
   }
 
   return (
     <div>
-      <button className="rvr-btn rvr-btn--primary" onClick={() => setShowForm(!showForm)}>
+      <button type="button" className="rvr-btn rvr-btn--primary" onClick={() => setShowForm(!showForm)}>
         {showForm ? 'Cancel' : '+ New Reservation'}
       </button>
 
       {showForm && (
         <form onSubmit={handleNewReservation} className="rvr-admin-form">
           <div className="rvr-admin-form-grid">
-            <select name="rvId" required>
+            <select
+              name="rvId"
+              value={selectedRvId}
+              onChange={(e) => setSelectedRvId(e.target.value)}
+              required
+            >
               <option value="">Select RV</option>
-              {RV_LISTINGS.map((rv) => (
-                <option key={rv.id} value={rv.id}>{rv.name}</option>
+              {listings.map((rv) => (
+                <option key={rv.id} value={rv.id}>
+                  {rv.name} (${rv.pricePerDay}/day)
+                </option>
               ))}
             </select>
-            <input name="rvName" placeholder="RV Name" required />
+            <input name="guestCount" type="number" placeholder="Guests" min={1} max={selectedRv?.sleeps ?? 12} defaultValue={2} required />
             <input name="guestName" placeholder="Guest Name" required />
             <input name="guestEmail" type="email" placeholder="Email" required />
             <input name="guestPhone" placeholder="Phone" required />
-            <input name="guestCount" type="number" placeholder="Guests" min={1} required />
-            <input name="checkIn" type="date" required />
-            <input name="checkOut" type="date" required />
-            <input name="totalPrice" type="number" placeholder="Total Price" min={0} required />
+            <input name="checkIn" type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} required />
+            <input name="checkOut" type="date" value={checkOut} min={checkIn || undefined} onChange={(e) => setCheckOut(e.target.value)} required />
           </div>
+          {selectedRv && nights > 0 && (
+            <p className="rvr-admin-form-preview">
+              <strong>{selectedRv.name}</strong> · {nights} night{nights === 1 ? '' : 's'} · Total (incl. 10% fee): <strong>${computedTotal}</strong>
+            </p>
+          )}
+          {error && <p className="rvr-error" role="alert">{error}</p>}
           <button type="submit" className="rvr-btn rvr-btn--primary">Create Reservation</button>
         </form>
       )}
@@ -105,16 +97,17 @@ export function AdminReservationsForm({ onNotify }: AdminFormsProps) {
         <table className="rvr-admin-table">
           <thead>
             <tr>
-              <th>Guest</th><th>RV</th><th>Check In</th><th>Check Out</th>
+              <th>Code</th><th>Guest</th><th>RV</th><th>Check In</th><th>Check Out</th>
               <th>Total</th><th>Status</th><th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {reservations.length === 0 && (
-              <tr><td colSpan={7} className="rvr-admin-empty">No reservations yet</td></tr>
+              <tr><td colSpan={8} className="rvr-admin-empty">No reservations yet</td></tr>
             )}
             {reservations.map((r) => (
               <tr key={r.id}>
+                <td><code>{r.id}</code></td>
                 <td>{r.guestName}</td><td>{r.rvName}</td>
                 <td>{r.checkIn}</td><td>{r.checkOut}</td>
                 <td>${r.totalPrice}</td>
@@ -122,8 +115,9 @@ export function AdminReservationsForm({ onNotify }: AdminFormsProps) {
                 <td>
                   <select
                     value={r.status}
-                    onChange={(e) => handleStatusChange(r.id, e.target.value as Reservation['status'])}
+                    onChange={(e) => setReservationStatus(r.id, e.target.value as Reservation['status'])}
                     className="rvr-select rvr-select--sm"
+                    aria-label={`Status for ${r.guestName}`}
                   >
                     <option value="pending">Pending</option>
                     <option value="confirmed">Confirmed</option>
@@ -141,13 +135,8 @@ export function AdminReservationsForm({ onNotify }: AdminFormsProps) {
   )
 }
 
-export function AdminReviewsForm({ onNotify }: AdminFormsProps) {
-  const reviews = getReviews()
-
-  const handleDelete = (id: string) => {
-    deleteReview(id)
-    onNotify()
-  }
+export function AdminReviewsForm() {
+  const { reviews } = useSyncExternalStore(subscribe, getState, getState)
 
   return (
     <div className="rvr-admin-table-wrap">
@@ -160,15 +149,15 @@ export function AdminReviewsForm({ onNotify }: AdminFormsProps) {
         </thead>
         <tbody>
           {reviews.length === 0 && (
-            <tr><td colSpan={6} className="rvr-admin-empty">No reviews yet</td></tr>
+            <tr><td colSpan={6} className="rvr-admin-empty">No user reviews yet</td></tr>
           )}
           {reviews.map((r) => (
             <tr key={r.id}>
-              <td>{r.rvId}</td><td>{r.userName}</td>
+              <td><code>{r.rvId}</code></td><td>{r.userName}</td>
               <td>{'⭐'.repeat(r.rating)}</td><td>{r.comment}</td>
-              <td>{r.createdAt}</td>
+              <td>{r.createdAt.slice(0, 10)}</td>
               <td>
-                <button className="rvr-btn rvr-btn--danger rvr-btn--sm" onClick={() => handleDelete(r.id)}>
+                <button type="button" className="rvr-btn rvr-btn--danger rvr-btn--sm" onClick={() => removeReview(r.id)}>
                   Delete
                 </button>
               </td>

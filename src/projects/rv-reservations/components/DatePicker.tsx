@@ -1,6 +1,6 @@
-// src/projects/rv-reservations/components/DatePicker.tsx — Date range picker
+// src/projects/rv-reservations/components/DatePicker.tsx — Local-timezone safe date range picker
 
-import { useState } from 'react'
+import { formatLocalDate, getNightsBetween, getTodayLocalIso } from '../dateUtils.ts'
 
 interface DatePickerProps {
   value: { checkIn: string; checkOut: string }
@@ -8,52 +8,57 @@ interface DatePickerProps {
   minDate?: string
 }
 
-export function DatePicker({ value, onChange, minDate = new Date().toISOString().split('T')[0] }: DatePickerProps) {
-  const [_focused, setFocused] = useState<'checkIn' | 'checkOut' | null>(null)
-
-  const formatDate = (d: string) => {
-    if (!d) return ''
-    const date = new Date(d)
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-  }
+export function DatePicker({ value, onChange, minDate }: DatePickerProps) {
+  const effectiveMin = minDate ?? getTodayLocalIso()
+  const nights = value.checkIn && value.checkOut ? getNightsBetween(value.checkIn, value.checkOut) : 0
 
   const handleDateSelect = (field: 'checkIn' | 'checkOut', dateStr: string) => {
-    if (field === 'checkOut' && value.checkIn && dateStr <= value.checkIn) return
-    onChange({ ...value, [field]: dateStr })
-    if (field === 'checkIn') setFocused('checkOut')
-    else setFocused(null)
+    if (field === 'checkIn') {
+      // Clear checkOut if the new checkIn moves on or past it so negative nights cannot occur
+      const nextCheckOut = value.checkOut && dateStr && dateStr >= value.checkOut ? '' : value.checkOut
+      onChange({ checkIn: dateStr, checkOut: nextCheckOut })
+      return
+    }
+    if (value.checkIn && dateStr && dateStr <= value.checkIn) {
+      return
+    }
+    onChange({ ...value, checkOut: dateStr })
   }
 
   return (
     <div className="rvr-date-picker">
       <div className="rvr-date-picker__fields">
         <div className="rvr-date-field">
-          <label>Check In</label>
+          <label htmlFor="rvr-checkin-date">Check In</label>
           <input
+            id="rvr-checkin-date"
             type="date"
             value={value.checkIn}
-            min={minDate}
+            min={effectiveMin}
             onChange={(e) => handleDateSelect('checkIn', e.target.value)}
-            onFocus={() => setFocused('checkIn')}
           />
-          {value.checkIn && <span className="rvr-date-preview">{formatDate(value.checkIn)}</span>}
+          {value.checkIn && (
+            <span className="rvr-date-preview">{formatLocalDate(value.checkIn)}</span>
+          )}
         </div>
         <div className="rvr-date-field">
-          <label>Check Out</label>
+          <label htmlFor="rvr-checkout-date">Check Out</label>
           <input
+            id="rvr-checkout-date"
             type="date"
             value={value.checkOut}
-            min={value.checkIn || minDate}
+            min={value.checkIn || effectiveMin}
             onChange={(e) => handleDateSelect('checkOut', e.target.value)}
-            onFocus={() => setFocused('checkOut')}
           />
-          {value.checkOut && <span className="rvr-date-preview">{formatDate(value.checkOut)}</span>}
+          {value.checkOut && (
+            <span className="rvr-date-preview">{formatLocalDate(value.checkOut)}</span>
+          )}
         </div>
       </div>
 
-      {value.checkIn && value.checkOut && (
+      {value.checkIn && value.checkOut && nights > 0 && (
         <div className="rvr-date-nights">
-          {Math.ceil((new Date(value.checkOut).getTime() - new Date(value.checkIn).getTime()) / 86400000)} nights
+          {nights} night{nights === 1 ? '' : 's'}
         </div>
       )}
     </div>

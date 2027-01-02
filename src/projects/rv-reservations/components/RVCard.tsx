@@ -1,6 +1,6 @@
-// src/projects/rv-reservations/components/RVCard.tsx — Listing card
+// src/projects/rv-reservations/components/RVCard.tsx — Semantic listing card with stretched title trigger
 
-import { navigate } from '../store.ts'
+import { getRatingSummary, navigate } from '../store.ts'
 import type { RVListing } from '../types.ts'
 
 interface RVCardProps {
@@ -8,38 +8,46 @@ interface RVCardProps {
 }
 
 export function RVCard({ rv }: RVCardProps) {
-  const handleNavigate = () => {
-    navigate('detail', rv.id)
-  }
+  const { average, totalCount } = getRatingSummary(rv)
 
   return (
-    <button className="rvr-card" onClick={handleNavigate}>
+    <article className="rvr-card">
       <div className="rvr-card-gallery">
         <div
           className="rvr-card-thumb"
           style={{ background: rv.galleryColors[0] }}
-        />
+        >
+          <span className="rvr-card-caption">{rv.condition}</span>
+        </div>
         <span className="rvr-card-badge">{rv.year}</span>
       </div>
 
       <div className="rvr-card-body">
-        <div className="rvr-card-header">
-          <h3 className="rvr-card-title">{rv.name}</h3>
+        <div>
+          <h3 className="rvr-card-title">
+            <button
+              type="button"
+              className="rvr-card-title-btn"
+              onClick={() => navigate('detail', rv.id)}
+            >
+              {rv.name}
+            </button>
+          </h3>
           <span className="rvr-card-make">{rv.make} {rv.model}</span>
         </div>
 
         <div className="rvr-card-specs">
           <span className="rvr-spec">
-            <span className="rvr-spec-icon">🛏️</span>
+            <span aria-hidden="true">🛏️</span>
             {rv.sleeps} sleeps
           </span>
           <span className="rvr-spec">
-            <span className="rvr-spec-icon">📐</span>
+            <span aria-hidden="true">📐</span>
             {rv.sqft} sqft
           </span>
           <span className="rvr-spec">
-            <span className="rvr-spec-icon">⭐</span>
-            {rv.rating}
+            <span aria-hidden="true">⭐</span>
+            {average.toFixed(1)} ({totalCount})
           </span>
         </div>
 
@@ -55,6 +63,6 @@ export function RVCard({ rv }: RVCardProps) {
           </span>
         </div>
       </div>
-    </button>
+    </article>
   )
 }

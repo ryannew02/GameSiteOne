@@ -1,8 +1,14 @@
-// src/projects/rv-reservations/index.tsx — Root component with router
+// src/projects/rv-reservations/index.tsx — Root component integrated with PlatformShell
 
-import { useEffect, useState } from 'react'
-import { listenToHashChanges } from './router.ts'
-import { getState, login as doLogin, logout as doLogout } from './store.ts'
+import { useEffect, useSyncExternalStore } from 'react'
+import type { PlatformProjectProps } from '../../platform/types.ts'
+import {
+  getState,
+  logout,
+  setRouteChangeHandler,
+  subscribe,
+  syncRouteFromSubpath,
+} from './store.ts'
 import { Nav } from './components/Nav.tsx'
 import { LandingPage } from './pages/LandingPage.tsx'
 import { SearchPage } from './pages/SearchPage.tsx'
@@ -13,25 +19,20 @@ import { BookingPage } from './pages/BookingPage.tsx'
 import { CheckinPage } from './pages/CheckinPage.tsx'
 import { AdminPage } from './pages/AdminPage.tsx'
 import './styles.css'
+import './styles-pages.css'
+import './styles-admin.css'
 
-export default function RvReservationsApp() {
-  const [state, setState] = useState(getState)
+export default function RvReservationsApp({ subpath, navigate: platformNavigate }: PlatformProjectProps) {
+  const state = useSyncExternalStore(subscribe, getState, getState)
 
   useEffect(() => {
-    listenToHashChanges()
-    const id = setInterval(() => setState(getState()), 500)
-    return () => clearInterval(id)
-  }, [])
+    setRouteChangeHandler(platformNavigate)
+    return () => setRouteChangeHandler(null)
+  }, [platformNavigate])
 
-  const handleLogin = (user: { id: string; name: string; email: string; password: string; role: 'guest' | 'admin' }) => {
-    doLogin({ ...user, createdAt: new Date().toISOString() })
-    setState(getState())
-  }
-
-  const handleLogout = () => {
-    doLogout()
-    setState(getState())
-  }
+  useEffect(() => {
+    syncRouteFromSubpath(subpath)
+  }, [subpath])
 
   const renderPage = () => {
     switch (state.route) {
@@ -54,10 +55,11 @@ export default function RvReservationsApp() {
   return (
     <div className="proj-rv-reservations">
       <Nav
-        onLogin={handleLogin}
-        onLogout={handleLogout}
+        route={state.route}
+        userName={state.user?.name ?? null}
         isLoggedIn={state.isLoggedIn}
-        isAdmin={state.isAdmin}
+        isAdmin={state.isAdmin || state.adminVerified}
+        onLogout={logout}
       />
       <main className="rvr-main">
         {renderPage()}
@@ -65,4 +67,3 @@ export default function RvReservationsApp() {
     </div>
   )
 }
-

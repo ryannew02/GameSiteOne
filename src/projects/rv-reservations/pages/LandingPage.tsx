@@ -1,12 +1,19 @@
-// src/projects/rv-reservations/pages/LandingPage.tsx — Hero, search, featured listings
+// src/projects/rv-reservations/pages/LandingPage.tsx — Hero, search, featured listings & use-case navigation
 
-import { SearchBar } from '../components/SearchBar.tsx'
+import { useSyncExternalStore } from 'react'
+import { SearchBar, USE_CASES } from '../components/SearchBar.tsx'
 import { RVCard } from '../components/RVCard.tsx'
-import { getAllRVListings } from '../data.ts'
-import { navigate } from '../store.ts'
+import { getState, navigate, setFilters, subscribe } from '../store.ts'
+import type { UseCase } from '../types.ts'
 
 export function LandingPage() {
-  const featured = getAllRVListings().filter((rv) => rv.featured)
+  const { listings } = useSyncExternalStore(subscribe, getState, getState)
+  const featured = listings.filter((rv) => rv.featured)
+
+  const browseUseCase = (id: UseCase) => {
+    setFilters({ useCases: [id], search: '' })
+    navigate('search')
+  }
 
   return (
     <div className="rvr-landing">
@@ -16,14 +23,16 @@ export function LandingPage() {
           Browse, compare, and book premium RVs for your next journey
         </p>
         <div className="rvr-hero-search">
-          <SearchBar />
+          <SearchBar navigateOnSubmit variant="hero" />
         </div>
       </section>
 
       <section className="rvr-section">
         <div className="rvr-section-header">
           <h2>Featured RVs</h2>
-          <button className="rvr-link" onClick={() => navigate('search')}>View All</button>
+          <button type="button" className="rvr-link" onClick={() => navigate('search')}>
+            View All →
+          </button>
         </div>
         <div className="rvr-grid">
           {featured.map((rv) => (
@@ -35,16 +44,14 @@ export function LandingPage() {
       <section className="rvr-section">
         <h2>Browse by Use Case</h2>
         <div className="rvr-usecase-grid">
-          {[
-            { icon: '👨‍👩‍👧‍👦', label: 'Family Trips', desc: 'Spacious RVs for the whole family' },
-            { icon: '🏕️', label: 'Off-Grid', desc: 'Solar-powered adventures' },
-            { icon: '✨', label: 'Luxury', desc: 'Premium comfort on wheels' },
-            { icon: '🐾', label: 'Pet Friendly', desc: 'Bring Fido along' },
-            { icon: '🏠', label: 'Full-Time', desc: 'Live the dream' },
-            { icon: '🚗', label: 'Weekend', desc: 'Quick getaways nearby' },
-          ].map((uc) => (
-            <button key={uc.label} className="rvr-usecase-card">
-              <span className="rvr-usecase-icon">{uc.icon}</span>
+          {USE_CASES.map((uc) => (
+            <button
+              key={uc.id}
+              type="button"
+              className="rvr-usecase-card"
+              onClick={() => browseUseCase(uc.id)}
+            >
+              <span className="rvr-usecase-icon" aria-hidden="true">{uc.icon}</span>
               <strong>{uc.label}</strong>
               <span>{uc.desc}</span>
             </button>
