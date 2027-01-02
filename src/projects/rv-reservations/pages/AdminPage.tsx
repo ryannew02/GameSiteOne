@@ -4,12 +4,18 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { clearAdminVerified, getState, navigate, subscribe, verifyAdmin } from '../store.ts'
 import { verifyAdminPin } from '../storage.ts'
 import { AdminLayout, type AdminTab } from '../components/AdminLayout.tsx'
-import { AdminListingsForm, AdminUsersTable } from '../components/AdminCatalogForms.tsx'
-import { AdminReservationsForm, AdminReviewsForm } from '../components/AdminForms.tsx'
+import { AdminUsersTable } from '../components/AdminCatalogForms.tsx'
+import {
+  AdminFleet45Listings,
+  AdminFleet45Reservations,
+} from '../components/AdminFleet45Tabs.tsx'
+import { AdminFleet45Reviews } from '../components/AdminFleet45Reviews.tsx'
 import { AdminGanttCalendar } from '../components/AdminGanttCalendar.tsx'
 import { AdminDispatchOps } from '../components/AdminDispatchOps.tsx'
+import { AdminInspections } from '../components/AdminInspections.tsx'
 import { AdminPaymentsConsole } from '../components/AdminPaymentsConsole.tsx'
 import { AdminBulkRates } from '../components/AdminBulkRates.tsx'
+import { AdminCmsPanel } from '../components/AdminCmsPanel.tsx'
 import type { KpiReport } from '../services/apiContracts.ts'
 import { getApiClient } from '../services/apiFactory.ts'
 import { formatCents } from '../services/formatters.ts'
@@ -17,10 +23,10 @@ import type { RouteName } from '../types.ts'
 
 function routeToTab(route: RouteName): AdminTab {
   switch (route) {
-    case 'admin-dispatch':
-    case 'admin-maintenance': return 'dispatch'
+    case 'admin-dispatch': return 'dispatch'
+    case 'admin-maintenance': return 'inspections'
     case 'admin-payments': return 'payments'
-    case 'admin-cms': return 'bulk-rates'
+    case 'admin-cms': return 'cms'
     case 'admin-listings': return 'listings'
     case 'admin-reservations': return 'reservations'
     case 'admin-users': return 'users'
@@ -33,7 +39,9 @@ function tabToRoute(tab: AdminTab): RouteName {
   switch (tab) {
     case 'calendar': return 'admin-calendar'
     case 'dispatch': return 'admin-dispatch'
+    case 'inspections': return 'admin-maintenance'
     case 'payments': return 'admin-payments'
+    case 'cms': return 'admin-cms'
     case 'bulk-rates': return 'admin-cms'
     default: return `admin-${tab}` as RouteName
   }
@@ -44,7 +52,8 @@ export function AdminPage() {
   const [pin, setPin] = useState('')
   const [error, setError] = useState('')
   const [kpi, setKpi] = useState<KpiReport | null>(null)
-  const activeTab = routeToTab(route)
+  const [showBulkRates, setShowBulkRates] = useState(false)
+  const activeTab: AdminTab = showBulkRates && route === 'admin-cms' ? 'bulk-rates' : routeToTab(route)
 
   useEffect(() => {
     if (!isAdmin && !adminVerified) return
@@ -84,7 +93,8 @@ export function AdminPage() {
               <button type="button" className="rvr-link" onClick={() => navigate('home')}>← Back to Site</button>
             </div>
           </form>
-          <p className="rvr-hint">Demo PIN: 1234 (TODO(review): replace with server-side RBAC auth)</p>
+          {/* TODO(review): replace demo PIN with server-side RBAC auth */}
+          <p className="rvr-hint">Demo PIN: 1234</p>
         </div>
       </div>
     )
@@ -93,7 +103,10 @@ export function AdminPage() {
   return (
     <AdminLayout
       activeTab={activeTab}
-      onTabChange={(tab) => navigate(tabToRoute(tab))}
+      onTabChange={(tab) => {
+        setShowBulkRates(tab === 'bulk-rates')
+        navigate(tabToRoute(tab))
+      }}
       onLogout={() => { clearAdminVerified(); navigate('home') }}
     >
       {kpi && (
@@ -109,11 +122,13 @@ export function AdminPage() {
       <div className="rvr-admin-section">
         {activeTab === 'calendar' && <AdminGanttCalendar />}
         {activeTab === 'dispatch' && <AdminDispatchOps />}
+        {activeTab === 'inspections' && <AdminInspections />}
         {activeTab === 'payments' && <AdminPaymentsConsole />}
         {activeTab === 'bulk-rates' && <AdminBulkRates />}
-        {activeTab === 'listings' && <AdminListingsForm />}
-        {activeTab === 'reservations' && <AdminReservationsForm />}
-        {activeTab === 'reviews' && <AdminReviewsForm />}
+        {activeTab === 'cms' && <AdminCmsPanel />}
+        {activeTab === 'listings' && <AdminFleet45Listings />}
+        {activeTab === 'reservations' && <AdminFleet45Reservations />}
+        {activeTab === 'reviews' && <AdminFleet45Reviews />}
         {activeTab === 'users' && <AdminUsersTable />}
       </div>
     </AdminLayout>

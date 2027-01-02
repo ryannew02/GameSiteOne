@@ -41,24 +41,24 @@ export function BookingSteps({ step, unit, form, update, onToggleAddon }: StepPr
     return (
       <div className="rvr-ops-panel" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 style={{ margin: 0 }}>Step 1: Dates &amp; Fulfillment</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <div className="rvr-form-group" style={{ margin: 0 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+          <div className="rvr-form-group" style={{ margin: 0, minWidth: 0 }}>
             <label htmlFor="bk-in">Check-In</label>
-            <input id="bk-in" type="date" value={form.checkIn} onChange={(e) => update({ checkIn: e.target.value })} />
+            <input id="bk-in" className="rvr-control" type="date" value={form.checkIn} onChange={(e) => update({ checkIn: e.target.value })} />
           </div>
-          <div className="rvr-form-group" style={{ margin: 0 }}>
+          <div className="rvr-form-group" style={{ margin: 0, minWidth: 0 }}>
             <label htmlFor="bk-out">Check-Out</label>
-            <input id="bk-out" type="date" value={form.checkOut} onChange={(e) => update({ checkOut: e.target.value })} />
+            <input id="bk-out" className="rvr-control" type="date" value={form.checkOut} onChange={(e) => update({ checkOut: e.target.value })} />
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button
             type="button"
             className={form.mode === 'self-tow' ? 'rvr-btn-teal' : 'rvr-btn rvr-btn--ghost'}
             disabled={unit.specs.towClass === 'delivery-only'}
             onClick={() => update({ mode: 'self-tow' })}
           >
-            Self-Tow Pickup ({BUSINESS_CONFIG.baseCity})
+            Self-Tow Pickup
           </button>
           <button
             type="button"
@@ -68,6 +68,9 @@ export function BookingSteps({ step, unit, form, update, onToggleAddon }: StepPr
             Delivery &amp; Setup
           </button>
         </div>
+        <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--rvr-muted)' }}>
+          Base pickup address: {BUSINESS_CONFIG.baseCity} (no customer vehicle storage on site).
+        </p>
         {form.mode === 'delivery' && (
           <div className="rvr-form-group" style={{ margin: 0 }}>
             <label htmlFor="bk-zone">Delivery Zone</label>

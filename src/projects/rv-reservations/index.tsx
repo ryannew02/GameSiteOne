@@ -46,6 +46,10 @@ export default function RvReservationsApp({ subpath, navigate: platformNavigate 
     syncRouteFromSubpath(subpath)
   }, [subpath])
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [state.route, state.rvId])
+
   const renderPage = () => {
     switch (state.route) {
       case 'home': return <LandingPage />

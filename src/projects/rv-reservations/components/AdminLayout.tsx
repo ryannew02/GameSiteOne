@@ -6,8 +6,10 @@ import { navigate } from '../store.ts'
 export type AdminTab =
   | 'calendar'
   | 'dispatch'
+  | 'inspections'
   | 'payments'
   | 'bulk-rates'
+  | 'cms'
   | 'listings'
   | 'reservations'
   | 'users'
@@ -23,8 +25,10 @@ interface AdminLayoutProps {
 const TABS: { id: AdminTab; label: string; icon: string }[] = [
   { id: 'calendar', label: 'Calendar (45)', icon: '🗓️' },
   { id: 'dispatch', label: 'Dispatch & Prep', icon: '🚚' },
+  { id: 'inspections', label: 'Inspections', icon: '📋' },
   { id: 'payments', label: 'Payments', icon: '💳' },
   { id: 'bulk-rates', label: 'Bulk Rates', icon: '📈' },
+  { id: 'cms', label: 'CMS & Inbox', icon: '📝' },
   { id: 'listings', label: 'Listings', icon: '🚐' },
   { id: 'reservations', label: 'Reservations', icon: '📅' },
   { id: 'users', label: 'Users', icon: '👥' },
@@ -36,7 +40,7 @@ export function AdminLayout({ children, activeTab, onTabChange, onLogout }: Admi
     <div className="rvr-admin">
       <aside className="rvr-admin-sidebar">
         <button type="button" className="rvr-admin-brand" onClick={() => navigate('home')}>
-          <span aria-hidden="true">🏕️</span> Coastal Admin
+          <span aria-hidden="true">🏕️</span> RV Ops Admin
         </button>
 
         <nav className="rvr-admin-nav" aria-label="Admin sections">

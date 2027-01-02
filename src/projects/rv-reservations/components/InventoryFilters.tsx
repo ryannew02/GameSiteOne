@@ -42,9 +42,9 @@ export function InventoryFilters({ query, onChange, onReset }: InventoryFiltersP
         alignSelf: 'start',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 style={{ margin: 0, fontSize: '1.05rem' }}>Filter 45-Unit Fleet</h2>
-        <button type="button" className="rvr-link" style={{ fontSize: '0.84rem' }} onClick={onReset}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+        <h2 style={{ margin: 0, fontSize: '1.02rem' }}>Filter Fleet</h2>
+        <button type="button" className="rvr-link" style={{ fontSize: '0.84rem', whiteSpace: 'nowrap' }} onClick={onReset}>
           Reset
         </button>
       </div>

@@ -39,6 +39,20 @@ All 36 scaffold tasks (`R01`–`R36`) across Phases 1–8 have been implemented 
 - `styles-brand.css:3`: Self-host paired display/body fonts after standalone repo extraction (no external CDNs).
 - `pages/LandingPage.tsx:31` & `pages/GalleryHubPage.tsx:46`: Replace CSS gradients with optimized WebP/AVIF CDN photography.
 
-## 3. Verification Status
+- **Pre-Launch Ops, CMS & QA Pass (post-PR #30):**
+  - Synced verified Outdoorsy Pro (`1671820`) specs (lengths, sleeps, model strings) across 8 matched seed units in `data/coastalSeedUnits.ts`.
+  - Applied all desktop (`1280×800`) and mobile (`390×844`) responsive QA fixes (`styles-ops.css`, single-row nav, sticky `QuoteWidget`, zero overflow, scroll-to-top).
+  - Connected `Admin` tabs (`Listings`, `Reservations`, `Reviews`) to the unified 45-unit `mockApiClient` dataset; added `AdminUnitEditor` (add unit + blocked-date manager), `AdminInspections` (pre/post-trip checklists), `AdminCmsPanel` (Inquiries inbox, live FAQ/Blog CRUD), `AdminFleet45Reviews` moderation, reservation status updates, and persisted guest date-change requests (`AccountPage` -> Admin approval queue).
+  - Upgraded `FloorPlanPage` and `GalleryPage` to resolve every unit in `FLEET_45`.
+  - Added `services/mockApiClient.test.ts` (6 integration tests) and `docs/BACKEND_SETUP.md`.
 
-Full `npm run check` (`verify-repo` + `tsc --noEmit` + `eslint src` + `vitest run` + `vite build`) run at Phase 8 completion — see final commit/report output. Note: runtime browser visual inspection across desktop & `390x844` mobile viewports remains part of the Senior Review checklist in `CLINE_TASKS.md`.
+## 3. Deferred Final Steps (Per Owner Priority)
+
+1. **Live Backend & Auth Cutover (`docs/BACKEND_SETUP.md`):** Provision PostgreSQL (`schema.sql`), implement Node/TS API (`API_SPEC.md`), replace demo PIN `1234` with RBAC auth, wire private DL/insurance bucket + photo CDN, and replace placeholder fleet slots `unit-012`–`unit-045` / reviews / blog bodies as assets arrive.
+2. **Square Business Integration (Last):** Mount `@square/web-sdk`, Cards on File, Invoices, HMAC webhooks, 14-day balance & 3-day `$1,000` deposit hold jobs.
+3. **Standalone Repo Extraction (Last):** Extract `src/projects/rv-reservations/` with History API routing / SSR.
+4. **SEO & DNS Cutover (Last, once live):** Apply `docs/REDIRECTS.md`, JSON-LD, `sitemap.xml`, `robots.txt`, and GBP cleanup.
+
+## 4. Verification Status
+
+Full `npm run check` (`verify-repo` + `tsc --noEmit` + `eslint src` + `vitest run` + `vite build`) passed cleanly after the final polish tweaks.

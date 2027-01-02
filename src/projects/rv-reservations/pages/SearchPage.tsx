@@ -68,13 +68,16 @@ export function SearchPage() {
         <div>
           <h1 className="rvr-display-heading" style={{ margin: '0 0 4px' }}>{BUSINESS_CONFIG.brandName} Inventory</h1>
           <p style={{ margin: 0, color: 'var(--rvr-muted)' }}>
-            Showing {result.items.length} of {result.total} matching trailers (Page {result.page} of {result.totalPages})
+            Showing {result.items.length} of {result.total} available trailers
+            {query.status === 'active' ? ` (${BUSINESS_CONFIG.fleetCountTarget} total fleet; maintenance/storage hidden)` : ''}
+            {' '}· Page {result.page} of {result.totalPages}
           </p>
         </div>
 
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9rem' }}>
           <span>Sort:</span>
           <select
+            className="rvr-toolbar-select"
             value={query.sort ?? 'featured'}
             onChange={(e) => patchQuery({ sort: e.target.value as UnitFilterQuery['sort'], page: 1 })}
           >
@@ -95,7 +98,7 @@ export function SearchPage() {
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(230px, 260px) 1fr', gap: 20 }}>
+      <div className="rvr-split-search">
         <InventoryFilters query={query} onChange={patchQuery} onReset={() => setQuery(DEFAULT_QUERY)} />
 
         <div>

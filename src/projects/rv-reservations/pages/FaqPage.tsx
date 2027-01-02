@@ -1,8 +1,9 @@
-// src/projects/rv-reservations/pages/FaqPage.tsx — Searchable categorized FAQ accordion
+// src/projects/rv-reservations/pages/FaqPage.tsx — Searchable categorized FAQ accordion (CMS-backed)
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { BUSINESS_CONFIG } from '../config/businessConfig.ts'
 import { FAQ_SEED } from '../data/contentSeed.ts'
+import { getApiClient } from '../services/apiFactory.ts'
 import { navigate } from '../store.ts'
 import type { CmsFaqItem } from '../typesBooking.ts'
 
@@ -17,17 +18,26 @@ const CATEGORIES: ReadonlyArray<{ id: CmsFaqItem['category'] | 'all'; label: str
 ]
 
 export function FaqPage() {
+  const [faqs, setFaqs] = useState<CmsFaqItem[]>(FAQ_SEED)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<CmsFaqItem['category'] | 'all'>('all')
 
+  useEffect(() => {
+    let active = true
+    void getApiClient().listFaqs().then((list) => {
+      if (active) setFaqs(list)
+    })
+    return () => { active = false }
+  }, [])
+
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase()
-    return FAQ_SEED.filter((item) => {
+    return faqs.filter((item) => {
       if (category !== 'all' && item.category !== category) return false
       if (!term) return true
       return item.question.toLowerCase().includes(term) || item.answer.toLowerCase().includes(term)
     })
-  }, [search, category])
+  }, [faqs, search, category])
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 880, margin: '0 auto' }}>
@@ -39,12 +49,12 @@ export function FaqPage() {
       </div>
 
       <input
+        className="rvr-control"
         type="search"
         aria-label="Search FAQs"
         placeholder="Search e.g. brake controller, Ocala, pets, cancellation..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        style={{ padding: '10px 14px', borderRadius: 8, border: '1px solid var(--rvr-slate-border)' }}
       />
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -76,7 +86,7 @@ export function FaqPage() {
         ${(BUSINESS_CONFIG.fees.brakeControllerCents / 100).toFixed(0)}/trip at checkout.
       </div>
 
-      <div style={{ display: 'flex', gap: 12 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
         <button type="button" className="rvr-btn-teal" onClick={() => navigate('contact')}>Still Have Questions? Contact Us</button>
         <button type="button" className="rvr-btn rvr-btn--ghost" onClick={() => navigate('search')}>Browse Fleet</button>
       </div>

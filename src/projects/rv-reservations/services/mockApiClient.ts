@@ -1,8 +1,7 @@
 // src/projects/rv-reservations/services/mockApiClient.ts — Storage-backed mock RvApiClient
 
-import { BLOG_SEED } from '../data/blogSeed.ts'
 import { ADDON_CATALOG, DELIVERY_ZONES } from '../data/catalogMeta.ts'
-import { FAQ_SEED, REVIEWS_SEED, type SeedReviewItem } from '../data/contentSeed.ts'
+import { REVIEWS_SEED, type SeedReviewItem } from '../data/contentSeed.ts'
 import { getTodayLocalIso } from '../dateUtils.ts'
 import { readScopedJson, writeScopedJson } from '../storage.ts'
 import type { InquiryRecord, PaymentLedgerEntry } from '../typesBooking.ts'
@@ -25,6 +24,24 @@ import {
   toggleMockTask,
   triggerMockDepositHold,
 } from './mockApiAdminOps.ts'
+import {
+  deleteMockBlock,
+  deleteMockBlogPost,
+  deleteMockFaq,
+  deleteMockReview,
+  getMockBlog,
+  getMockFaqs,
+  listMockBlocks,
+  listMockChangeRequests,
+  listMockInquiries,
+  listMockInspections,
+  markMockInquiryHandled,
+  resolveMockChangeRequest,
+  saveMockBlogPost,
+  saveMockFaq,
+  submitMockChangeRequest,
+  updateMockReservationStatus,
+} from './mockApiCmsOps.ts'
 import { mockSquareAdapter } from './paymentAdapter.ts'
 import { calculateQuote } from './pricingEngine.ts'
 
@@ -144,25 +161,39 @@ export const mockApiClient: RvApiClient = {
     return rec
   },
 
+  listInquiries: listMockInquiries,
+  markInquiryHandled: markMockInquiryHandled,
+  submitChangeRequest: submitMockChangeRequest,
+  listChangeRequests: listMockChangeRequests,
+  resolveChangeRequest: resolveMockChangeRequest,
+  deleteReview: deleteMockReview,
   async listReviews(unitSlug) {
     const all = getReviews()
     return unitSlug ? all.filter((r) => r.unitSlug === unitSlug) : all
   },
-  async listBlog() { return [...BLOG_SEED] },
-  async listFaqs() { return [...FAQ_SEED] },
+  async listBlog() { return getMockBlog() },
+  saveBlogPost: saveMockBlogPost,
+  deleteBlogPost: deleteMockBlogPost,
+  async listFaqs() { return getMockFaqs() },
+  saveFaq: saveMockFaq,
+  deleteFaq: deleteMockFaq,
   async listLedger(): Promise<PaymentLedgerEntry[]> { return mockSquareAdapter.getLedger() },
   async listReservations() { return getMockRes() },
+  updateReservationStatus: updateMockReservationStatus,
   async listMaintenanceTasks() { return getMockTasks() },
   toggleMaintenanceTask: toggleMockTask,
   saveUnit: saveMockUnit,
   bulkUpdateRates: bulkUpdateMockRates,
+  listBlocks: listMockBlocks,
   addBlockedDate: addMockBlock,
+  deleteBlock: deleteMockBlock,
   async getAdminCalendar() {
     return { units: getMockUnits(), reservations: getMockRes(), blocks: getMockBlocks(), seasonalRates: getMockRates() }
   },
   getDispatchSchedule: getMockDispatch,
   refundReservation: refundMockRes,
   triggerDepositHold: triggerMockDepositHold,
+  listInspections: listMockInspections,
   saveInspection: saveMockInspection,
   getKpiReport: getMockKpiReport,
 }

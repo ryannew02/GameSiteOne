@@ -74,19 +74,19 @@ export function AdminGanttCalendar() {
           <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => setStartOffsetDays((d) => d - 7)}>← Prev Week</button>
           <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => setStartOffsetDays(0)}>Today</button>
           <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => setStartOffsetDays((d) => d + 7)}>Next Week →</button>
-          <select value={horizon} onChange={(e) => setHorizon(Number(e.target.value) as 14 | 30)}>
+          <select className="rvr-toolbar-select" value={horizon} onChange={(e) => setHorizon(Number(e.target.value) as 14 | 30)}>
             <option value={14}>14 Days</option>
             <option value={30}>30 Days</option>
           </select>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as UnitStatus | 'all')}>
+          <select className="rvr-toolbar-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as UnitStatus | 'all')}>
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
             <option value="maintenance">Maintenance</option>
             <option value="storage">Storage</option>
           </select>
-          <select value={towFilter} onChange={(e) => setTowFilter(e.target.value as TowClass | 'all')}>
+          <select className="rvr-toolbar-select" value={towFilter} onChange={(e) => setTowFilter(e.target.value as TowClass | 'all')}>
             <option value="all">All Tow Classes</option>
             <option value="midsize-suv">Midsize SUV</option>
             <option value="half-ton">Half-Ton</option>

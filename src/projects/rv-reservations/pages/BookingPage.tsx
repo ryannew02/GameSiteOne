@@ -179,8 +179,8 @@ export function BookingPage() {
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.6fr) minmax(260px, 1fr)', gap: 20, alignItems: 'start' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div className="rvr-split-booking">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
         <button type="button" className="rvr-link" style={{ alignSelf: 'flex-start' }} onClick={() => navigate('detail', unit.slug)}>← Back to {unit.nickname}</button>
         <h1 className="rvr-display-heading" style={{ margin: 0 }}>Reserve {unit.nickname} — Step {step} of 5</h1>
         {error && <div className="rvr-alert-err" role="alert">{error}</div>}
@@ -196,7 +196,7 @@ export function BookingPage() {
             onSubmitToken={(tok) => void handlePayment(tok)}
           />
         )}
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
           <button type="button" className="rvr-btn rvr-btn--ghost" disabled={step === 1} onClick={() => setStep((s) => Math.max(1, s - 1))}>← Previous</button>
           {step < 5 && <button type="button" className="rvr-btn-teal" onClick={handleNext}>Next Step →</button>}
         </div>
@@ -205,12 +205,12 @@ export function BookingPage() {
       <aside className="rvr-ops-panel" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.88rem' }}>
         <h3 style={{ margin: '0 0 6px' }}>Quote Summary</h3>
         {quote.lineItems.map((item) => (
-          <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div key={item.id} className="rvr-line-row">
             <span>{item.label}</span>
             <span>{formatCents(item.amountCents)}</span>
           </div>
         ))}
-        <div style={{ borderTop: '1px solid var(--rvr-slate-border)', paddingTop: 8, marginTop: 4, display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+        <div className="rvr-line-row" style={{ borderTop: '1px solid var(--rvr-slate-border)', paddingTop: 8, marginTop: 4, fontWeight: 800 }}>
           <span>Total</span>
           <span>{formatCents(quote.totalCents)}</span>
         </div>
