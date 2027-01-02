@@ -1,171 +1,200 @@
-/* src/projects/rv-reservations/styles-brand.css — Coastal Campers design tokens & brand sections */
+/* src/projects/rv-reservations/styles-brand.css — Warm Florida Pine & Porch Linen design tokens */
 
-/* TODO(review): self-host paired display/body fonts after standalone repo extraction (no external CDNs) */
 .proj-rv-reservations {
-  --rvr-teal-700: #0f766e;
-  --rvr-teal-600: #0d9488;
-  --rvr-teal-50: #f0fdfa;
-  --rvr-navy-900: #0f172a;
-  --rvr-navy-800: #1e293b;
-  --rvr-sand-50: #f8f5ef;
-  --rvr-sand-100: #efe9dc;
-  --rvr-amber-500: #d97706;
-  --rvr-amber-100: #fef3c7;
-  --rvr-slate-border: #d7dee6;
-  --rvr-surface-card: #ffffff;
-  --rvr-ink: #0f172a;
-  --rvr-muted: #475569;
-  --rvr-danger: #b91c1c;
-  --rvr-danger-bg: #fee2e2;
-  --rvr-success: #047857;
-  --rvr-success-bg: #d1fae5;
-  --rvr-font-display: Georgia, 'Times New Roman', serif;
+  /* Palette derived directly from Zephyrhills RV Rentals real photography */
+  --rvr-pine-900: #1b2e20;
+  --rvr-pine-700: #2d4a34;
+  --rvr-pine-600: #3d6346;
+  --rvr-pine-50: #edf3ee;
+  --rvr-pine-border: #c5d6c7;
+  --rvr-bark-900: #231f1a;
+  --rvr-bark-800: #352e27;
+  --rvr-cream-50: #f8f3ea;
+  --rvr-linen-100: #efe6d6;
+  --rvr-ivory: #fffdf9;
+  --rvr-amber-700: #964911;
+  --rvr-amber-600: #b85d19;
+  --rvr-amber-500: #cc7024;
+  --rvr-amber-100: #fdf1e2;
+  --rvr-cedar-border: #ddd2c0;
+  --rvr-earth-muted: #5c5246;
+
+  /* Compatibility aliases consumed across existing pages & admin ops */
+  --rvr-primary: var(--rvr-pine-700);
+  --rvr-primary-hover: var(--rvr-pine-600);
+  --rvr-primary-soft: var(--rvr-pine-50);
+  --rvr-accent: var(--rvr-amber-500);
+  --rvr-teal-700: var(--rvr-pine-700);
+  --rvr-teal-600: var(--rvr-pine-600);
+  --rvr-teal-50: var(--rvr-pine-50);
+  --rvr-navy-900: var(--rvr-bark-900);
+  --rvr-navy-800: var(--rvr-bark-800);
+  --rvr-sand-50: var(--rvr-cream-50);
+  --rvr-sand-100: var(--rvr-linen-100);
+  --rvr-slate-border: var(--rvr-cedar-border);
+  --rvr-surface-card: var(--rvr-ivory);
+  --rvr-bg: var(--rvr-cream-50);
+  --rvr-surface: var(--rvr-ivory);
+  --rvr-surface-subtle: var(--rvr-linen-100);
+  --rvr-border: var(--rvr-cedar-border);
+  --rvr-border-strong: #c9bba5;
+  --rvr-ink: var(--rvr-bark-900);
+  --rvr-muted: var(--rvr-earth-muted);
+  --rvr-danger: #a62c22;
+  --rvr-danger-bg: #fceae7;
+  --rvr-success: #245736;
+  --rvr-success-bg: #e7f2ea;
+
+  --rvr-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
   --rvr-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --rvr-radius-md: 10px;
-  --rvr-radius-lg: 16px;
-  --rvr-shadow-card: 0 4px 18px rgba(15, 23, 42, 0.08);
+  --rvr-radius-md: 12px;
+  --rvr-radius-lg: 20px;
+  --rvr-shadow-card: 0 6px 22px rgba(35, 31, 26, 0.08);
+  --rvr-shadow-warm: 0 14px 36px rgba(35, 31, 26, 0.14);
+
   font-family: var(--rvr-font-body);
   color: var(--rvr-ink);
-  background: var(--rvr-sand-50);
+  background: var(--rvr-cream-50);
+}
+
+.proj-rv-reservations .rvr-nav {
+  background: rgba(255, 253, 249, 0.96);
+  border-bottom: 1px solid var(--rvr-cedar-border);
+}
+
+.proj-rv-reservations .rvr-nav-brand {
+  font-family: var(--rvr-font-display);
+  color: var(--rvr-pine-900);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.proj-rv-reservations .rvr-nav-link {
+  color: var(--rvr-earth-muted);
+  border-radius: 8px;
+}
+
+.proj-rv-reservations .rvr-nav-link:hover {
+  background: var(--rvr-linen-100);
+  color: var(--rvr-bark-900);
+}
+
+.proj-rv-reservations .rvr-nav-link--active {
+  background: var(--rvr-pine-50);
+  color: var(--rvr-pine-900);
+  font-weight: 700;
+}
+
+.proj-rv-reservations .rvr-nav-link--admin {
+  color: var(--rvr-amber-700);
+  font-weight: 600;
 }
 
 .proj-rv-reservations .rvr-display-heading {
   font-family: var(--rvr-font-display);
-  letter-spacing: -0.02em;
-  color: var(--rvr-navy-900);
-}
-
-.proj-rv-reservations .rvr-brand-hero {
-  background: linear-gradient(135deg, var(--rvr-navy-900) 0%, #115e59 62%, var(--rvr-teal-600) 100%);
-  color: #f8fafc;
-  padding: 56px 24px 64px;
-  border-radius: 0 0 var(--rvr-radius-lg) var(--rvr-radius-lg);
-}
-
-.proj-rv-reservations .rvr-brand-hero h1 {
-  font-family: var(--rvr-font-display);
-  font-size: clamp(2rem, 4.5vw, 3.25rem);
-  line-height: 1.1;
-  margin: 0 0 14px;
-  color: #ffffff;
-}
-
-.proj-rv-reservations .rvr-brand-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(248, 245, 239, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #fef3c7;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 5px 12px;
-  border-radius: 999px;
-  margin-bottom: 16px;
-}
-
-.proj-rv-reservations .rvr-quick-search {
-  background: var(--rvr-surface-card);
-  color: var(--rvr-ink);
-  border-radius: var(--rvr-radius-md);
-  padding: 18px;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.2);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-top: 26px;
-  align-items: end;
+  letter-spacing: -0.018em;
+  line-height: 1.15;
+  color: var(--rvr-bark-900);
 }
 
 .proj-rv-reservations .rvr-btn-teal {
-  background: var(--rvr-teal-700);
-  color: #ffffff;
+  background: var(--rvr-pine-700);
+  color: #fffdf9;
   border: none;
-  border-radius: 8px;
-  padding: 11px 18px;
-  font-weight: 700;
+  border-radius: 9px;
+  padding: 10px 18px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
 }
 
-.proj-rv-reservations .rvr-btn-teal:hover {
-  background: var(--rvr-teal-600);
+.proj-rv-reservations .rvr-btn-teal:hover:not(:disabled) {
+  background: var(--rvr-pine-600);
+  transform: translateY(-1px);
 }
 
 .proj-rv-reservations .rvr-btn-amber {
-  background: var(--rvr-amber-500);
-  color: #ffffff;
+  background: var(--rvr-amber-600);
+  color: #fffdf9;
   border: none;
-  border-radius: 8px;
-  padding: 10px 16px;
-  font-weight: 700;
+  border-radius: 9px;
+  padding: 11px 20px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.proj-rv-reservations .rvr-btn-amber:hover:not(:disabled) {
+  background: var(--rvr-amber-700);
+  transform: translateY(-1px);
 }
 
 .proj-rv-reservations .rvr-tow-badge {
   display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 3px 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: var(--rvr-teal-50);
-  color: var(--rvr-teal-700);
-  border: 1px solid #99f6e4;
+  background: var(--rvr-pine-50);
+  color: var(--rvr-pine-700);
+  border: 1px solid var(--rvr-pine-border);
 }
 
 .proj-rv-reservations .rvr-tow-badge.is-delivery {
   background: var(--rvr-amber-100);
-  color: #92400e;
-  border-color: #fde68a;
+  color: var(--rvr-amber-700);
+  border-color: #ebc9a4;
 }
 
 .proj-rv-reservations .rvr-alert-warn {
   background: var(--rvr-amber-100);
-  border: 1px solid #f59e0b;
-  color: #78350f;
-  padding: 10px 14px;
-  border-radius: 8px;
+  border: 1px solid #e2b886;
+  color: #6d360d;
+  padding: 11px 15px;
+  border-radius: 10px;
   font-size: 0.9rem;
 }
 
 .proj-rv-reservations .rvr-alert-err {
   background: var(--rvr-danger-bg);
-  border: 1px solid #ef4444;
+  border: 1px solid #e29d95;
   color: var(--rvr-danger);
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: 11px 15px;
+  border-radius: 10px;
   font-size: 0.9rem;
 }
 
 .proj-rv-reservations .rvr-alert-ok {
   background: var(--rvr-success-bg);
-  border: 1px solid #10b981;
+  border: 1px solid #9fc4aa;
   color: var(--rvr-success);
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: 11px 15px;
+  border-radius: 10px;
   font-size: 0.9rem;
 }
 
 .proj-rv-reservations .rvr-site-footer {
-  background: var(--rvr-navy-900);
-  color: #e2e8f0;
-  padding: 40px 24px 24px;
-  margin-top: 48px;
+  background: var(--rvr-bark-900);
+  color: #ebe3d6;
+  padding: 48px 24px 26px;
+  margin-top: 56px;
+  border-top: 4px solid var(--rvr-amber-600);
 }
 
 .proj-rv-reservations .rvr-footer-grid {
-  max-width: 1200px;
+  max-width: 1180px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 24px;
+  gap: 28px;
 }
 
 .proj-rv-reservations .rvr-footer-link {
-  color: #cbd5e1;
+  color: #d8cebe;
   text-decoration: none;
   background: none;
   border: none;
-  padding: 2px 0;
+  padding: 3px 0;
   font-size: 0.92rem;
   cursor: pointer;
   text-align: left;
@@ -173,16 +202,16 @@
 }
 
 .proj-rv-reservations .rvr-footer-link:hover {
-  color: #5eead4;
+  color: #f3bd82;
 }
 
 .proj-rv-reservations .rvr-footer-bottom {
-  max-width: 1200px;
-  margin: 28px auto 0;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  max-width: 1180px;
+  margin: 30px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 248, 236, 0.14);
   font-size: 0.84rem;
-  color: #94a3b8;
+  color: #b7aa97;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -190,13 +219,21 @@
 }
 
 .proj-rv-reservations .rvr-card-media-16x10 {
+  position: relative;
   aspect-ratio: 16 / 10;
   width: 100%;
-  border-radius: 10px 10px 0 0;
+  overflow: hidden;
   display: flex;
   align-items: flex-end;
-  padding: 12px;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.85rem;
+  background-color: var(--rvr-bark-800);
+}
+
+.proj-rv-reservations .rvr-card-media-16x10 > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
 }

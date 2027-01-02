@@ -67,10 +67,10 @@ export function QuoteWidget({ unit }: { unit: FleetUnit }) {
     <aside
       className="rvr-quote-widget"
       style={{
-        background: '#fff',
-        border: '1px solid var(--rvr-slate-border)',
-        borderRadius: 14,
-        padding: 18,
+        background: 'var(--rvr-ivory)',
+        border: '1px solid var(--rvr-cedar-border)',
+        borderRadius: 16,
+        padding: 20,
         boxShadow: 'var(--rvr-shadow-card)',
         display: 'flex',
         flexDirection: 'column',
@@ -80,7 +80,7 @@ export function QuoteWidget({ unit }: { unit: FleetUnit }) {
       }}
     >
       <div>
-        <strong style={{ fontSize: '1.4rem', color: 'var(--rvr-navy-900)' }}>
+        <strong style={{ fontFamily: 'var(--rvr-font-display)', fontSize: '1.55rem', color: 'var(--rvr-bark-900)' }}>
           {formatCents(unit.baseNightlyRateCents)}
         </strong>
         <span style={{ color: 'var(--rvr-muted)' }}> / night base</span>

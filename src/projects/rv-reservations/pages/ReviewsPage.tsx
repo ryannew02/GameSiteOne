@@ -1,9 +1,10 @@
-// src/projects/rv-reservations/pages/ReviewsPage.tsx — Aggregate ratings, trailer filter & review list
+// src/projects/rv-reservations/pages/ReviewsPage.tsx — Warm campfire-style renter reviews & photo banner
 
 import { useEffect, useState } from 'react'
 import { BUSINESS_CONFIG } from '../config/businessConfig.ts'
 import { COASTAL_SEED_UNITS } from '../data/coastalSeedUnits.ts'
 import type { SeedReviewItem } from '../data/contentSeed.ts'
+import { SITE_PHOTOS } from '../data/photoBank.ts'
 import { getApiClient } from '../services/apiFactory.ts'
 
 export function ReviewsPage() {
@@ -38,27 +39,30 @@ export function ReviewsPage() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 className="rvr-display-heading" style={{ margin: '0 0 4px' }}>Renter Reviews</h1>
-          <p style={{ margin: 0, color: 'var(--rvr-muted)' }}>
-            Average Rating: <strong>{avg} / 5.0</strong> ({reviews.length} displayed · TODO(review): import all 58 verified Wheelbase reviews)
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <section className="rvr-photo-banner">
+        <img src={SITE_PHOTOS.storyNightCamp} alt="Family campsite glowing warmly with string lights after sunset" />
+        <div className="rvr-photo-banner-scrim" aria-hidden="true" />
+        <div className="rvr-photo-banner-body">
+          <p className="rvr-eyebrow" style={{ color: '#f8d8b2' }}>Camper Stories</p>
+          <h1 className="rvr-display-heading" style={{ color: '#fffdf9', margin: '0 0 8px' }}>Renter Reviews</h1>
+          <p style={{ margin: '0 0 14px', color: '#ede5d8' }}>
+            Average Rating: <strong>{avg} / 5.0</strong> ({reviews.length} displayed · additional verified Wheelbase reviews pending import).
           </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <a href={BUSINESS_CONFIG.social.googleReviewsUrl} target="_blank" rel="noreferrer" className="rvr-btn-amber" style={{ textDecoration: 'none' }}>
+              Google Reviews ↗
+            </a>
+            <a href={BUSINESS_CONFIG.social.outdoorsyUrl} target="_blank" rel="noreferrer" className="rvr-btn rvr-btn--ghost" style={{ textDecoration: 'none', background: 'rgba(255,253,249,0.16)', color: '#fffdf9', borderColor: 'rgba(255,253,249,0.45)' }}>
+              Outdoorsy ↗
+            </a>
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <a href={BUSINESS_CONFIG.social.googleReviewsUrl} target="_blank" rel="noreferrer" className="rvr-btn rvr-btn--ghost rvr-btn--sm" style={{ textDecoration: 'none' }}>
-            Google Reviews ↗
-          </a>
-          <a href={BUSINESS_CONFIG.social.outdoorsyUrl} target="_blank" rel="noreferrer" className="rvr-btn rvr-btn--ghost rvr-btn--sm" style={{ textDecoration: 'none' }}>
-            Outdoorsy ↗
-          </a>
-        </div>
-      </div>
+      </section>
 
       <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span>Filter by trailer:</span>
-        <select value={filterSlug} onChange={(e) => setFilterSlug(e.target.value)}>
+        <select className="rvr-toolbar-select" value={filterSlug} onChange={(e) => setFilterSlug(e.target.value)}>
           <option value="">All Trailers</option>
           {COASTAL_SEED_UNITS.map((u) => (
             <option key={u.slug} value={u.slug}>{u.nickname}</option>
@@ -66,23 +70,28 @@ export function ReviewsPage() {
         </select>
       </label>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
-        {reviews.map((r) => (
-          <article key={r.id} className="rvr-ops-panel" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem' }}>
-              <strong style={{ color: '#b45309' }}>{'★'.repeat(r.rating)}</strong>
-              <span className="rvr-tow-badge">{r.source}</span>
-            </div>
-            <p style={{ margin: 0, fontSize: '0.92rem' }}>{r.comment}</p>
-            <span style={{ fontSize: '0.8rem', color: 'var(--rvr-muted)', marginTop: 'auto' }}>
-              — {r.author} · {r.unitSlug} ({r.tripDate})
-            </span>
-          </article>
-        ))}
+      <div className="rvr-photo-trio">
+        {reviews.map((r) => {
+          const unitName = COASTAL_SEED_UNITS.find((u) => u.slug === r.unitSlug)?.nickname ?? r.unitSlug
+          return (
+            <blockquote key={r.id} className="rvr-review-quote" style={{ margin: 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <strong style={{ color: 'var(--rvr-amber-600)' }}>{'★'.repeat(r.rating)}</strong>
+                <span className="rvr-tow-badge" style={{ whiteSpace: 'nowrap' }}>{r.source}</span>
+              </div>
+              <p style={{ margin: 0, fontFamily: 'var(--rvr-font-display)', fontSize: '1.02rem', lineHeight: 1.55 }}>
+                “{r.comment}”
+              </p>
+              <footer style={{ fontSize: '0.82rem', color: 'var(--rvr-muted)', marginTop: 'auto' }}>
+                — <strong>{r.author}</strong> · {unitName} ({r.tripDate})
+              </footer>
+            </blockquote>
+          )
+        })}
       </div>
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="rvr-ops-panel" style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 560 }}>
-        <h2 style={{ margin: 0 }}>Leave a Review (Mock)</h2>
+      <form onSubmit={(e) => void handleSubmit(e)} className="rvr-ops-panel" style={{ background: 'var(--rvr-ivory)', display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 560 }}>
+        <h2 className="rvr-display-heading" style={{ margin: 0 }}>Leave a Review (Mock)</h2>
         <select value={unitSlug} onChange={(e) => setUnitSlug(e.target.value)}>
           {COASTAL_SEED_UNITS.map((u) => <option key={u.slug} value={u.slug}>{u.nickname}</option>)}
         </select>

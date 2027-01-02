@@ -1,4 +1,4 @@
-// src/projects/rv-reservations/pages/GalleryPage.tsx — Per-unit gallery & keyboard lightbox backed by FLEET_45
+// src/projects/rv-reservations/pages/GalleryPage.tsx — Per-unit photo gallery & lightbox backed by FLEET_45
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { FLEET_45 } from '../data/fleet45.ts'
@@ -39,33 +39,43 @@ export function GalleryPage() {
         ← Back to {unit.nickname}
       </button>
 
-      <h1>{unit.nickname} — Gallery</h1>
+      <h1 className="rvr-display-heading">{unit.nickname} — Photo Gallery</h1>
+      <p style={{ margin: '0 0 18px', color: 'var(--rvr-muted)' }}>
+        {unit.year} {unit.make} {unit.model} · Click any photo to expand (Arrow keys &amp; Escape supported).
+      </p>
 
       <div className="rvr-gallery-grid">
         {media.map((item, i) => (
           <button
             key={item.id}
             type="button"
-            className="rvr-gallery-item"
-            style={{ background: item.placeholderGradient ?? 'linear-gradient(135deg, #0f766e, #0f172a)' }}
+            className="rvr-story-card"
+            style={{ padding: 0, cursor: 'pointer', textAlign: 'left' }}
             onClick={() => setSelected(i)}
             aria-label={`Open ${item.caption}`}
           >
-            <span className="rvr-card-caption">{item.caption}</span>
+            <div className="rvr-card-media-16x10" style={{ background: item.placeholderGradient }}>
+              {item.url && <img src={item.url} alt={item.alt} loading="lazy" />}
+              <div className="rvr-media-scrim">
+                <span>{item.caption}</span>
+              </div>
+            </div>
           </button>
         ))}
       </div>
 
       {activeItem && (
         <div className="rvr-modal-overlay" onClick={() => setSelected(null)}>
-          <div className="rvr-modal" role="dialog" aria-modal="true" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
+          <div className="rvr-modal" role="dialog" aria-modal="true" style={{ maxWidth: 780, width: '96vw', paddingTop: 40 }} onClick={(e) => e.stopPropagation()}>
             <button type="button" className="rvr-modal-close" aria-label="Close lightbox" onClick={() => setSelected(null)}>&times;</button>
-            <div
-              className="rvr-card-media-16x10"
-              style={{ background: activeItem.placeholderGradient ?? 'linear-gradient(135deg, #0f766e, #0f172a)', borderRadius: 10, marginBottom: 12 }}
-            >
-              <span>{activeItem.caption}</span>
+            <div style={{ borderRadius: 12, overflow: 'hidden', background: 'var(--rvr-bark-900)', marginBottom: 12, maxHeight: '64vh', display: 'flex', justifyContent: 'center' }}>
+              {activeItem.url ? (
+                <img src={activeItem.url} alt={activeItem.alt} style={{ maxWidth: '100%', maxHeight: '64vh', objectFit: 'contain', display: 'block' }} />
+              ) : (
+                <div className="rvr-card-media-16x10" style={{ background: activeItem.placeholderGradient }} />
+              )}
             </div>
+            <p style={{ margin: '0 0 12px', color: 'var(--rvr-muted)' }}>{activeItem.caption}</p>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
               <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => setSelected((i) => (i === null ? 0 : (i - 1 + count) % count))}>← Prev</button>
               <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => setSelected((i) => (i === null ? 0 : (i + 1) % count))}>Next →</button>

@@ -1,0 +1,181 @@
+/* src/projects/rv-reservations/styles-story.css — Atmospheric hero, story splits & warm cards */
+
+.proj-rv-reservations .rvr-story-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 5vw, 60px);
+}
+
+.proj-rv-reservations .rvr-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--rvr-amber-700);
+  margin: 0 0 8px;
+}
+
+.proj-rv-reservations .rvr-story-hero {
+  position: relative;
+  border-radius: var(--rvr-radius-lg);
+  overflow: hidden;
+  min-height: clamp(460px, 60vh, 580px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(24px, 4vw, 44px);
+  background: var(--rvr-bark-900);
+  box-shadow: var(--rvr-shadow-warm);
+}
+
+.proj-rv-reservations .rvr-story-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 58%;
+}
+
+.proj-rv-reservations .rvr-story-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 19, 14, 0.52) 0%,
+    rgba(24, 19, 14, 0.54) 44%,
+    rgba(24, 19, 14, 0.88) 100%
+  );
+}
+
+.proj-rv-reservations .rvr-story-hero-inner {
+  position: relative;
+  z-index: 2;
+  color: #fffdf9;
+  max-width: 960px;
+}
+
+.proj-rv-reservations .rvr-story-hero h1 {
+  font-family: var(--rvr-font-display);
+  font-size: clamp(2.15rem, 5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.07;
+  margin: 0 0 12px;
+  color: #fffdf9;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.4);
+}
+
+.proj-rv-reservations .rvr-story-hero-lead {
+  max-width: 600px;
+  font-size: clamp(1rem, 1.5vw, 1.14rem);
+  line-height: 1.55;
+  color: #f3ece0;
+  margin: 0 0 18px;
+}
+
+.proj-rv-reservations .rvr-story-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 0.9rem;
+  color: #fbe2c4;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  margin-bottom: 18px;
+}
+
+.proj-rv-reservations .rvr-quick-search {
+  background: rgba(255, 253, 249, 0.97);
+  color: var(--rvr-ink);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 16px 38px rgba(15, 11, 8, 0.34);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr)) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.proj-rv-reservations .rvr-story-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+}
+
+.proj-rv-reservations .rvr-story-photo-frame {
+  position: relative;
+  border-radius: var(--rvr-radius-lg);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  box-shadow: var(--rvr-shadow-card);
+  border: 1px solid var(--rvr-cedar-border);
+}
+
+.proj-rv-reservations .rvr-story-photo-frame > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.proj-rv-reservations .rvr-story-note {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  background: rgba(35, 31, 26, 0.82);
+  color: #fffdf9;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.proj-rv-reservations .rvr-story-band {
+  background: var(--rvr-linen-100);
+  border: 1px solid var(--rvr-cedar-border);
+  border-radius: var(--rvr-radius-lg);
+  padding: clamp(24px, 4vw, 40px);
+}
+
+.proj-rv-reservations .rvr-photo-trio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.proj-rv-reservations .rvr-story-card {
+  background: var(--rvr-ivory);
+  border: 1px solid var(--rvr-cedar-border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--rvr-shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.proj-rv-reservations .rvr-story-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--rvr-shadow-warm);
+}
+
+.proj-rv-reservations .rvr-story-card:hover .rvr-card-media-16x10 > img {
+  transform: scale(1.04);
+}
+
+.proj-rv-reservations .rvr-media-scrim {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 28px 12px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  color: #fffdf9;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: linear-gradient(180deg, transparent 0%, rgba(24, 19, 14, 0.72) 100%);
+}
