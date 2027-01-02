@@ -9,7 +9,7 @@ interface AdminFormsProps {
   onNotify: () => void
 }
 
-export function AdminListingsForm({ onNotify }: AdminFormsProps) {
+export function AdminListingsForm(_props: AdminFormsProps) {
   return (
     <div className="rvr-admin-table-wrap">
       <table className="rvr-admin-table">

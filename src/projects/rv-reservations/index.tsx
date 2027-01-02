@@ -1,7 +1,6 @@
 // src/projects/rv-reservations/index.tsx — Root component with router
 
 import { useEffect, useState } from 'react'
-import type { PlatformProjectProps } from '../../platform/types.ts'
 import { listenToHashChanges } from './router.ts'
 import { getState, login as doLogin, logout as doLogout } from './store.ts'
 import { Nav } from './components/Nav.tsx'
@@ -24,8 +23,8 @@ export default function RvReservationsApp() {
     return () => clearInterval(id)
   }, [])
 
-  const handleLogin = (user: { id: string; name: string; email: string; role: 'guest' | 'admin' }) => {
-    doLogin(user)
+  const handleLogin = (user: { id: string; name: string; email: string; password: string; role: 'guest' | 'admin' }) => {
+    doLogin({ ...user, createdAt: new Date().toISOString() })
     setState(getState())
   }
 

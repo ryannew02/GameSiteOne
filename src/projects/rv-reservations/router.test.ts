@@ -108,7 +108,7 @@ describe('router', () => {
 
       const mockWindow = {
         location: { get hash() { return currentHash } },
-        addEventListener: vi.fn((event: string, handler: () => void) => {
+        addEventListener: vi.fn((_event: string, handler: () => void) => {
           capturedHandler = handler
         }),
         removeEventListener: vi.fn(),

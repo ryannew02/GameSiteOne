@@ -1,11 +1,10 @@
 // src/projects/rv-reservations/components/Nav.tsx — Top navigation bar
 
 import { useState } from 'react'
-import { getState, navigate, logout } from '../store.ts'
-import { buildPath } from '../router.ts'
+import { navigate } from '../store.ts'
 
 interface NavProps {
-  onLogin: () => void
+  onLogin: (user: { id: string; name: string; email: string; password: string; role: 'guest' | 'admin' }) => void
   onLogout: () => void
   isLoggedIn: boolean
   isAdmin: boolean
@@ -61,7 +60,7 @@ function LoginModal({
   onLogin,
 }: {
   onClose: () => void
-  onLogin: (user: { id: string; name: string; email: string; role: 'guest' | 'admin' }) => void
+  onLogin: (user: { id: string; name: string; email: string; password: string; role: 'guest' | 'admin' }) => void
 }) {
   const [isRegister, setIsRegister] = useState(false)
   const [name, setName] = useState('')
@@ -74,6 +73,7 @@ function LoginModal({
       id: `user-${Date.now()}`,
       name: name || 'User',
       email,
+      password,
       role: email.includes('admin') ? 'admin' : 'guest',
     })
     onClose()

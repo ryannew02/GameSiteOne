@@ -20,7 +20,7 @@ export function AdminPage() {
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (verifyAdminPin(pin)) {
-      navigate('admin')
+      navigate('admin');
       (window as unknown as RvrWindow).__rvrAdminVerified = true
     } else {
       setError('Incorrect PIN')

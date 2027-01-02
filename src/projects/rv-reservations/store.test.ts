@@ -8,7 +8,8 @@ vi.mock('./storage.ts', () => ({
 }))
 
 import * as store from './store.ts'
-import type { Reservation, Review, User } from './types.ts'
+import { getAllRVListings } from './data.ts'
+import type { User } from './types.ts'
 
 describe('Store', () => {
   beforeEach(() => {
@@ -126,14 +127,37 @@ describe('Store', () => {
     store.setFilters({ ...store.getState().filters, sortBy: 'price-asc' })
     const result = store.getFilteredRVs()
     for (let i = 0; i < result.length - 1; i++)
-      expect(result[i].pricePerDay <= result[i + 1].pricePerDay).toBe(true)
+      expect(result[i]!.pricePerDay <= result[i + 1]!.pricePerDay).toBe(true)
   })
 
   it('getFilteredRVs sorts by price desc', () => {
     store.setFilters({ ...store.getState().filters, sortBy: 'price-desc' })
     const result = store.getFilteredRVs()
     for (let i = 0; i < result.length - 1; i++)
-      expect(result[i].pricePerDay >= result[i + 1].pricePerDay).toBe(true)
+      expect(result[i]!.pricePerDay >= result[i + 1]!.pricePerDay).toBe(true)
+  })
+
+  it('getFilteredRVs matches search against description', () => {
+    const listings = getAllRVListings()
+    const findWord = (rv: typeof listings[number]) =>
+      rv.description.split(/\s+/).find((w) => {
+        const lower = w.toLowerCase()
+        return lower.length >= 4 &&
+          !rv.name.toLowerCase().includes(lower) &&
+          !rv.make.toLowerCase().includes(lower) &&
+          !rv.model.toLowerCase().includes(lower)
+      })
+    const target = listings.find((rv) => findWord(rv) !== undefined)
+    expect(target).toBeDefined()
+    const word = findWord(target!)!
+    store.setFilters({ search: word, sqftRange: [0, 100000], priceRange: [0, 100000] })
+    const result = store.getFilteredRVs()
+    expect(result.some((rv) => rv.id === target!.id)).toBe(true)
+  })
+
+  it('getFilteredRVs returns empty for non-matching search', () => {
+    store.setFilters({ search: 'zzzqqqxyzzy-not-a-real-term' })
+    expect(store.getFilteredRVs()).toEqual([])
   })
 
   it('getRV returns null when no rvId', () => {

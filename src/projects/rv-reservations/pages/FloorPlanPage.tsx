@@ -12,6 +12,8 @@ export function FloorPlanPage() {
   const activePlan = rv.floorPlans.find((fp) => fp.id === getState().selectedFloorPlan)
     ?? rv.floorPlans[0]
 
+  if (!activePlan) return <div className="rvr-empty">No floor plans available</div>
+
   const handlePlanSelect = (planId: string) => {
     selectFloorPlan(planId)
     setSelectedRoom(null)

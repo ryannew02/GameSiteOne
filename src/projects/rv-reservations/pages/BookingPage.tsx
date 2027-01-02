@@ -1,7 +1,7 @@
 // src/projects/rv-reservations/pages/BookingPage.tsx — 3-step booking wizard
 
 import { useState } from 'react'
-import { getRV, navigate, setBookingStep, getState } from '../store.ts'
+import { getRV, navigate, getState } from '../store.ts'
 import { addReservation } from '../storage.ts'
 import { DatePicker } from '../components/DatePicker.tsx'
 
@@ -30,7 +30,10 @@ export function BookingPage() {
     e.preventDefault()
     const res = {
       id: `res-${Date.now()}`,
-      rvId: rv.id, rvName: rv.name, ...guestInfo,
+      rvId: rv.id, rvName: rv.name,
+      guestName: guestInfo.name,
+      guestEmail: guestInfo.email,
+      guestPhone: guestInfo.phone,
       guestCount: guests, checkIn: dates.checkIn,
       checkOut: dates.checkOut, totalPrice: total,
       status: 'confirmed' as const,

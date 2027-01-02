@@ -1,6 +1,6 @@
 // src/projects/rv-reservations/router.ts — Hash-based router
 
-import { navigate, getState } from './store.ts'
+import { navigate } from './store.ts'
 import type { RouteName } from './types.ts'
 
 const ROUTE_MAP: Record<string, (params: string[]) => RouteName | string | null> = {

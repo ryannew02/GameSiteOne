@@ -1,6 +1,6 @@
 // src/projects/rv-reservations/components/DatePicker.tsx — Date range picker
 
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 
 interface DatePickerProps {
   value: { checkIn: string; checkOut: string }
@@ -9,18 +9,7 @@ interface DatePickerProps {
 }
 
 export function DatePicker({ value, onChange, minDate = new Date().toISOString().split('T')[0] }: DatePickerProps) {
-  const [focused, setFocused] = useState<'checkIn' | 'checkOut' | null>(null)
-
-  const daysInMonth = useMemo(() => {
-    const now = new Date()
-    const year = now.getFullYear()
-    const month = now.getMonth()
-    const days: number[] = []
-    const firstDay = new Date(year, month, 1).getDay()
-    const totalDays = new Date(year, month + 1, 0).getDate()
-    for (let i = 1; i <= totalDays; i++) days.push(i)
-    return { days, firstDay, totalDays, month: now.toLocaleString('default', { month: 'long' }), year }
-  }, [])
+  const [_focused, setFocused] = useState<'checkIn' | 'checkOut' | null>(null)
 
   const formatDate = (d: string) => {
     if (!d) return ''

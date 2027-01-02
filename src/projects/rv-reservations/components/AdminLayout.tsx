@@ -1,9 +1,9 @@
 // src/projects/rv-reservations/components/AdminLayout.tsx — Admin sidebar + content area
 
 import type { ReactNode } from 'react'
-import { navigate, getState } from '../store.ts'
+import { navigate } from '../store.ts'
 
-type AdminTab = 'listings' | 'reservations' | 'users' | 'reviews'
+export type AdminTab = 'listings' | 'reservations' | 'users' | 'reviews'
 
 interface AdminLayoutProps {
   children: ReactNode

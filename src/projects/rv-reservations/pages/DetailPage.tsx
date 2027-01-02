@@ -1,7 +1,7 @@
 // src/projects/rv-reservations/pages/DetailPage.tsx — Full RV detail view
 
 import { AMENITIES } from '../data.ts'
-import { navigate, getRV, selectFloorPlan, getState } from '../store.ts'
+import { navigate, getRV } from '../store.ts'
 import { StarRating } from '../components/StarRating.tsx'
 import { getReviewsByRV } from '../storage.ts'
 

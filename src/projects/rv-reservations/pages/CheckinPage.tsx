@@ -1,7 +1,6 @@
 // src/projects/rv-reservations/pages/CheckinPage.tsx — Reservation lookup + check-in
 
 import { useState } from 'react'
-import { navigate } from '../store.ts'
 import { getReservations, updateReservationStatus } from '../storage.ts'
 
 export function CheckinPage() {

@@ -1,7 +1,6 @@
 // src/projects/rv-reservations/components/RVCard.tsx — Listing card
 
 import { navigate } from '../store.ts'
-import { buildPath } from '../router.ts'
 import type { RVListing } from '../types.ts'
 
 interface RVCardProps {

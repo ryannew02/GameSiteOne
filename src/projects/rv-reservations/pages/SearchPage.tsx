@@ -1,6 +1,6 @@
 // src/projects/rv-reservations/pages/SearchPage.tsx — Filters + results grid
 
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { SearchBar } from '../components/SearchBar.tsx'
 import { RVCard } from '../components/RVCard.tsx'
 import { getFilteredRVs, getState, setFilters } from '../store.ts'

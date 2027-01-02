@@ -18,12 +18,11 @@ interface SearchBarProps {
 }
 
 export function SearchBar({ compact = false }: SearchBarProps) {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(getState().filters.search)
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     setSearchQuery(query)
-    setFilters({ search: query })
   }
 
   const toggleUseCase = (uc: UseCase) => {

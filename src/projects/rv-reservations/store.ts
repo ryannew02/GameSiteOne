@@ -2,7 +2,7 @@
 
 import type { FilterState, Reservation, Review, RouteName, User } from './types.ts'
 import { getAllRVListings, getRVById } from './data.ts'
-import { getReservations, getUsers, getReviews, getUserByEmail } from './storage.ts'
+import { getReservations, getReviews } from './storage.ts'
 
 type Listener = () => void
 
@@ -125,13 +125,14 @@ export function getFilteredRVs() {
   const listings = getAllRVListings()
   const { search, useCases, sleeps, sqftRange, priceRange, amenities, sortBy } = state.filters
 
-  let result = listings.filter((rv) => {
+  const result = listings.filter((rv) => {
     if (search) {
       const q = search.toLowerCase()
       if (
         !rv.name.toLowerCase().includes(q) &&
         !rv.make.toLowerCase().includes(q) &&
-        !rv.model.toLowerCase().includes(q)
+        !rv.model.toLowerCase().includes(q) &&
+        !rv.description.toLowerCase().includes(q)
       ) return false
     }
     if (useCases.length > 0 && !useCases.some((uc) => rv.useCases.includes(uc))) return false
