@@ -6,8 +6,10 @@ import { navigate } from '../store.ts'
 export type AdminTab =
   | 'calendar'
   | 'dispatch'
+  | 'inspections'
   | 'payments'
   | 'bulk-rates'
+  | 'cms'
   | 'listings'
   | 'reservations'
   | 'users'
@@ -23,8 +25,10 @@ interface AdminLayoutProps {
 const TABS: { id: AdminTab; label: string; icon: string }[] = [
   { id: 'calendar', label: 'Calendar (45)', icon: '🗓️' },
   { id: 'dispatch', label: 'Dispatch & Prep', icon: '🚚' },
+  { id: 'inspections', label: 'Inspections', icon: '📋' },
   { id: 'payments', label: 'Payments', icon: '💳' },
   { id: 'bulk-rates', label: 'Bulk Rates', icon: '📈' },
+  { id: 'cms', label: 'CMS & Inbox', icon: '📝' },
   { id: 'listings', label: 'Listings', icon: '🚐' },
   { id: 'reservations', label: 'Reservations', icon: '📅' },
   { id: 'users', label: 'Users', icon: '👥' },

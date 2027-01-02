@@ -81,8 +81,11 @@ export function DetailPage() {
               ))}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
-              <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => navigate('gallery-hub')}>
-                View Adventure Gallery
+              <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => navigate('floorplan', unit.slug)}>
+                View Floor Plan
+              </button>
+              <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => navigate('gallery', unit.slug)}>
+                Unit Photos
               </button>
               <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => navigate('faq')}>
                 Towing &amp; Brake Guide
