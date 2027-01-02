@@ -16,14 +16,8 @@ All 36 scaffold tasks (`R01`–`R36`) across Phases 1–8 have been implemented 
 ## 2. Outstanding `TODO(review)` Markers for Owner Confirmation & Live Cutover
 
 ### Business Policies & NAP (`config/businessConfig.ts`)
-- Line 87: Confirm canonical phone (`813-713-4508` vs `813-538-4298`).
-- Line 91: Confirm canonical email (`jamesbailey4@me.com` vs `coastalcampersfl@gmail.com`).
-- Line 93: Confirm canonical base city (`Zephyrhills` vs `Thonotosassa`; no customer vehicle storage).
-- Line 110: Confirm minimum driver age (Wheelbase `21+` vs Terms PDF `25+`).
-- Line 114: Confirm service fee model (flat `$25` Terms PDF vs percentage).
-- Line 147: Confirm down-payment percentage and FL county discretionary surtax.
-- Line 174: Confirm exact annual holiday & special-event blackout dates.
-- Line 206: Replace placeholder Facebook, Instagram, Google Reviews, and Outdoorsy URLs with live URLs.
+- **Confirmed by owner:** Brand name `Zephyrhills RV Rentals`, phone `(813) 713-4508`, email `brandon_meier@aol.com`, address `5747 Dogwood Street, Zephyrhills, FL 33542`, hours `Mon–Fri 8:00 AM–6:30 PM · Sat 8:00 AM–5:00 PM · Sun Closed`, driver age `25+`, flat `$25` service fee, `25%` down payment, `7.5%` placeholder FL tax, Facebook URL (`100068467436684`), and Outdoorsy Pro URL (`1671820`).
+- Still pending: Confirm exact annual holiday & special-event blackout dates, county discretionary surtax, and verified Instagram / Google Reviews short URLs.
 
 ### Pricing, Payments & Backend Cutover
 - `services/pricingEngine.ts:124`: Verify Florida sales tax + Pasco/Hillsborough tourist development tax rate.

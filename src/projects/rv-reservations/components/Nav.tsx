@@ -36,7 +36,7 @@ export function Nav({ route, userName, onLogout, isLoggedIn, isAdmin }: NavProps
 
   return (
     <>
-      <nav className="rvr-nav" aria-label="Coastal Campers Navigation">
+      <nav className="rvr-nav" aria-label={`${BUSINESS_CONFIG.brandName} Navigation`}>
         <button type="button" className="rvr-nav-brand" style={{ color: 'var(--rvr-teal-700)' }} onClick={() => go('home')}>
           <span aria-hidden="true">🏕️</span>
           <span>{BUSINESS_CONFIG.brandName}</span>

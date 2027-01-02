@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { CompareDrawer } from '../components/CompareDrawer.tsx'
 import { InventoryFilters } from '../components/InventoryFilters.tsx'
 import { UnitCard45 } from '../components/UnitCard45.tsx'
+import { BUSINESS_CONFIG } from '../config/businessConfig.ts'
 import { getNightsBetween } from '../dateUtils.ts'
 import { getApiClient } from '../services/apiFactory.ts'
 import { consumePendingInventoryFilter } from '../services/inventoryNavState.ts'
@@ -65,7 +66,7 @@ export function SearchPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
         <div>
-          <h1 className="rvr-display-heading" style={{ margin: '0 0 4px' }}>Coastal Campers Inventory</h1>
+          <h1 className="rvr-display-heading" style={{ margin: '0 0 4px' }}>{BUSINESS_CONFIG.brandName} Inventory</h1>
           <p style={{ margin: 0, color: 'var(--rvr-muted)' }}>
             Showing {result.items.length} of {result.total} matching trailers (Page {result.page} of {result.totalPages})
           </p>

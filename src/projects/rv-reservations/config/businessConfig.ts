@@ -82,16 +82,13 @@ export interface BusinessConfig {
 }
 
 export const BUSINESS_CONFIG: BusinessConfig = {
-  brandName: 'Coastal Campers',
+  brandName: 'Zephyrhills RV Rentals',
   tagline: 'Clean, family-ready travel trailers across Tampa Bay & Central Florida',
-  // TODO(review): confirm canonical value with owner (813-713-4508 vs 813-538-4298)
-  canonicalPhone: '(813) 538-4298',
-  canonicalPhoneHref: 'tel:+18135384298',
-  secondaryPhone: '(813) 713-4508',
-  // TODO(review): confirm canonical value with owner (jamesbailey4@me.com vs coastalcampersfl@gmail.com)
-  canonicalEmail: 'coastalcampersfl@gmail.com',
-  // TODO(review): confirm canonical value with owner (Zephyrhills vs Thonotosassa; no customer vehicle storage)
-  baseCity: 'Zephyrhills, FL',
+  canonicalPhone: '(813) 713-4508',
+  canonicalPhoneHref: 'tel:+18137134508',
+  secondaryPhone: '(813) 538-4298',
+  canonicalEmail: 'brandon_meier@aol.com',
+  baseCity: '5747 Dogwood Street, Zephyrhills, FL 33542',
   serviceAreaSummary: 'Serving Zephyrhills, Tampa, St. Petersburg, Sarasota & Ocala / WEC',
   serviceAreas: [
     'Zephyrhills',
@@ -101,17 +98,15 @@ export const BUSINESS_CONFIG: BusinessConfig = {
     'Ocala',
     'World Equestrian Center (Ocala)',
   ],
-  pickupHours: 'Daily by appointment · 10:00 AM – 1:30 PM EST',
+  pickupHours: 'Mon–Fri 8:00 AM–6:30 PM · Sat 8:00 AM–5:00 PM · Sun Closed',
   returnWindows: {
     pickup: '10:00 AM – 1:30 PM EST',
     selfTowReturn: '9:00 AM – 12:00 PM EST',
     deliveryReturn: '8:00 AM – 10:00 AM EST',
   },
-  // TODO(review): confirm canonical value with owner (Wheelbase checkout says 21+, Terms PDF says 25+)
   minDriverAge: 25,
   fleetCountTarget: 45,
   fees: {
-    // TODO(review): confirm canonical value with owner (flat $25 Terms PDF vs percentage service fee)
     serviceFeeCents: 2500,
     linensCents: 6000,
     brakeControllerCents: 4000,
@@ -144,8 +139,8 @@ export const BUSINESS_CONFIG: BusinessConfig = {
     ocalaFreeDeliveryMinNights: 14,
   },
   pricing: {
-    // TODO(review): confirm deposit/down-payment percentage and FL county discretionary surtax
     downPaymentPct: 25,
+    // Placeholder FL sales tax + county discretionary surtax; confirm final rate before live billing
     taxRateBps: 750,
   },
   cancellationTiers: [
@@ -203,11 +198,11 @@ export const BUSINESS_CONFIG: BusinessConfig = {
     },
   ],
   social: {
-    // TODO(review): replace with verified live Coastal Campers profile URLs
-    facebookUrl: 'https://www.facebook.com/',
+    facebookUrl: 'https://www.facebook.com/p/Zephyrhills-RV-Rentals-100068467436684/',
+    // TODO(review): replace Instagram and Google Reviews URLs with verified live profile/short links
     instagramUrl: 'https://www.instagram.com/',
     googleReviewsUrl: 'https://www.google.com/maps',
-    outdoorsyUrl: 'https://www.outdoorsy.com/',
+    outdoorsyUrl: 'https://www.outdoorsy.com/pro/1671820',
   },
   paymentProvider: 'square-sandbox-mock',
 }

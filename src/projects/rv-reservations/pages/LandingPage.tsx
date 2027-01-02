@@ -71,7 +71,7 @@ export function LandingPage() {
       </section>
 
       <section aria-labelledby="rvr-why-title">
-        <h2 id="rvr-why-title" className="rvr-display-heading" style={{ marginBottom: 14 }}>Why Rent With Coastal Campers</h2>
+        <h2 id="rvr-why-title" className="rvr-display-heading" style={{ marginBottom: 14 }}>Why Rent With {BUSINESS_CONFIG.brandName}</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
           {[
             { icon: '🧼', title: 'Sanitized Gear Included', body: 'Hoses, surge protector, leveling blocks, camp chairs & basic kitchenware included.' },

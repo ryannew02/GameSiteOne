@@ -1,6 +1,7 @@
 // src/projects/rv-reservations/pages/BlogPage.tsx — Blog index & single post reader (/blog/:slug)
 
 import { useSyncExternalStore } from 'react'
+import { BUSINESS_CONFIG } from '../config/businessConfig.ts'
 import { BLOG_SEED } from '../data/blogSeed.ts'
 import { getState, navigate, subscribe } from '../store.ts'
 
@@ -33,7 +34,7 @@ export function BlogPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div>
-        <h1 className="rvr-display-heading" style={{ margin: '0 0 6px' }}>Coastal Campers Blog &amp; Guides</h1>
+        <h1 className="rvr-display-heading" style={{ margin: '0 0 6px' }}>{BUSINESS_CONFIG.brandName} Blog &amp; Guides</h1>
         <p style={{ margin: 0, color: 'var(--rvr-muted)' }}>
           10 clean-slug guides covering Ocala WEC, towing checklists, Florida state parks, and snowbird tips.
         </p>

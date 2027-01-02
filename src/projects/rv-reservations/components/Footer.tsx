@@ -5,7 +5,7 @@ import { navigate } from '../store.ts'
 
 export function Footer() {
   return (
-    <footer className="rvr-site-footer" aria-label="Coastal Campers Footer">
+    <footer className="rvr-site-footer" aria-label={`${BUSINESS_CONFIG.brandName} Footer`}>
       <div className="rvr-footer-grid">
         <div>
           <h3 style={{ margin: '0 0 8px', color: '#fff' }}>{BUSINESS_CONFIG.brandName}</h3>
