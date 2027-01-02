@@ -10,6 +10,7 @@ import {
   syncRouteFromSubpath,
 } from './store.ts'
 import { Nav } from './components/Nav.tsx'
+import { Footer } from './components/Footer.tsx'
 import { LandingPage } from './pages/LandingPage.tsx'
 import { SearchPage } from './pages/SearchPage.tsx'
 import { DetailPage } from './pages/DetailPage.tsx'
@@ -19,8 +20,10 @@ import { BookingPage } from './pages/BookingPage.tsx'
 import { CheckinPage } from './pages/CheckinPage.tsx'
 import { AdminPage } from './pages/AdminPage.tsx'
 import './styles.css'
+import './styles-brand.css'
 import './styles-pages.css'
 import './styles-admin.css'
+import './styles-ops.css'
 
 export default function RvReservationsApp({ subpath, navigate: platformNavigate }: PlatformProjectProps) {
   const state = useSyncExternalStore(subscribe, getState, getState)
@@ -47,7 +50,12 @@ export default function RvReservationsApp({ subpath, navigate: platformNavigate 
       case 'admin-listings':
       case 'admin-reservations':
       case 'admin-users':
-      case 'admin-reviews': return <AdminPage />
+      case 'admin-reviews':
+      case 'admin-calendar':
+      case 'admin-dispatch':
+      case 'admin-maintenance':
+      case 'admin-payments':
+      case 'admin-cms': return <AdminPage />
       default: return <LandingPage />
     }
   }
@@ -64,6 +72,7 @@ export default function RvReservationsApp({ subpath, navigate: platformNavigate 
       <main className="rvr-main">
         {renderPage()}
       </main>
+      <Footer />
     </div>
   )
 }

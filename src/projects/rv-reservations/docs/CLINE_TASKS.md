@@ -175,32 +175,32 @@ src/projects/rv-reservations/
 
 ## Phase 5 — Visual Polish, 45-Unit Discovery & Comparison UI (`R18`–`R23`)
 
-- [ ] **R18 — Expand `router.ts` & `router.test.ts` with all new site routes**
+- [x] **R18 — Expand `router.ts` & `router.test.ts` with all new site routes**
   - **Files:** Edit `src/projects/rv-reservations/router.ts` and `src/projects/rv-reservations/router.test.ts`.
   - **Must include:** Support routes: `faq`, `camping-tips`, `gallery-hub`, `blog`, `blog-post` (with slug), `reviews`, `about`, `contact`, `terms`, `privacy`, `account`, plus new admin routes (`admin-calendar`, `admin-dispatch`, `admin-maintenance`, `admin-payments`, `admin-cms`). Keep existing routes passing and add unit tests for every new route.
   - **Verify:** `npx vitest run src/projects/rv-reservations/router.test.ts` then `npm run check:fast`
 
-- [ ] **R19 — Upgrade `Nav.tsx` & add `Footer.tsx` (Coastal Campers chrome)**
+- [x] **R19 — Upgrade `Nav.tsx` & add `Footer.tsx` (Coastal Campers chrome)**
   - **Files:** Edit `src/projects/rv-reservations/components/Nav.tsx`; create `src/projects/rv-reservations/components/Footer.tsx`; wire `Footer` in `index.tsx` and update `styles.css`.
   - **Must include:** Clean top nav (`Home`, `Inventory`, `Camping Tips`, `FAQ`, `Reviews`, `Contact`, `Check In`, `Admin`), mobile-friendly menu toggle, click-to-call phone link sourced from `BUSINESS_CONFIG`. Footer with single canonical phone/email, service areas (Tampa / St. Pete / Sarasota / Ocala WEC), social links, `Terms & Conditions`, `Privacy Policy`, and copyright. Remove cluttered floating badges.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R20 — Rebuild `LandingPage.tsx` (hero, quick date/tow bar, spotlights)**
+- [x] **R20 — Rebuild `LandingPage.tsx` (hero, quick date/tow bar, spotlights)**
   - **Files:** Edit `src/projects/rv-reservations/pages/LandingPage.tsx` and add compact CSS in `styles-brand.css` (keep `<= 220L`).
   - **Must include:** Full-width Coastal Campers hero section (with `TODO(review)` slot for real hero RV photo), date + guest + tow-class quick search pushing to Inventory, *"Featured Coastal Fleet"* (showing real seed trailers), *"Luxury Collection"* spotlight (replacing the awkward nav dropdown entry!), *"Why Rent With Us"* strip (Sanitized Gear Included, Dog Friendly, Ocala/WEC Delivery, Hero Discounts), and CTA banner to `/contact`.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R21 — Upgrade `UnitCard45.tsx` & `CompareDrawer.tsx`**
+- [x] **R21 — Upgrade `UnitCard45.tsx` & `CompareDrawer.tsx`**
   - **Files:** Create `src/projects/rv-reservations/components/UnitCard45.tsx` and `src/projects/rv-reservations/components/CompareDrawer.tsx`.
   - **Must include:** `UnitCard45` shows `aspect-ratio: 16 / 10` image slot (zero layout shift), nickname + year/make/model, tow-class badge (`Midsize SUV Towable`, `Half-Ton Truck`, `Delivery Only`), sleeps/length/weight specs, nightly rate + optional selected-dates trip total, and *"Compare"* checkbox (max 3 units). `CompareDrawer` shows a sticky bottom bar + modal table comparing price, length, dry/GVWR weight, hitch weight, sleeps, tow class, slide-outs, and features side by side.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R22 — Upgrade `SearchPage.tsx` for 45-unit filtering & pagination**
+- [x] **R22 — Upgrade `SearchPage.tsx` for 45-unit filtering & pagination**
   - **Files:** Edit `src/projects/rv-reservations/pages/SearchPage.tsx` (or split sidebar into `components/InventoryFilters.tsx` to stay `<= 180L`).
   - **Must include:** Wire `mockApiClient.listUnits()` with live dates availability check, Tow Class filter, Feature checkboxes (`Bunkhouse`, `Outdoor Kitchen`, `Slide-Out`, `Off-Road`, `Hybrid`, `Pet Friendly`), Delivery-Only toggle, Sleeps, Price/Night, Length, Sort, active-filter pill summary, and **pagination controls** (`12` per page across 45 units) + `CompareDrawer`.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R23 — Upgrade `DetailPage.tsx` with tow specs & inline Quote Widget**
+- [x] **R23 — Upgrade `DetailPage.tsx` with tow specs & inline Quote Widget**
   - **Files:** Create `src/projects/rv-reservations/components/QuoteWidget.tsx`; update `src/projects/rv-reservations/pages/DetailPage.tsx`.
   - **Must include:** Full trailer spec table (Length, Dry Weight, GVWR, Hitch Weight, Tank Capacities, Slide-Outs, Tow Class), feature badges, included-gear checklist, interactive `QuoteWidget` (dates, Self-Tow vs Delivery + zone selector, add-ons checkboxes, live `calculateQuote()` breakdown, Square deposit notice, and *"Continue to Booking"* button).
   - **Verify:** `npm run check:fast`

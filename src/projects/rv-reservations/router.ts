@@ -22,23 +22,52 @@ function extractSegments(input: string): string[] {
   const clean = input.replace(/^#/, '').replace(/^\/+/, '').replace(/\/+$/, '')
   if (!clean) return []
   const raw = clean.split('/').filter(Boolean)
-  // Strip PlatformShell prefix when a full hash like #/apps/rv-reservations/search is passed
-  if (raw[0] === 'apps' && raw[1] === 'rv-reservations') {
-    return raw.slice(2)
-  }
+  if (raw[0] === 'apps' && raw[1] === 'rv-reservations') return raw.slice(2)
   return raw
 }
 
-export function parseHash(hash: string): ParsedRoute {
-  const parts = extractSegments(hash)
-  const [first, second, third, fourth] = parts
+const SINGLE_ROUTES: Readonly<Record<string, RouteName>> = {
+  search: 'search',
+  inventory: 'search',
+  checkin: 'checkin',
+  faq: 'faq',
+  'camping-tips': 'camping-tips',
+  gallery: 'gallery-hub',
+  blog: 'blog',
+  reviews: 'reviews',
+  about: 'about',
+  contact: 'contact',
+  terms: 'terms',
+  privacy: 'privacy',
+  account: 'account',
+}
 
+const ADMIN_SUBROUTES: Readonly<Record<string, RouteName>> = {
+  listings: 'admin-listings',
+  reservations: 'admin-reservations',
+  users: 'admin-users',
+  reviews: 'admin-reviews',
+  calendar: 'admin-calendar',
+  dispatch: 'admin-dispatch',
+  maintenance: 'admin-maintenance',
+  payments: 'admin-payments',
+  cms: 'admin-cms',
+}
+
+export function parseHash(hash: string): ParsedRoute {
+  const [first, second, third, fourth] = extractSegments(hash)
   if (!first) return { route: 'home', rvId: null }
 
-  if (first === 'search' && !second) return { route: 'search', rvId: null }
-  if (first === 'checkin' && !second) return { route: 'checkin', rvId: null }
+  if (!second && first in SINGLE_ROUTES) {
+    const matched = SINGLE_ROUTES[first]
+    return matched ? { route: matched, rvId: null } : { route: 'home', rvId: null }
+  }
 
-  if (first === 'rv' && second) {
+  if (first === 'blog' && second && !third) {
+    return { route: 'blog-post', rvId: safeDecode(second) }
+  }
+
+  if ((first === 'rv' || first === 'trailers') && second) {
     const id = safeDecode(second)
     if (!third) return { route: 'detail', rvId: id }
     if (third === 'floorplan' && !fourth) return { route: 'floorplan', rvId: id }
@@ -52,10 +81,10 @@ export function parseHash(hash: string): ParsedRoute {
 
   if (first === 'admin') {
     if (!second) return { route: 'admin', rvId: null }
-    if (second === 'listings' && !third) return { route: 'admin-listings', rvId: null }
-    if (second === 'reservations' && !third) return { route: 'admin-reservations', rvId: null }
-    if (second === 'users' && !third) return { route: 'admin-users', rvId: null }
-    if (second === 'reviews' && !third) return { route: 'admin-reviews', rvId: null }
+    if (!third && second in ADMIN_SUBROUTES) {
+      const matched = ADMIN_SUBROUTES[second]
+      return matched ? { route: matched, rvId: null } : { route: 'home', rvId: null }
+    }
     return { route: 'home', rvId: null }
   }
 
@@ -71,11 +100,27 @@ export function buildPath(route: RouteName, rvId?: string): string {
     case 'gallery': return rvId ? `/rv/${encodeURIComponent(rvId)}/gallery` : '/search'
     case 'booking': return rvId ? `/book/${encodeURIComponent(rvId)}` : '/search'
     case 'checkin': return '/checkin'
+    case 'faq': return '/faq'
+    case 'camping-tips': return '/camping-tips'
+    case 'gallery-hub': return '/gallery'
+    case 'blog': return '/blog'
+    case 'blog-post': return rvId ? `/blog/${encodeURIComponent(rvId)}` : '/blog'
+    case 'reviews': return '/reviews'
+    case 'about': return '/about'
+    case 'contact': return '/contact'
+    case 'terms': return '/terms'
+    case 'privacy': return '/privacy'
+    case 'account': return '/account'
     case 'admin': return '/admin'
     case 'admin-listings': return '/admin/listings'
     case 'admin-reservations': return '/admin/reservations'
     case 'admin-users': return '/admin/users'
     case 'admin-reviews': return '/admin/reviews'
+    case 'admin-calendar': return '/admin/calendar'
+    case 'admin-dispatch': return '/admin/dispatch'
+    case 'admin-maintenance': return '/admin/maintenance'
+    case 'admin-payments': return '/admin/payments'
+    case 'admin-cms': return '/admin/cms'
     default: return '/'
   }
 }
@@ -90,7 +135,6 @@ export function listenToHashChanges(): () => void {
     const { route, rvId } = parseHash(window.location.hash)
     navigate(route, rvId || undefined)
   }
-
   window.addEventListener('hashchange', handler)
   handler()
   return () => window.removeEventListener('hashchange', handler)

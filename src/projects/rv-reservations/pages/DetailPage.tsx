@@ -1,186 +1,133 @@
-// src/projects/rv-reservations/pages/DetailPage.tsx — Interactive detail view & review submission
+// src/projects/rv-reservations/pages/DetailPage.tsx — Trailer specs, included gear, reviews & QuoteWidget
 
-import { useState, useSyncExternalStore } from 'react'
-import { AMENITIES } from '../data.ts'
-import { GALLERY_CAPTIONS } from '../floorPlans.ts'
-import {
-  getRV,
-  getRatingSummary,
-  getReviewsForRV,
-  getState,
-  navigate,
-  submitReview,
-  subscribe,
-} from '../store.ts'
-import { StarRating } from '../components/StarRating.tsx'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { QuoteWidget } from '../components/QuoteWidget.tsx'
+import { FLEET_45 } from '../data/fleet45.ts'
+import type { SeedReviewItem } from '../data/contentSeed.ts'
+import { getApiClient } from '../services/apiFactory.ts'
+import { FEATURE_LABELS, TOW_CLASS_LABELS, UNIT_CLASS_LABELS } from '../services/formatters.ts'
+import { getState, navigate, subscribe } from '../store.ts'
 
 export function DetailPage() {
-  const { user } = useSyncExternalStore(subscribe, getState, getState)
-  const rv = getRV()
-  const [activeImage, setActiveImage] = useState(0)
-  const [reviewName, setReviewName] = useState('')
-  const [reviewRating, setReviewRating] = useState(5)
-  const [reviewComment, setReviewComment] = useState('')
-  const [submittedMsg, setSubmittedMsg] = useState('')
+  const { rvId } = useSyncExternalStore(subscribe, getState, getState)
+  const unit = FLEET_45.find((u) => u.slug === rvId || u.id === rvId) ?? FLEET_45[0]
+  const [reviews, setReviews] = useState<SeedReviewItem[]>([])
 
-  if (!rv) {
+  useEffect(() => {
+    if (!unit) return
+    let active = true
+    void getApiClient().listReviews(unit.slug).then((items) => {
+      if (active) setReviews(items)
+    })
+    return () => { active = false }
+  }, [unit])
+
+  if (!unit) {
     return (
       <div className="rvr-empty">
-        <p>RV not found.</p>
-        <button type="button" className="rvr-btn rvr-btn--outline" onClick={() => navigate('search')}>
-          Browse RVs
+        <p>Trailer not found.</p>
+        <button type="button" className="rvr-btn-teal" onClick={() => navigate('search')}>
+          Back to Inventory
         </button>
       </div>
     )
   }
 
-  const userReviews = getReviewsForRV(rv.id)
-  const { average, totalCount } = getRatingSummary(rv)
-  const safeIndex = Math.min(activeImage, Math.max(0, rv.galleryColors.length - 1))
-
-  const handleReviewSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!reviewComment.trim()) return
-    submitReview({
-      rvId: rv.id,
-      userName: reviewName || user?.name || 'Guest',
-      rating: reviewRating,
-      comment: reviewComment,
-    })
-    setReviewComment('')
-    setReviewRating(5)
-    setSubmittedMsg('Thanks! Your review has been posted.')
-  }
+  const specRows: Array<[string, string]> = [
+    ['Year / Make / Model', `${unit.year} ${unit.make} ${unit.model}`],
+    ['Unit Class', UNIT_CLASS_LABELS[unit.unitClass]],
+    ['Tow Class', TOW_CLASS_LABELS[unit.specs.towClass]],
+    ['Length / Width', `${unit.specs.lengthFt} ft × ${unit.specs.widthFt} ft`],
+    ['Dry Weight', `${unit.specs.dryWeightLbs.toLocaleString()} lbs`],
+    ['GVWR', `${unit.specs.gvwrLbs.toLocaleString()} lbs`],
+    ['Hitch Weight', `${unit.specs.hitchWeightLbs.toLocaleString()} lbs`],
+    ['Sleeps / Slide-Outs', `${unit.specs.sleeps} / ${unit.specs.slideOuts}`],
+    ['Fresh / Gray / Black Tanks', `${unit.specs.freshGal} / ${unit.specs.grayGal} / ${unit.specs.blackGal} gal`],
+    ['Turnaround Prep Buffer', `${unit.turnaroundBufferDays} day(s) after return`],
+    ['Min Stay (Self / Delivery)', `${unit.minNights} nights / ${unit.deliveryMinNights} nights`],
+  ]
 
   return (
-    <div className="rvr-detail">
-      <button type="button" className="rvr-link" onClick={() => navigate('search')}>
-        ← Back to Results
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <button type="button" className="rvr-link" style={{ alignSelf: 'flex-start' }} onClick={() => navigate('search')}>
+        ← Back to 45-Unit Inventory
       </button>
 
-      <div className="rvr-detail-gallery">
-        <div
-          className="rvr-detail-main-img"
-          style={{ background: rv.galleryColors[safeIndex] }}
-        >
-          <span className="rvr-card-caption">
-            {GALLERY_CAPTIONS[safeIndex] ?? `View ${safeIndex + 1}`}
-          </span>
-        </div>
-        <div className="rvr-detail-thumbs">
-          {rv.galleryColors.map((color, i) => (
-            <button
-              key={i}
-              type="button"
-              className={`rvr-detail-thumb${safeIndex === i ? ' rvr-detail-thumb--active' : ''}`}
-              style={{ background: color }}
-              onClick={() => setActiveImage(i)}
-              aria-label={`View ${GALLERY_CAPTIONS[i] ?? `photo ${i + 1}`}`}
-              aria-pressed={safeIndex === i}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="rvr-detail-content">
-        <div>
-          <h1>{rv.name}</h1>
-          <p className="rvr-detail-make">{rv.make} {rv.model} · {rv.year}</p>
-          <StarRating rating={average} size="lg" readonly />
-          <p className="rvr-detail-reviews">
-            {totalCount} review{totalCount === 1 ? '' : 's'}
-          </p>
-
-          <div className="rvr-detail-ctas">
-            <button
-              type="button"
-              className="rvr-btn rvr-btn--primary rvr-btn--lg"
-              onClick={() => navigate('booking', rv.id)}
-            >
-              Book Now — ${rv.pricePerDay}/day
-            </button>
-            <button type="button" className="rvr-btn rvr-btn--outline rvr-btn--lg" onClick={() => navigate('floorplan', rv.id)}>
-              View Floor Plans
-            </button>
-            <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--lg" onClick={() => navigate('gallery', rv.id)}>
-              Open Full Gallery
-            </button>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(300px, 1fr)', gap: 24, alignItems: 'start' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div
+            className="rvr-card-media-16x10"
+            style={{
+              borderRadius: 14,
+              background: unit.media[0]?.placeholderGradient ?? 'linear-gradient(135deg, #0f766e, #0f172a)',
+              padding: 20,
+            }}
+          >
+            <div>
+              <span className="rvr-brand-pill" style={{ marginBottom: 6 }}>
+                {TOW_CLASS_LABELS[unit.specs.towClass]}
+              </span>
+              <h1 style={{ margin: 0, color: '#fff', fontFamily: 'var(--rvr-font-display)' }}>{unit.nickname}</h1>
+              <p style={{ margin: '4px 0 0', color: '#e2e8f0' }}>{unit.year} {unit.make} {unit.model}</p>
+            </div>
           </div>
-        </div>
 
-        <div className="rvr-detail-specs">
-          <h2>Specifications</h2>
-          <div className="rvr-specs-grid">
-            <div className="rvr-spec-item"><span className="rvr-spec-label">Sleeps</span><span className="rvr-spec-value">{rv.sleeps} guests</span></div>
-            <div className="rvr-spec-item"><span className="rvr-spec-label">Interior</span><span className="rvr-spec-value">{rv.sqft} sq ft</span></div>
-            <div className="rvr-spec-item"><span className="rvr-spec-label">Dry Weight</span><span className="rvr-spec-value">{rv.dryWeight.toLocaleString()} lbs</span></div>
-            <div className="rvr-spec-item"><span className="rvr-spec-label">Loaded Weight</span><span className="rvr-spec-value">{rv.loadedWeight.toLocaleString()} lbs</span></div>
-            <div className="rvr-spec-item"><span className="rvr-spec-label">Power Draw</span><span className="rvr-spec-value">{rv.powerDraw}</span></div>
-            <div className="rvr-spec-item"><span className="rvr-spec-label">Condition</span><span className="rvr-spec-value">{rv.condition}</span></div>
-          </div>
-        </div>
-
-        <div className="rvr-detail-section">
-          <h2>Amenities</h2>
-          <div className="rvr-amenity-list">
-            {rv.amenities.map((aId) => {
-              const am = AMENITIES.find((a) => a.id === aId)
-              return am ? <span key={aId} className="rvr-amenity-tag">{am.icon} {am.label}</span> : null
-            })}
-          </div>
-        </div>
-
-        <div className="rvr-detail-section">
-          <h2>About This RV</h2>
-          <p className="rvr-muted">{rv.description}</p>
-        </div>
-
-        <div className="rvr-detail-section">
-          <h2>Guest Reviews ({userReviews.length} recent)</h2>
-          {userReviews.length === 0 && (
-            <p className="rvr-muted">No guest notes posted yet in this browser. Share your experience below.</p>
-          )}
-          {userReviews.map((r) => (
-            <div key={r.id} className="rvr-review-card">
-              <div className="rvr-review-header">
-                <strong>{r.userName}</strong>
-                <StarRating rating={r.rating} size="sm" readonly />
-              </div>
-              <p>{r.comment}</p>
+          <section style={{ background: '#fff', border: '1px solid var(--rvr-slate-border)', borderRadius: 12, padding: 18 }}>
+            <h2 style={{ margin: '0 0 8px' }}>Overview &amp; Features</h2>
+            <p style={{ margin: '0 0 12px', color: 'var(--rvr-muted)' }}>{unit.summary}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {unit.specs.features.map((feat) => (
+                <span key={feat} className="rvr-tow-badge">{FEATURE_LABELS[feat]}</span>
+              ))}
             </div>
-          ))}
+            <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+              <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => navigate('gallery-hub')}>
+                View Adventure Gallery
+              </button>
+              <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => navigate('faq')}>
+                Towing &amp; Brake Guide
+              </button>
+            </div>
+          </section>
 
-          <form onSubmit={handleReviewSubmit} className="rvr-review-form">
-            <h3>Write a Review</h3>
-            <div className="rvr-form-group">
-              <label htmlFor="rvr-review-name">Your Name</label>
-              <input
-                id="rvr-review-name"
-                type="text"
-                value={reviewName || user?.name || ''}
-                onChange={(e) => setReviewName(e.target.value)}
-                placeholder="Your name"
-                required
-              />
-            </div>
-            <div className="rvr-form-group">
-              <label>Rating</label>
-              <StarRating rating={reviewRating} onChange={setReviewRating} size="md" />
-            </div>
-            <div className="rvr-form-group">
-              <label htmlFor="rvr-review-comment">Comment</label>
-              <textarea
-                id="rvr-review-comment"
-                value={reviewComment}
-                onChange={(e) => setReviewComment(e.target.value)}
-                placeholder="Tell travelers how this RV handled..."
-                required
-              />
-            </div>
-            {submittedMsg && <p className="rvr-success">{submittedMsg}</p>}
-            <button type="submit" className="rvr-btn rvr-btn--primary">Post Review</button>
-          </form>
+          <section style={{ background: '#fff', border: '1px solid var(--rvr-slate-border)', borderRadius: 12, padding: 18 }}>
+            <h2 style={{ margin: '0 0 10px' }}>Tow &amp; Tank Specifications</h2>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+              <tbody>
+                {specRows.map(([k, v]) => (
+                  <tr key={k}>
+                    <td style={{ padding: '7px 0', color: 'var(--rvr-muted)', borderBottom: '1px solid #f1f5f9' }}>{k}</td>
+                    <td style={{ padding: '7px 0', textAlign: 'right', fontWeight: 600, borderBottom: '1px solid #f1f5f9' }}>{v}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
+          <section style={{ background: '#fff', border: '1px solid var(--rvr-slate-border)', borderRadius: 12, padding: 18 }}>
+            <h2 style={{ margin: '0 0 8px' }}>Included Gear (No Extra Cost)</h2>
+            <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--rvr-muted)' }}>
+              {unit.includedGear.map((g) => <li key={g}>{g}</li>)}
+            </ul>
+          </section>
+
+          <section style={{ background: '#fff', border: '1px solid var(--rvr-slate-border)', borderRadius: 12, padding: 18 }}>
+            <h2 style={{ margin: '0 0 8px' }}>Recent Renter Reviews</h2>
+            {reviews.length === 0 ? (
+              <p style={{ margin: 0, color: 'var(--rvr-muted)' }}>No trailer-specific reviews yet. See all verified reviews on our Reviews page.</p>
+            ) : (
+              reviews.map((r) => (
+                <div key={r.id} style={{ padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
+                  <strong>{'★'.repeat(r.rating)} {r.author}</strong>{' '}
+                  <span style={{ fontSize: '0.8rem', color: 'var(--rvr-muted)' }}>({r.source} · {r.tripDate})</span>
+                  <p style={{ margin: '4px 0 0', fontSize: '0.9rem' }}>{r.comment}</p>
+                </div>
+              ))
+            )}
+          </section>
         </div>
+
+        <QuoteWidget unit={unit} />
       </div>
     </div>
   )
