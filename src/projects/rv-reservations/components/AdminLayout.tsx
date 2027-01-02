@@ -23,36 +23,38 @@ export function AdminLayout({ children, activeTab, onTabChange, onLogout }: Admi
   return (
     <div className="rvr-admin">
       <aside className="rvr-admin-sidebar">
-        <button className="rvr-admin-brand" onClick={() => navigate('home')}>
-          <span>🚐</span> RV Admin
+        <button type="button" className="rvr-admin-brand" onClick={() => navigate('home')}>
+          <span aria-hidden="true">🚐</span> RV Admin
         </button>
 
-        <nav className="rvr-admin-nav">
+        <nav className="rvr-admin-nav" aria-label="Admin sections">
           {TABS.map((tab) => (
             <button
               key={tab.id}
+              type="button"
               className={`rvr-admin-nav-item${activeTab === tab.id ? ' rvr-admin-nav-item--active' : ''}`}
               onClick={() => onTabChange(tab.id)}
+              aria-current={activeTab === tab.id ? 'page' : undefined}
             >
-              <span>{tab.icon}</span>
+              <span aria-hidden="true">{tab.icon}</span>
               {tab.label}
             </button>
           ))}
         </nav>
 
         <div className="rvr-admin-sidebar-footer">
-          <button className="rvr-btn rvr-btn--ghost rvr-btn--full" onClick={onLogout}>
-            ← Back to Site
+          <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--full" onClick={onLogout}>
+            ← Exit Admin
           </button>
         </div>
       </aside>
 
-      <main className="rvr-admin-content">
+      <section className="rvr-admin-content">
         <header className="rvr-admin-header">
           <h1>{TABS.find((t) => t.id === activeTab)?.label}</h1>
         </header>
         {children}
-      </main>
+      </section>
     </div>
   )
 }

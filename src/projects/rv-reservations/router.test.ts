@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { parseHash, buildPath, listenToHashChanges } from './router'
-import type { RouteName } from './types'
-import * as store from './store'
+import { parseHash, buildPath, buildPlatformPath, listenToHashChanges } from './router.ts'
+import type { RouteName } from './types.ts'
+import * as store from './store.ts'
 
 vi.mock('./store.ts', () => ({
   navigate: vi.fn(),
-  getState: vi.fn(() => ({ currentRoute: 'home' as RouteName })),
+  getState: vi.fn(() => ({ route: 'home' as RouteName })),
 }))
 
 describe('router', () => {
@@ -15,96 +15,78 @@ describe('router', () => {
   })
 
   describe('parseHash', () => {
-    it('returns home for empty string', () => {
-      expect(parseHash('')).toEqual({ route: 'home' as RouteName, rvId: null })
+    it('returns home for empty string and root hash', () => {
+      expect(parseHash('')).toEqual({ route: 'home', rvId: null })
+      expect(parseHash('#/')).toEqual({ route: 'home', rvId: null })
+      expect(parseHash('/')).toEqual({ route: 'home', rvId: null })
     })
 
-    it('returns home for #/', () => {
-      expect(parseHash('#/')).toEqual({ route: 'home' as RouteName, rvId: null })
+    it('parses search, checkin, and admin routes', () => {
+      expect(parseHash('#/search')).toEqual({ route: 'search', rvId: null })
+      expect(parseHash('#/checkin')).toEqual({ route: 'checkin', rvId: null })
+      expect(parseHash('#/admin')).toEqual({ route: 'admin', rvId: null })
+      expect(parseHash('#/admin/listings')).toEqual({ route: 'admin-listings', rvId: null })
+      expect(parseHash('#/admin/reservations')).toEqual({ route: 'admin-reservations', rvId: null })
+      expect(parseHash('#/admin/users')).toEqual({ route: 'admin-users', rvId: null })
+      expect(parseHash('#/admin/reviews')).toEqual({ route: 'admin-reviews', rvId: null })
     })
 
-    it('parses search route', () => {
-      expect(parseHash('#/search')).toEqual({ route: 'search' as RouteName, rvId: null })
+    it('parses rv detail, floorplan, gallery, and booking routes accurately', () => {
+      expect(parseHash('#/rv/rv-001')).toEqual({ route: 'detail', rvId: 'rv-001' })
+      expect(parseHash('/rv/rv-001')).toEqual({ route: 'detail', rvId: 'rv-001' })
+      expect(parseHash('#/rv/rv-001/floorplan')).toEqual({ route: 'floorplan', rvId: 'rv-001' })
+      expect(parseHash('#/rv/rv-001/gallery')).toEqual({ route: 'gallery', rvId: 'rv-001' })
+      expect(parseHash('#/book/rv-042')).toEqual({ route: 'booking', rvId: 'rv-042' })
     })
 
-    it('parses detail route with id', () => {
-      // ROUTE_MAP expects p[1] (second segment after 'rv'), so #/rv/1/floorplan
-      // matches detail:floorplan. Single-segment #/rv/1 falls through to home.
-      expect(parseHash('#/rv/1/floorplan')).toEqual({ route: 'detail' as RouteName, rvId: 'floorplan' })
+    it('strips PlatformShell /apps/rv-reservations prefix when present', () => {
+      expect(parseHash('#/apps/rv-reservations')).toEqual({ route: 'home', rvId: null })
+      expect(parseHash('#/apps/rv-reservations/search')).toEqual({ route: 'search', rvId: null })
+      expect(parseHash('#/apps/rv-reservations/rv/rv-002/floorplan')).toEqual({
+        route: 'floorplan',
+        rvId: 'rv-002',
+      })
+      expect(parseHash('#/apps/rv-reservations/book/rv-003')).toEqual({
+        route: 'booking',
+        rvId: 'rv-003',
+      })
     })
 
-    it('parses floorplan sub-route', () => {
-      // p=['1','floorplan'] → p[1]='floorplan', p[2]=undefined → detail:floorplan
-      expect(parseHash('#/rv/1/floorplan')).toEqual({ route: 'detail' as RouteName, rvId: 'floorplan' })
-    })
-
-    it('parses gallery sub-route', () => {
-      // p=['1','gallery'] → p[1]='gallery', p[2]=undefined → detail:gallery
-      expect(parseHash('#/rv/1/gallery')).toEqual({ route: 'detail' as RouteName, rvId: 'gallery' })
-    })
-
-    it('falls back to home when book has no second segment', () => {
-      // p=['42'] → p[1] is undefined → returns null → falls to home
-      expect(parseHash('#/book/42')).toEqual({ route: 'home' as RouteName, rvId: null })
-    })
-
-    it('parses checkin route', () => {
-      expect(parseHash('#/checkin')).toEqual({ route: 'checkin' as RouteName, rvId: null })
-    })
-
-    it('parses admin route', () => {
-      expect(parseHash('#/admin')).toEqual({ route: 'admin' as RouteName, rvId: null })
-    })
-
-    it('falls back to home for unknown routes', () => {
-      expect(parseHash('#/unknown/path')).toEqual({ route: 'home' as RouteName, rvId: null })
+    it('falls back to home for unknown or malformed routes', () => {
+      expect(parseHash('#/book')).toEqual({ route: 'home', rvId: null })
+      expect(parseHash('#/rv/rv-001/unknown')).toEqual({ route: 'home', rvId: null })
+      expect(parseHash('#/unknown/path')).toEqual({ route: 'home', rvId: null })
     })
   })
 
-  describe('buildPath', () => {
-    it('builds home path', () => {
+  describe('buildPath and buildPlatformPath', () => {
+    it('builds relative project paths', () => {
       expect(buildPath('home')).toBe('/')
-    })
-
-    it('builds search path', () => {
       expect(buildPath('search')).toBe('/search')
-    })
-
-    it('builds detail path with id', () => {
-      expect(buildPath('detail', '1')).toBe('/rv/1')
-    })
-
-    it('builds detail path without id', () => {
+      expect(buildPath('detail', 'rv-001')).toBe('/rv/rv-001')
       expect(buildPath('detail')).toBe('/search')
-    })
-
-    it('builds floorplan path', () => {
-      expect(buildPath('floorplan', '1')).toBe('/rv/1/floorplan')
-    })
-
-    it('builds gallery path', () => {
-      expect(buildPath('gallery', '1')).toBe('/rv/1/gallery')
-    })
-
-    it('builds booking path', () => {
+      expect(buildPath('floorplan', 'rv-001')).toBe('/rv/rv-001/floorplan')
+      expect(buildPath('gallery', 'rv-001')).toBe('/rv/rv-001/gallery')
       expect(buildPath('booking', '42')).toBe('/book/42')
-    })
-
-    it('builds checkin path', () => {
       expect(buildPath('checkin')).toBe('/checkin')
+      expect(buildPath('admin')).toBe('/admin')
+      expect(buildPath('admin-listings')).toBe('/admin/listings')
+      expect(buildPath('admin-reservations')).toBe('/admin/reservations')
+      expect(buildPath('admin-users')).toBe('/admin/users')
+      expect(buildPath('admin-reviews')).toBe('/admin/reviews')
     })
 
-    it('builds admin paths', () => {
-      expect(buildPath('admin')).toBe('/admin')
-      expect(buildPath('admin-listings')).toBe('/admin')
-      expect(buildPath('admin-reservations')).toBe('/admin')
+    it('builds full PlatformShell hash paths', () => {
+      expect(buildPlatformPath('home')).toBe('/apps/rv-reservations')
+      expect(buildPlatformPath('search')).toBe('/apps/rv-reservations/search')
+      expect(buildPlatformPath('detail', 'rv-001')).toBe('/apps/rv-reservations/rv/rv-001')
     })
   })
 
   describe('listenToHashChanges', () => {
     it('registers hashchange listener and calls navigate on change', () => {
       let capturedHandler: (() => void) | null = null
-      let currentHash = '#/'
+      let currentHash = '#/apps/rv-reservations'
 
       const mockWindow = {
         location: { get hash() { return currentHash } },
@@ -117,43 +99,18 @@ describe('router', () => {
       vi.stubGlobal('window', mockWindow as unknown as typeof window)
 
       const cleanup = listenToHashChanges()
-
-      expect(capturedHandler).toBeDefined()
       expect(store.navigate).toHaveBeenCalledWith('home', undefined)
 
-      currentHash = '#/search'
+      currentHash = '#/apps/rv-reservations/rv/rv-001'
       capturedHandler!()
-      expect(store.navigate).toHaveBeenCalledWith('search', undefined)
+      expect(store.navigate).toHaveBeenCalledWith('detail', 'rv-001')
 
-      currentHash = '#/checkin'
+      currentHash = '#/apps/rv-reservations/book/rv-002'
       capturedHandler!()
-      expect(store.navigate).toHaveBeenCalledWith('checkin', undefined)
-
-      currentHash = '#/admin'
-      capturedHandler!()
-      expect(store.navigate).toHaveBeenCalledWith('admin', undefined)
-
-      currentHash = '#/unknown'
-      capturedHandler!()
-      expect(store.navigate).toHaveBeenCalledWith('home', undefined)
+      expect(store.navigate).toHaveBeenCalledWith('booking', 'rv-002')
 
       cleanup()
-    })
-
-    it('returns cleanup function that removes listener', () => {
-      const removeSpy = vi.fn()
-      const mockWindow = {
-        location: { hash: '#/' },
-        addEventListener: vi.fn(),
-        removeEventListener: removeSpy,
-      }
-
-      vi.stubGlobal('window', mockWindow as unknown as typeof window)
-
-      const cleanup = listenToHashChanges()
-      cleanup()
-
-      expect(removeSpy).toHaveBeenCalledWith('hashchange', expect.any(Function))
+      expect(mockWindow.removeEventListener).toHaveBeenCalledWith('hashchange', expect.any(Function))
     })
   })
 })

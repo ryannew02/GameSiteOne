@@ -1,0 +1,111 @@
+/* src/projects/rv-reservations/styles-admin.css — Admin dashboard & responsive breakpoints */
+
+.rvr-admin {
+  display: flex;
+  min-height: 60vh;
+  background: var(--rvr-surface);
+  border: 1px solid var(--rvr-border);
+  border-radius: var(--rvr-radius);
+  overflow: hidden;
+  box-shadow: var(--rvr-shadow);
+}
+.rvr-admin-sidebar {
+  width: 220px;
+  background: var(--rvr-surface-subtle);
+  border-right: 1px solid var(--rvr-border);
+  padding: 20px 0;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rvr-admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--rvr-primary);
+}
+.rvr-admin-nav { margin-top: 16px; display: flex; flex-direction: column; gap: 2px; }
+.rvr-admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--rvr-ink);
+  transition: background 0.15s, color 0.15s;
+}
+.rvr-admin-nav-item:hover { background: var(--rvr-border); }
+.rvr-admin-nav-item--active { background: var(--rvr-primary); color: #fff; font-weight: 600; }
+.rvr-admin-nav-item--active:hover { background: var(--rvr-primary-hover); }
+.rvr-admin-sidebar-footer { margin-top: auto; padding: 16px 20px 0; }
+.rvr-admin-content { flex: 1; padding: 24px 28px; min-width: 0; }
+.rvr-admin-header h1 { font-size: 1.45rem; font-weight: 700; margin: 0 0 18px; }
+.rvr-admin-table-wrap { overflow-x: auto; margin-top: 14px; }
+.rvr-admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.rvr-admin-table th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--rvr-border);
+  font-weight: 700;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--rvr-muted);
+}
+.rvr-admin-table td { padding: 10px 12px; border-bottom: 1px solid var(--rvr-border); vertical-align: middle; }
+.rvr-admin-table code { background: var(--rvr-surface-subtle); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; }
+.rvr-admin-empty { text-align: center; padding: 36px; color: var(--rvr-muted); }
+.rvr-admin-form {
+  padding: 18px;
+  background: var(--rvr-surface-subtle);
+  border: 1px solid var(--rvr-border);
+  border-radius: var(--rvr-radius-sm);
+  margin: 14px 0;
+}
+.rvr-admin-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+.rvr-admin-form-grid :is(select, input, textarea) {
+  padding: 8px 10px;
+  border: 1px solid var(--rvr-border-strong);
+  border-radius: var(--rvr-radius-sm);
+  font-size: 0.86rem;
+  background: var(--rvr-surface);
+}
+.rvr-admin-form-preview { font-size: 0.88rem; color: var(--rvr-ink); margin: 0 0 12px; }
+.rvr-admin-login { display: flex; align-items: center; justify-content: center; min-height: 55vh; }
+.rvr-admin-login-card {
+  text-align: center;
+  padding: 36px 28px;
+  background: var(--rvr-surface);
+  border: 1px solid var(--rvr-border);
+  border-radius: var(--rvr-radius);
+  box-shadow: var(--rvr-shadow);
+  width: 100%;
+  max-width: 390px;
+}
+.rvr-admin-login-card h1 { margin: 0 0 8px; }
+.rvr-admin-login-card p { color: var(--rvr-muted); margin: 0 0 18px; }
+.rvr-admin-login-actions { display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 12px; }
+
+@media (max-width: 768px) {
+  .rvr-search-bar__main { flex-direction: column; }
+  .rvr-search-layout { flex-direction: column; }
+  .rvr-search-filters { width: 100%; }
+  .rvr-detail-content { grid-template-columns: 1fr; }
+  .rvr-fp-layout { grid-template-columns: 1fr; }
+  .rvr-fp-outer { grid-template-columns: repeat(2, 1fr); }
+  .rvr-admin { flex-direction: column; }
+  .rvr-admin-sidebar { width: 100%; padding: 8px 0 0; border-right: none; border-bottom: 1px solid var(--rvr-border); }
+  .rvr-admin-nav { flex-direction: row; overflow-x: auto; margin-top: 8px; }
+  .rvr-admin-nav-item { width: auto; padding: 10px 16px; white-space: nowrap; }
+  .rvr-admin-sidebar-footer { display: none; }
+  .rvr-admin-content { padding: 18px 16px; }
+  .rvr-admin-form-grid { grid-template-columns: 1fr; }
+  .rvr-date-picker__fields { flex-direction: column; }
+  .rvr-checkin-form { flex-direction: column; }
+}

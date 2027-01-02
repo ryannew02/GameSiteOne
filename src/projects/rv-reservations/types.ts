@@ -105,8 +105,16 @@ export interface FilterState {
   sortBy: 'price-asc' | 'price-desc' | 'rating' | 'newest'
 }
 
-export type RouteName = 'home' | 'search' | 'detail' | 'floorplan' | 'gallery' | 'booking' | 'checkin' | 'admin' | 'admin-listings' | 'admin-reservations' | 'admin-users' | 'admin-reviews'
-
-export interface RvrWindow {
-  __rvrAdminVerified?: boolean
-}
+export type RouteName =
+  | 'home'
+  | 'search'
+  | 'detail'
+  | 'floorplan'
+  | 'gallery'
+  | 'booking'
+  | 'checkin'
+  | 'admin'
+  | 'admin-listings'
+  | 'admin-reservations'
+  | 'admin-users'
+  | 'admin-reviews'

@@ -1,41 +1,62 @@
-// src/projects/rv-reservations/router.ts — Hash-based router
+// src/projects/rv-reservations/router.ts — Subpath & hash routing aligned with PlatformShell
 
 import { navigate } from './store.ts'
 import type { RouteName } from './types.ts'
 
-const ROUTE_MAP: Record<string, (params: string[]) => RouteName | string | null> = {
-  '': () => 'home',
-  'search': () => 'search',
-  'rv': (p) => {
-    if (p[1] && !p[2]) return `detail:${p[1]}`
-    if (p[2] === 'floorplan') return `floorplan:${p[1]}`
-    if (p[2] === 'gallery') return `gallery:${p[1]}`
-    return null
-  },
-  'book': (p) => p[1] ? `booking:${p[1]}` : null,
-  'checkin': () => 'checkin',
-  'admin': () => 'admin',
+export const PROJECT_BASE_PATH = '/apps/rv-reservations'
+
+export interface ParsedRoute {
+  route: RouteName
+  rvId: string | null
 }
 
-export function parseHash(hash: string): { route: RouteName; rvId: string | null } {
-  const clean = hash.replace('#/', '').replace('#', '')
-  const parts = clean.split('/').filter(Boolean)
+function safeDecode(segment: string): string {
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
+}
 
-  for (const [prefix, handler] of Object.entries(ROUTE_MAP)) {
-    if (prefix === '' && parts.length === 0) {
-      const r = handler([])
-      if (r) return { route: r as RouteName, rvId: null }
-    }
-    if (parts[0] === prefix) {
-      const r = handler(parts.slice(1))
-      if (r) {
-        if (typeof r === 'string' && r.includes(':')) {
-          const [name, id] = r.split(':') as [RouteName, string]
-          return { route: name, rvId: id }
-        }
-        return { route: r as RouteName, rvId: null }
-      }
-    }
+function extractSegments(input: string): string[] {
+  const clean = input.replace(/^#/, '').replace(/^\/+/, '').replace(/\/+$/, '')
+  if (!clean) return []
+  const raw = clean.split('/').filter(Boolean)
+  // Strip PlatformShell prefix when a full hash like #/apps/rv-reservations/search is passed
+  if (raw[0] === 'apps' && raw[1] === 'rv-reservations') {
+    return raw.slice(2)
+  }
+  return raw
+}
+
+export function parseHash(hash: string): ParsedRoute {
+  const parts = extractSegments(hash)
+  const [first, second, third, fourth] = parts
+
+  if (!first) return { route: 'home', rvId: null }
+
+  if (first === 'search' && !second) return { route: 'search', rvId: null }
+  if (first === 'checkin' && !second) return { route: 'checkin', rvId: null }
+
+  if (first === 'rv' && second) {
+    const id = safeDecode(second)
+    if (!third) return { route: 'detail', rvId: id }
+    if (third === 'floorplan' && !fourth) return { route: 'floorplan', rvId: id }
+    if (third === 'gallery' && !fourth) return { route: 'gallery', rvId: id }
+    return { route: 'home', rvId: null }
+  }
+
+  if (first === 'book' && second && !third) {
+    return { route: 'booking', rvId: safeDecode(second) }
+  }
+
+  if (first === 'admin') {
+    if (!second) return { route: 'admin', rvId: null }
+    if (second === 'listings' && !third) return { route: 'admin-listings', rvId: null }
+    if (second === 'reservations' && !third) return { route: 'admin-reservations', rvId: null }
+    if (second === 'users' && !third) return { route: 'admin-users', rvId: null }
+    if (second === 'reviews' && !third) return { route: 'admin-reviews', rvId: null }
+    return { route: 'home', rvId: null }
   }
 
   return { route: 'home', rvId: null }
@@ -45,18 +66,23 @@ export function buildPath(route: RouteName, rvId?: string): string {
   switch (route) {
     case 'home': return '/'
     case 'search': return '/search'
-    case 'detail': return rvId ? `/rv/${rvId}` : '/search'
-    case 'floorplan': return rvId ? `/rv/${rvId}/floorplan` : '/search'
-    case 'gallery': return rvId ? `/rv/${rvId}/gallery` : '/search'
-    case 'booking': return rvId ? `/book/${rvId}` : '/search'
+    case 'detail': return rvId ? `/rv/${encodeURIComponent(rvId)}` : '/search'
+    case 'floorplan': return rvId ? `/rv/${encodeURIComponent(rvId)}/floorplan` : '/search'
+    case 'gallery': return rvId ? `/rv/${encodeURIComponent(rvId)}/gallery` : '/search'
+    case 'booking': return rvId ? `/book/${encodeURIComponent(rvId)}` : '/search'
     case 'checkin': return '/checkin'
-    case 'admin':
-    case 'admin-listings':
-    case 'admin-reservations':
-    case 'admin-users':
-    case 'admin-reviews': return '/admin'
+    case 'admin': return '/admin'
+    case 'admin-listings': return '/admin/listings'
+    case 'admin-reservations': return '/admin/reservations'
+    case 'admin-users': return '/admin/users'
+    case 'admin-reviews': return '/admin/reviews'
     default: return '/'
   }
+}
+
+export function buildPlatformPath(route: RouteName, rvId?: string): string {
+  const sub = buildPath(route, rvId)
+  return sub === '/' ? PROJECT_BASE_PATH : `${PROJECT_BASE_PATH}${sub}`
 }
 
 export function listenToHashChanges(): () => void {

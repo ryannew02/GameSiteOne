@@ -1,4 +1,4 @@
-// src/projects/rv-reservations/components/StarRating.tsx — Interactive 5-star rating
+// src/projects/rv-reservations/components/StarRating.tsx — Display or interactive 5-star rating
 
 import { useState } from 'react'
 
@@ -16,13 +16,16 @@ export function StarRating({ rating, onChange, size = 'md', readonly = false }: 
   const stars = [1, 2, 3, 4, 5]
 
   return (
-    <div className={`rvr-stars ${sizeClass}`}>
+    <div
+      className={`rvr-stars ${sizeClass}`}
+      aria-label={`Rated ${rating.toFixed(1)} out of 5 stars`}
+    >
       {stars.map((star) => {
-        const filled = hover ? star <= (hover || rating) : star <= Math.round(rating)
+        const filled = !readonly && hover ? star <= hover : star <= Math.round(rating)
         return (
           <button
             key={star}
-            type={readonly ? 'button' : 'button'}
+            type="button"
             className={`rvr-star${filled ? ' rvr-star--filled' : ''}`}
             onClick={() => !readonly && onChange?.(star)}
             onMouseEnter={() => !readonly && setHover(star)}

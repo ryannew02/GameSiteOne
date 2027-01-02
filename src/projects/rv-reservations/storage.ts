@@ -1,35 +1,41 @@
-// src/projects/rv-reservations/storage.ts — localStorage wrapper for users, reservations, reviews
+// src/projects/rv-reservations/storage.ts — Centralized localStorage persistence wrapper
 
-import type { Reservation, Review, User } from './types.ts'
+import type { RVListing, Reservation, Review, User } from './types.ts'
 
 const KEYS = {
   users: 'rvr_users',
   reservations: 'rvr_reservations',
   reviews: 'rvr_reviews',
-  adminPin: 'rvr_admin_pin',
+  session: 'rvr_session',
+  customListings: 'rvr_custom_listings',
 } as const
 
 const ADMIN_PIN = '1234'
 
-function get<T>(key: string): T[] {
+function readArray<T>(key: string): T[] {
   try {
     const raw = localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : []
+    const parsed: unknown = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? (parsed as T[]) : []
   } catch {
     return []
   }
 }
 
-function set<T>(key: string, data: T[]): void {
-  localStorage.setItem(key, JSON.stringify(data))
+function writeJson<T>(key: string, data: T): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(data))
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
 }
 
 export function getUsers(): User[] {
-  return get<User>(KEYS.users)
+  return readArray<User>(KEYS.users)
 }
 
 export function saveUsers(users: User[]): void {
-  set(KEYS.users, users)
+  writeJson(KEYS.users, users)
 }
 
 export function addUser(user: User): void {
@@ -39,7 +45,26 @@ export function addUser(user: User): void {
 }
 
 export function getUserByEmail(email: string): User | undefined {
-  return getUsers().find((u) => u.email === email)
+  const target = email.trim().toLowerCase()
+  return getUsers().find((u) => u.email.trim().toLowerCase() === target)
+}
+
+export function getSession(): User | null {
+  try {
+    const raw = localStorage.getItem(KEYS.session)
+    return raw ? (JSON.parse(raw) as User) : null
+  } catch {
+    return null
+  }
+}
+
+export function saveSession(user: User | null): void {
+  try {
+    if (user) localStorage.setItem(KEYS.session, JSON.stringify(user))
+    else localStorage.removeItem(KEYS.session)
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function verifyAdminPin(pin: string): boolean {
@@ -47,11 +72,11 @@ export function verifyAdminPin(pin: string): boolean {
 }
 
 export function getReservations(): Reservation[] {
-  return get<Reservation>(KEYS.reservations)
+  return readArray<Reservation>(KEYS.reservations)
 }
 
 export function saveReservations(reservations: Reservation[]): void {
-  set(KEYS.reservations, reservations)
+  writeJson(KEYS.reservations, reservations)
 }
 
 export function addReservation(reservation: Reservation): void {
@@ -70,11 +95,11 @@ export function updateReservationStatus(id: string, status: Reservation['status'
 }
 
 export function getReviews(): Review[] {
-  return get<Review>(KEYS.reviews)
+  return readArray<Review>(KEYS.reviews)
 }
 
 export function saveReviews(reviews: Review[]): void {
-  set(KEYS.reviews, reviews)
+  writeJson(KEYS.reviews, reviews)
 }
 
 export function addReview(review: Review): void {
@@ -92,8 +117,22 @@ export function deleteReview(reviewId: string): void {
   saveReviews(reviews)
 }
 
+export function getCustomListings(): RVListing[] {
+  return readArray<RVListing>(KEYS.customListings)
+}
+
+export function saveCustomListings(listings: RVListing[]): void {
+  writeJson(KEYS.customListings, listings)
+}
+
 export function clearAllData(): void {
-  localStorage.removeItem(KEYS.users)
-  localStorage.removeItem(KEYS.reservations)
-  localStorage.removeItem(KEYS.reviews)
+  try {
+    localStorage.removeItem(KEYS.users)
+    localStorage.removeItem(KEYS.reservations)
+    localStorage.removeItem(KEYS.reviews)
+    localStorage.removeItem(KEYS.session)
+    localStorage.removeItem(KEYS.customListings)
+  } catch {
+    // Ignore storage errors
+  }
 }
