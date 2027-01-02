@@ -10,6 +10,7 @@ import {
   syncRouteFromSubpath,
 } from './store.ts'
 import { Nav } from './components/Nav.tsx'
+import { Footer } from './components/Footer.tsx'
 import { LandingPage } from './pages/LandingPage.tsx'
 import { SearchPage } from './pages/SearchPage.tsx'
 import { DetailPage } from './pages/DetailPage.tsx'
@@ -17,10 +18,21 @@ import { FloorPlanPage } from './pages/FloorPlanPage.tsx'
 import { GalleryPage } from './pages/GalleryPage.tsx'
 import { BookingPage } from './pages/BookingPage.tsx'
 import { CheckinPage } from './pages/CheckinPage.tsx'
+import { AccountPage } from './pages/AccountPage.tsx'
+import { ContactPage } from './pages/ContactPage.tsx'
+import { FaqPage } from './pages/FaqPage.tsx'
+import { CampingTipsPage } from './pages/CampingTipsPage.tsx'
+import { ReviewsPage } from './pages/ReviewsPage.tsx'
+import { BlogPage } from './pages/BlogPage.tsx'
+import { GalleryHubPage } from './pages/GalleryHubPage.tsx'
+import { TermsPage } from './pages/TermsPage.tsx'
+import { PrivacyPage } from './pages/PrivacyPage.tsx'
 import { AdminPage } from './pages/AdminPage.tsx'
 import './styles.css'
+import './styles-brand.css'
 import './styles-pages.css'
 import './styles-admin.css'
+import './styles-ops.css'
 
 export default function RvReservationsApp({ subpath, navigate: platformNavigate }: PlatformProjectProps) {
   const state = useSyncExternalStore(subscribe, getState, getState)
@@ -43,11 +55,27 @@ export default function RvReservationsApp({ subpath, navigate: platformNavigate 
       case 'gallery': return <GalleryPage />
       case 'booking': return <BookingPage />
       case 'checkin': return <CheckinPage />
+      case 'account': return <AccountPage />
+      case 'about':
+      case 'contact': return <ContactPage />
+      case 'faq': return <FaqPage />
+      case 'camping-tips': return <CampingTipsPage />
+      case 'reviews': return <ReviewsPage />
+      case 'blog':
+      case 'blog-post': return <BlogPage />
+      case 'gallery-hub': return <GalleryHubPage />
+      case 'terms': return <TermsPage />
+      case 'privacy': return <PrivacyPage />
       case 'admin':
       case 'admin-listings':
       case 'admin-reservations':
       case 'admin-users':
-      case 'admin-reviews': return <AdminPage />
+      case 'admin-reviews':
+      case 'admin-calendar':
+      case 'admin-dispatch':
+      case 'admin-maintenance':
+      case 'admin-payments':
+      case 'admin-cms': return <AdminPage />
       default: return <LandingPage />
     }
   }
@@ -64,6 +92,7 @@ export default function RvReservationsApp({ subpath, navigate: platformNavigate 
       <main className="rvr-main">
         {renderPage()}
       </main>
+      <Footer />
     </div>
   )
 }

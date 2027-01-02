@@ -3,7 +3,15 @@
 import type { ReactNode } from 'react'
 import { navigate } from '../store.ts'
 
-export type AdminTab = 'listings' | 'reservations' | 'users' | 'reviews'
+export type AdminTab =
+  | 'calendar'
+  | 'dispatch'
+  | 'payments'
+  | 'bulk-rates'
+  | 'listings'
+  | 'reservations'
+  | 'users'
+  | 'reviews'
 
 interface AdminLayoutProps {
   children: ReactNode
@@ -13,6 +21,10 @@ interface AdminLayoutProps {
 }
 
 const TABS: { id: AdminTab; label: string; icon: string }[] = [
+  { id: 'calendar', label: 'Calendar (45)', icon: '🗓️' },
+  { id: 'dispatch', label: 'Dispatch & Prep', icon: '🚚' },
+  { id: 'payments', label: 'Payments', icon: '💳' },
+  { id: 'bulk-rates', label: 'Bulk Rates', icon: '📈' },
   { id: 'listings', label: 'Listings', icon: '🚐' },
   { id: 'reservations', label: 'Reservations', icon: '📅' },
   { id: 'users', label: 'Users', icon: '👥' },
@@ -24,7 +36,7 @@ export function AdminLayout({ children, activeTab, onTabChange, onLogout }: Admi
     <div className="rvr-admin">
       <aside className="rvr-admin-sidebar">
         <button type="button" className="rvr-admin-brand" onClick={() => navigate('home')}>
-          <span aria-hidden="true">🚐</span> RV Admin
+          <span aria-hidden="true">🏕️</span> Coastal Admin
         </button>
 
         <nav className="rvr-admin-nav" aria-label="Admin sections">

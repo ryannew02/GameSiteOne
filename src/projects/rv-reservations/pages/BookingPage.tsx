@@ -1,223 +1,221 @@
-// src/projects/rv-reservations/pages/BookingPage.tsx — Validated 3-step booking wizard with confirmation code
+// src/projects/rv-reservations/pages/BookingPage.tsx — 5-step checkout with Square mock payment
 
-import { useState, useSyncExternalStore } from 'react'
-import { findConflictingReservation, getNightsBetween } from '../dateUtils.ts'
-import {
-  createReservation,
-  getRV,
-  getState,
-  navigate,
-  setCheckinCode,
-  subscribe,
-} from '../store.ts'
-import { DatePicker } from '../components/DatePicker.tsx'
-import type { Reservation } from '../types.ts'
+import { useMemo, useState, useSyncExternalStore } from 'react'
+import { BookingSteps, type CheckoutFormState } from '../components/BookingSteps.tsx'
+import { SquareCardForm } from '../components/SquareCardForm.tsx'
+import { BUSINESS_CONFIG } from '../config/businessConfig.ts'
+import { ADDON_CATALOG, DELIVERY_ZONES, SEASONAL_RATES } from '../data/catalogMeta.ts'
+import { FLEET_45 } from '../data/fleet45.ts'
+import { getTodayLocalIso } from '../dateUtils.ts'
+import type { FleetReservationRecord } from '../services/apiContracts.ts'
+import { getApiClient } from '../services/apiFactory.ts'
+import { addDaysIso, validateLeadTime } from '../services/availabilityService.ts'
+import { formatCents } from '../services/formatters.ts'
+import { getPendingBookingDraft } from '../services/inventoryNavState.ts'
+import { calculateQuote } from '../services/pricingEngine.ts'
+import { getState, navigate, subscribe } from '../store.ts'
+import type { PaymentLedgerEntry } from '../typesBooking.ts'
 
 export function BookingPage() {
-  const { bookingStep, reservations, user } = useSyncExternalStore(subscribe, getState, getState)
-  const rv = getRV()
-  const [step, setStep] = useState(bookingStep || 1)
-  const [dates, setDates] = useState({ checkIn: '', checkOut: '' })
-  const [guests, setGuests] = useState(2)
-  const [guestInfo, setGuestInfo] = useState({
-    name: user?.name ?? '',
-    email: user?.email ?? '',
-    phone: '',
-  })
+  const { rvId, user } = useSyncExternalStore(subscribe, getState, getState)
+  const unit = FLEET_45.find((u) => u.slug === rvId || u.id === rvId) ?? FLEET_45[0]
+  const draft = unit ? getPendingBookingDraft(unit.id) : null
+  const today = getTodayLocalIso()
+
+  const [step, setStep] = useState(1)
   const [error, setError] = useState('')
-  const [confirmation, setConfirmation] = useState<Reservation | null>(null)
-  const [copied, setCopied] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [confirmed, setConfirmed] = useState<{ res: FleetReservationRecord; entry: PaymentLedgerEntry } | null>(null)
+  const [form, setForm] = useState<CheckoutFormState>({
+    checkIn: draft?.checkIn ?? addDaysIso(today, 4),
+    checkOut: draft?.checkOut ?? addDaysIso(today, 8),
+    mode: draft?.fulfillmentMode ?? (unit?.specs.towClass === 'delivery-only' ? 'delivery' : 'self-tow'),
+    zoneId: draft?.deliveryZoneId ?? DELIVERY_ZONES[0]?.id ?? 'hillsborough-river-sp',
+    addonIds: draft?.addonIds ?? [],
+    includeBoondocking: draft?.includeBoondocking ?? false,
+    towCheck: { hasFrameHitch: false, hasSevenPin: false, hasBrakeController: false, vehicleYearMakeModel: '' },
+    guestName: user?.name ?? '',
+    guestEmail: user?.email ?? '',
+    guestPhone: '',
+    isRepeatRenter: draft?.isRepeatRenter ?? false,
+    isHeroDiscount: draft?.isHeroDiscount ?? false,
+    signedByName: user?.name ?? '',
+    driverAgeConfirmed: false,
+    nonDebitCardConfirmed: false,
+    winterizationAcknowledged: false,
+    dumpTankAndLateFeeConfirmed: false,
+    noSmokingConfirmed: false,
+    cancellationPolicyConfirmed: false,
+  })
 
-  if (!rv) {
-    return (
-      <div className="rvr-empty">
-        <p>RV not found.</p>
-        <button type="button" className="rvr-btn rvr-btn--outline" onClick={() => navigate('search')}>
-          Browse RVs
-        </button>
-      </div>
+  const quote = useMemo(() => {
+    if (!unit) return null
+    return calculateQuote(
+      unit,
+      {
+        unitId: unit.id,
+        checkIn: form.checkIn,
+        checkOut: form.checkOut,
+        fulfillmentMode: form.mode,
+        deliveryZoneId: form.mode === 'delivery' ? form.zoneId : undefined,
+        addonIds: form.addonIds,
+        isRepeatRenter: form.isRepeatRenter,
+        isHeroDiscount: form.isHeroDiscount,
+        includeBoondocking: form.includeBoondocking,
+      },
+      ADDON_CATALOG,
+      DELIVERY_ZONES,
+      SEASONAL_RATES,
     )
-  }
+  }, [unit, form])
 
-  const nights = dates.checkIn && dates.checkOut ? getNightsBetween(dates.checkIn, dates.checkOut) : 0
-  const subtotal = nights > 0 ? nights * rv.pricePerDay : 0
-  const fee = Math.round(subtotal * 0.1)
-  const total = subtotal + fee
+  if (!unit || !quote) return <div className="rvr-empty">Trailer not found.</div>
 
-  const handleStep1 = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!dates.checkIn || !dates.checkOut || nights <= 0) {
-      setError('Please pick a check-out date after check-in.')
-      return
-    }
-    if (guests < 1 || guests > rv.sleeps) {
-      setError(`Guest count must be between 1 and ${rv.sleeps}.`)
-      return
-    }
-    const conflict = findConflictingReservation(reservations, rv.id, dates.checkIn, dates.checkOut)
-    if (conflict) {
-      setError(`Those dates overlap an existing booking (${conflict.checkIn} to ${conflict.checkOut}).`)
-      return
-    }
+  const update = (patch: Partial<CheckoutFormState>) => {
     setError('')
-    setStep(2)
+    setForm((prev) => ({ ...prev, ...patch }))
   }
 
-  const handleStep2 = (e: React.FormEvent) => {
-    e.preventDefault()
-    setError('')
-    setStep(3)
-  }
-
-  const handleConfirm = () => {
-    const result = createReservation({
-      rvId: rv.id,
-      rvName: rv.name,
-      guestName: guestInfo.name.trim(),
-      guestEmail: guestInfo.email.trim(),
-      guestPhone: guestInfo.phone.trim(),
-      guestCount: guests,
-      checkIn: dates.checkIn,
-      checkOut: dates.checkOut,
-      totalPrice: total,
+  const toggleAddon = (id: string) => {
+    update({
+      addonIds: form.addonIds.includes(id)
+        ? form.addonIds.filter((a) => a !== id)
+        : [...form.addonIds, id],
     })
-    if (!result.ok) {
-      setError(result.error)
-      return
-    }
-    setConfirmation(result.reservation)
   }
 
-  if (confirmation) {
-    const copyCode = async () => {
-      try {
-        await navigator.clipboard.writeText(confirmation.id)
-        setCopied(true)
-      } catch {
-        setCopied(false)
+  const handleNext = () => {
+    if (step === 1) {
+      const lead = validateLeadTime(form.checkIn, BUSINESS_CONFIG.timing.minPickupNoticeHours)
+      if (!lead.ok) { setError(lead.error ?? 'Check-in date is too soon.'); return }
+      if (!quote.isValid) { setError(quote.errors.join(' ')); return }
+    }
+    if (step === 2 && form.mode === 'self-tow') {
+      if (!form.towCheck.hasFrameHitch || !form.towCheck.hasSevenPin) {
+        setError('Self-tow requires a frame hitch and 7-pin connector.')
+        return
+      }
+      if (!form.towCheck.hasBrakeController && !form.addonIds.includes('brake-controller')) {
+        setError('Add the $40 Curt Echo brake controller or confirm your vehicle has one wired.')
+        return
       }
     }
+    if (step === 3 && (!form.guestName.trim() || !form.guestEmail.trim() || !form.guestPhone.trim())) {
+      setError('Complete guest name, email, and mobile phone.')
+      return
+    }
+    if (step === 4) {
+      const allChecked =
+        form.driverAgeConfirmed && form.nonDebitCardConfirmed && form.winterizationAcknowledged &&
+        form.dumpTankAndLateFeeConfirmed && form.noSmokingConfirmed && form.cancellationPolicyConfirmed
+      if (!allChecked || !form.signedByName.trim()) {
+        setError('Confirm all agreement checkboxes and type your legal name to sign.')
+        return
+      }
+    }
+    setError('')
+    setStep((s) => Math.min(5, s + 1))
+  }
+
+  const handlePayment = async (token: 'tok_ok' | 'tok_decline') => {
+    setSubmitting(true)
+    setError('')
+    try {
+      const api = getApiClient()
+      const hold = await api.createReservationHold({
+        unitId: unit.id,
+        checkIn: form.checkIn,
+        checkOut: form.checkOut,
+        fulfillmentMode: form.mode,
+        deliveryZoneId: form.mode === 'delivery' ? form.zoneId : undefined,
+        addonIds: form.addonIds,
+        guestName: form.guestName,
+        guestEmail: form.guestEmail,
+        guestPhone: form.guestPhone,
+        isRepeatRenter: form.isRepeatRenter,
+        isHeroDiscount: form.isHeroDiscount,
+        includeBoondocking: form.includeBoondocking,
+        towCheck: form.mode === 'self-tow' ? form.towCheck : undefined,
+        agreement: {
+          signedByName: form.signedByName,
+          signedAt: new Date().toISOString(),
+          driverAgeConfirmed: form.driverAgeConfirmed,
+          nonDebitCardConfirmed: form.nonDebitCardConfirmed,
+          winterizationAcknowledged: form.winterizationAcknowledged,
+          dumpTankAndLateFeeConfirmed: form.dumpTankAndLateFeeConfirmed,
+          noSmokingConfirmed: form.noSmokingConfirmed,
+          cancellationPolicyConfirmed: form.cancellationPolicyConfirmed,
+        },
+      })
+      const paid = await api.payReservation(hold.id, {
+        paymentToken: token,
+        idempotencyKey: `chk-${hold.id}-${token}`,
+        chargeKind: 'down-payment',
+      })
+      setConfirmed({ res: paid.reservation, entry: paid.ledgerEntry })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to complete booking.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (confirmed) {
     return (
-      <div className="rvr-booking rvr-booking--confirmed">
-        <div className="rvr-booking-card">
-          <div className="rvr-booking-check" aria-hidden="true">✓</div>
-          <h2>Booking Confirmed!</h2>
-          <p>Reservation for <strong>{rv.name}</strong> is locked in.</p>
-          <div className="rvr-code-box">
-            <code>{confirmation.id}</code>
-            <button type="button" className="rvr-btn rvr-btn--ghost rvr-btn--sm" onClick={() => void copyCode()}>
-              {copied ? 'Copied' : 'Copy'}
-            </button>
-          </div>
-          <p className="rvr-hint">Save this code — you&apos;ll need it on the Check In page.</p>
-          <div className="rvr-booking-summary">
-            <p><strong>Dates:</strong> {confirmation.checkIn} → {confirmation.checkOut} ({nights} night{nights === 1 ? '' : 's'})</p>
-            <p><strong>Guests:</strong> {confirmation.guestCount}</p>
-            <p><strong>Total:</strong> ${confirmation.totalPrice}</p>
-          </div>
-          <div className="rvr-booking-actions">
-            <button type="button" className="rvr-btn rvr-btn--ghost" onClick={() => navigate('home')}>
-              Back to Home
-            </button>
-            <button
-              type="button"
-              className="rvr-btn rvr-btn--primary"
-              onClick={() => {
-                setCheckinCode(confirmation.id)
-                navigate('checkin')
-              }}
-            >
-              Go to Check In →
-            </button>
-          </div>
+      <section className="rvr-ops-panel" style={{ maxWidth: 680, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="rvr-alert-ok"><strong>Booking Confirmed ({confirmed.res.status})!</strong></div>
+        <h1 className="rvr-display-heading" style={{ margin: 0 }}>Reservation Code: {confirmed.res.code}</h1>
+        <p style={{ margin: 0 }}>Trailer: <strong>{confirmed.res.unitNickname}</strong> · {confirmed.res.checkIn} to {confirmed.res.checkOut}</p>
+        <p style={{ margin: 0 }}>Square Sandbox Receipt ID: <code>{confirmed.entry.squarePaymentId}</code> · Paid {formatCents(confirmed.entry.amountCents)}</p>
+        <p style={{ margin: 0, color: 'var(--rvr-muted)' }}>
+          Save your confirmation code and email ({confirmed.res.guestEmail}) for pre-trip Check-In.
+        </p>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button type="button" className="rvr-btn-teal" onClick={() => navigate('checkin')}>Go to Check-In</button>
+          <button type="button" className="rvr-btn rvr-btn--ghost" onClick={() => navigate('account')}>My Bookings</button>
         </div>
-      </div>
+      </section>
     )
   }
 
   return (
-    <div className="rvr-booking">
-      <button type="button" className="rvr-link" onClick={() => navigate('detail', rv.id)}>
-        ← Back to {rv.name}
-      </button>
-      <div className="rvr-booking-card">
-        <div className="rvr-booking-steps">
-          {[1, 2, 3].map((s) => (
-            <div key={s} className={`rvr-booking-step${s <= step ? ' rvr-booking-step--active' : ''}`}>
-              <span className="rvr-booking-step-num">{s}</span>
-              <span className="rvr-booking-step-label">{s === 1 ? 'Dates' : s === 2 ? 'Details' : 'Confirm'}</span>
-            </div>
-          ))}
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.6fr) minmax(260px, 1fr)', gap: 20, alignItems: 'start' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <button type="button" className="rvr-link" style={{ alignSelf: 'flex-start' }} onClick={() => navigate('detail', unit.slug)}>← Back to {unit.nickname}</button>
+        <h1 className="rvr-display-heading" style={{ margin: 0 }}>Reserve {unit.nickname} — Step {step} of 5</h1>
+        {error && <div className="rvr-alert-err" role="alert">{error}</div>}
+        {step < 5 ? (
+          <BookingSteps step={step} unit={unit} form={form} update={update} onToggleAddon={toggleAddon} />
+        ) : (
+          <SquareCardForm
+            downPaymentCents={quote.downPaymentCents}
+            balanceDueCents={quote.balanceDueCents}
+            securityDepositCents={quote.securityDepositCents}
+            depositRequiresRefresh={quote.depositRequiresRefreshOrCharge}
+            submitting={submitting}
+            onSubmitToken={(tok) => void handlePayment(tok)}
+          />
+        )}
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <button type="button" className="rvr-btn rvr-btn--ghost" disabled={step === 1} onClick={() => setStep((s) => Math.max(1, s - 1))}>← Previous</button>
+          {step < 5 && <button type="button" className="rvr-btn-teal" onClick={handleNext}>Next Step →</button>}
         </div>
-
-        {step === 1 && (
-          <form onSubmit={handleStep1}>
-            <h2>Select Your Dates</h2>
-            <DatePicker value={dates} onChange={(d) => { setDates(d); setError('') }} />
-            <div className="rvr-form-group">
-              <label htmlFor="rvr-guest-count">Number of Guests (max {rv.sleeps})</label>
-              <input
-                id="rvr-guest-count"
-                type="number"
-                min={1}
-                max={rv.sleeps}
-                value={guests}
-                onChange={(e) => setGuests(Number(e.target.value))}
-                required
-              />
-            </div>
-            {error && <p className="rvr-error" role="alert">{error}</p>}
-            <button type="submit" className="rvr-btn rvr-btn--primary" disabled={!dates.checkIn || !dates.checkOut || nights <= 0}>
-              Continue →
-            </button>
-          </form>
-        )}
-
-        {step === 2 && (
-          <form onSubmit={handleStep2} className="rvr-form">
-            <h2>Your Details</h2>
-            <div className="rvr-form-group">
-              <label htmlFor="rvr-guest-name">Full Name</label>
-              <input id="rvr-guest-name" type="text" required value={guestInfo.name} onChange={(e) => setGuestInfo({ ...guestInfo, name: e.target.value })} />
-            </div>
-            <div className="rvr-form-group">
-              <label htmlFor="rvr-guest-email">Email</label>
-              <input id="rvr-guest-email" type="email" required value={guestInfo.email} onChange={(e) => setGuestInfo({ ...guestInfo, email: e.target.value })} />
-            </div>
-            <div className="rvr-form-group">
-              <label htmlFor="rvr-guest-phone">Phone</label>
-              <input id="rvr-guest-phone" type="tel" required value={guestInfo.phone} onChange={(e) => setGuestInfo({ ...guestInfo, phone: e.target.value })} />
-            </div>
-            <div className="rvr-booking-actions">
-              <button type="button" className="rvr-btn rvr-btn--ghost" onClick={() => setStep(1)}>← Back</button>
-              <button type="submit" className="rvr-btn rvr-btn--primary">Review Booking →</button>
-            </div>
-          </form>
-        )}
-
-        {step === 3 && (
-          <div>
-            <h2>Review &amp; Confirm</h2>
-            <div className="rvr-booking-summary">
-              <h3>{rv.name}</h3>
-              <p><strong>Dates:</strong> {dates.checkIn} → {dates.checkOut} ({nights} night{nights === 1 ? '' : 's'})</p>
-              <p><strong>Guests:</strong> {guests}</p>
-              <p><strong>Guest:</strong> {guestInfo.name} ({guestInfo.email})</p>
-              <hr />
-              <div className="rvr-booking-pricing">
-                <div><span>${rv.pricePerDay} × {nights} night{nights === 1 ? '' : 's'}</span><span>${subtotal}</span></div>
-                <div><span>Service Fee (10%)</span><span>${fee}</span></div>
-                <div className="rvr-booking-total"><strong>Total</strong><strong>${total}</strong></div>
-              </div>
-            </div>
-            {error && <p className="rvr-error" role="alert">{error}</p>}
-            <div className="rvr-booking-actions">
-              <button type="button" className="rvr-btn rvr-btn--ghost" onClick={() => setStep(2)}>← Back</button>
-              <button type="button" className="rvr-btn rvr-btn--primary" onClick={handleConfirm}>Confirm Booking</button>
-            </div>
-          </div>
-        )}
       </div>
+
+      <aside className="rvr-ops-panel" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.88rem' }}>
+        <h3 style={{ margin: '0 0 6px' }}>Quote Summary</h3>
+        {quote.lineItems.map((item) => (
+          <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span>{item.label}</span>
+            <span>{formatCents(item.amountCents)}</span>
+          </div>
+        ))}
+        <div style={{ borderTop: '1px solid var(--rvr-slate-border)', paddingTop: 8, marginTop: 4, display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+          <span>Total</span>
+          <span>{formatCents(quote.totalCents)}</span>
+        </div>
+        {quote.warnings.map((w) => <div key={w} className="rvr-alert-warn" style={{ marginTop: 6 }}>{w}</div>)}
+      </aside>
     </div>
   )
 }

@@ -1,0 +1,140 @@
+/* src/projects/rv-reservations/styles-ops.css — Responsive layout & 45-unit admin ops styles */
+
+.proj-rv-reservations .rvr-mobile-toggle {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .proj-rv-reservations .rvr-mobile-toggle {
+    display: inline-flex;
+  }
+  .proj-rv-reservations .rvr-nav-links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .proj-rv-reservations .rvr-nav-links.is-open {
+    display: flex;
+  }
+  .proj-rv-reservations .rvr-nav-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+}
+
+.proj-rv-reservations .rvr-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.proj-rv-reservations .rvr-kpi-card {
+  background: #ffffff;
+  border: 1px solid var(--rvr-slate-border, #d7dee6);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.proj-rv-reservations .rvr-kpi-label {
+  font-size: 0.78rem;
+  color: var(--rvr-muted, #475569);
+  font-weight: 600;
+}
+
+.proj-rv-reservations .rvr-kpi-value {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--rvr-navy-900, #0f172a);
+  margin-top: 2px;
+}
+
+.proj-rv-reservations .rvr-gantt-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--rvr-slate-border, #d7dee6);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.proj-rv-reservations .rvr-gantt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  min-width: 780px;
+}
+
+.proj-rv-reservations .rvr-gantt-table th,
+.proj-rv-reservations .rvr-gantt-table td {
+  border: 1px solid #e2e8f0;
+  padding: 4px 5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.proj-rv-reservations .rvr-gantt-unit {
+  position: sticky;
+  left: 0;
+  background: #f8fafc;
+  text-align: left !important;
+  font-weight: 700;
+  min-width: 165px;
+  z-index: 2;
+}
+
+.proj-rv-reservations .rvr-gantt-confirmed {
+  background: #0d9488;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.proj-rv-reservations .rvr-gantt-checked-out {
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.proj-rv-reservations .rvr-gantt-prep {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.proj-rv-reservations .rvr-gantt-maintenance {
+  background: #fee2e2;
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.proj-rv-reservations .rvr-gantt-hold {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.proj-rv-reservations .rvr-ops-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  background: #ffffff;
+}
+
+.proj-rv-reservations .rvr-ops-table th,
+.proj-rv-reservations .rvr-ops-table td {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.proj-rv-reservations .rvr-ops-panel {
+  background: #ffffff;
+  border: 1px solid var(--rvr-slate-border, #d7dee6);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+@media print {
+  .proj-rv-reservations .rvr-nav,
+  .proj-rv-reservations .rvr-site-footer {
+    display: none;
+  }
+}
