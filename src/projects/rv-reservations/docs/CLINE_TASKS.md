@@ -156,17 +156,17 @@ src/projects/rv-reservations/
 
 ## Phase 4 — Standalone Backend Blueprints (`R15`–`R17`, Docs Only — Zero Build Impact)
 
-- [ ] **R15 — Write `docs/schema.sql` (PostgreSQL 45-unit DDL blueprint)**
+- [x] **R15 — Write `docs/schema.sql` (PostgreSQL 45-unit DDL blueprint)**
   - **Files:** Create `src/projects/rv-reservations/docs/schema.sql`.
   - **Must include:** Complete `CREATE TABLE` DDL for `users`, `unit_templates`, `units`, `unit_media`, `floor_plans`, `seasonal_rates`, `blocked_dates`, `addons`, `delivery_zones`, `discounts`, `reservations` (**including `btree_gist` `EXCLUDE USING gist` overlap constraint with turnaround buffer!**), `reservation_addons`, `payment_ledger` (Square IDs + `idempotency_key` UNIQUE), `agreements`, `inspections`, `reviews`, `blog_posts`, `faqs`, `inquiries`, and `external_calendars`. Add indexes for search/filter queries across 45+ units.
   - **Verify:** `npm run verify`
 
-- [ ] **R16 — Write `docs/API_SPEC.md` (endpoints, Square webhooks & cron jobs)**
+- [x] **R16 — Write `docs/API_SPEC.md` (endpoints, Square webhooks & cron jobs)**
   - **Files:** Create `src/projects/rv-reservations/docs/API_SPEC.md`.
   - **Must include:** Request/response contracts for every route in `RvApiClient`, Square webhook verification notes (`x-square-hmacsha256-signature` + events `payment.updated`, `refund.updated`, `invoice.payment_made`, `dispute.created`), scheduled job specs (`14-day balance charge`, `3-day $1,000 pre-auth`, `7-day auth expiry alert`, `iCal sync`, `48-hr pickup email`), auth/RBAC matrix (`guest` / `driver` / `staff` / `admin`), and note on keeping raw DL/insurance files in a private bucket with signed URLs.
   - **Verify:** `npm run verify`
 
-- [ ] **R17 — Write `docs/.env.example` & `docs/REDIRECTS.md` (GoDaddy cutover)**
+- [x] **R17 — Write `docs/.env.example` & `docs/REDIRECTS.md` (GoDaddy cutover)**
   - **Files:** Create `src/projects/rv-reservations/docs/.env.example` and `src/projects/rv-reservations/docs/REDIRECTS.md`.
   - **Must include:** `.env.example` listing ONLY placeholder names (`DATABASE_URL=`, `SQUARE_ENVIRONMENT=sandbox`, `SQUARE_APPLICATION_ID=`, `SQUARE_LOCATION_ID=`, `SQUARE_ACCESS_TOKEN=`, `SQUARE_WEBHOOK_SIGNATURE_KEY=`, `OBJECT_STORAGE_BUCKET=`, `RESEND_API_KEY=`, `TURNSTILE_SECRET_KEY=`, `SESSION_SECRET=`, `VITE_API_BASE_URL=`, `VITE_USE_REAL_API=false` — **zero real values!**). `REDIRECTS.md` mapping all legacy GoDaddy URLs (`/reviews-3` → `/reviews`, `/florida-rv-camping-tips` → `/camping-tips`, `/terms-and-conditions` → `/terms`, all 11 `/<slug>` → `/trailers/<slug>`, `/blog/f/<slug>` → `/blog/<slug>`).
   - **Verify:** `npm run verify`
