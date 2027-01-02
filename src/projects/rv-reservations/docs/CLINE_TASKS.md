@@ -56,28 +56,28 @@ src/projects/rv-reservations/
 
 ## Phase 1 — Config, Types & Single Source of Truth (`R01`–`R05`)
 
-- [ ] **R01 — Create `config/businessConfig.ts` (single policy source)**
+- [x] **R01 — Create `config/businessConfig.ts` (single policy source)**
   - **Files:** Create `src/projects/rv-reservations/config/businessConfig.ts`.
   - **Must include:** Export `BUSINESS_CONFIG` with `brandName: 'Coastal Campers'`, `tagline`, `canonicalPhone`, `secondaryPhone`, `canonicalEmail`, `baseCity`, `serviceAreas` (`['Zephyrhills', 'Tampa', 'St. Petersburg', 'Sarasota', 'Ocala', 'World Equestrian Center (Ocala)']`), `pickupHours`, `returnWindows`, `minDriverAge`, `fleetCountTarget: 45`, `fees` (`serviceFeeCents: 2500`, `linensCents: 6000`, `brakeControllerCents: 4000`, `petFeeCents: 7500`, `extraDriverCents: 2500`, `unapprovedPetPenaltyCents: 25000`, `smokingPenaltyCents: 25000`, `lateReturnPerHourCents: 5000`, `lateReturnMaxPerDayCents: 50000`, `changeFeeCents: 5000`, `securityDepositCents: 100000`), `timing` (`balanceDueDaysPrior: 14`, `depositAuthDaysPrior: 3`, `addonCutoffHoursPrior: 24`, `minPickupNoticeHours: 48`, `holdMinutes: 15`, `winterizationMonths: [10, 11, 12, 1, 2, 3]`), `discounts` (`repeatRenterPct: 5`, `longTermMinNights: 8`, `longTermPct: 10`, `heroMinNights: 3`, `heroPct: 10`, `ocalaFreeDeliveryMinNights: 14`), `cancellationTiers`, `holidayBlackouts` (placeholder array), `paymentProvider: 'square-sandbox-mock'`. Mark unconfirmed contradictions (`minDriverAge`, `baseCity`, `canonicalPhone`, `canonicalEmail`, `serviceFee` flat vs percent) with `// TODO(review): confirm canonical value with owner`.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R02 — Add 45-unit domain types in `typesFleet.ts`**
+- [x] **R02 — Add 45-unit domain types in `typesFleet.ts`**
   - **Files:** Create `src/projects/rv-reservations/typesFleet.ts` (keep existing `types.ts` untouched until pages migrate so nothing breaks).
   - **Must include:** Export `TowClass` (`'midsize-suv' | 'half-ton' | 'three-quarter-ton' | 'delivery-only'`), `UnitStatus` (`'active' | 'maintenance' | 'storage' | 'retired'`), `UnitClass` (`'travel-trailer' | 'hybrid' | 'bunkhouse' | 'luxury-trailer' | 'fifth-wheel' | 'motorhome'`), `UnitFeature` (`'bunkhouse' | 'outdoor-kitchen' | 'slide-out' | 'off-road' | 'hybrid' | 'pet-friendly' | 'solar' | 'washer'`), `UnitSpec` (`lengthFt`, `widthFt`, `dryWeightLbs`, `gvwrLbs`, `hitchWeightLbs`, `sleeps`, `slideOuts`, `freshGal`, `grayGal`, `blackGal`, `towClass`, `features`), `UnitMediaItem` (`id`, `url`, `caption`, `alt`, `isPrimary`), `FleetUnit` (extends basics with `slug`, `nickname`, `vinPlaceholder`, `platePlaceholder`, `status`, `unitClass`, `baseNightlyRateCents`, `minNights`, `deliveryMinNights`, `turnaroundBufferDays`, `securityDepositCents`, `specs`, `media`, `floorPlanId`, `featured`, `wheelbaseLegacyId?`), `SeasonalRateRule`, `BlockedDateRange`, `AddonItem`, `DeliveryZone`, `UnitFilterQuery`, `PaginatedResult<T>`.
   - **Avoid:** Do not use float dollars in new backend-aligned types — use integer cents (`*Cents`).
   - **Verify:** `npm run check:fast`
 
-- [ ] **R03 — Add payment, quote, agreement & ops types in `typesBooking.ts`**
+- [x] **R03 — Add payment, quote, agreement & ops types in `typesBooking.ts`**
   - **Files:** Create `src/projects/rv-reservations/typesBooking.ts`.
   - **Must include:** Export `FulfillmentMode` (`'self-tow' | 'delivery'`), `BookingStatus` (`'draft-hold' | 'awaiting-approval' | 'confirmed' | 'checked-out' | 'returned' | 'completed' | 'cancelled'`), `PaymentKind` (`'down-payment' | 'balance' | 'addon' | 'deposit-hold' | 'deposit-capture' | 'late-fee' | 'damage-fee' | 'refund'`), `PaymentStatus` (`'pending' | 'authorized' | 'captured' | 'refunded' | 'failed' | 'voided'`), `QuoteLineItem`, `QuoteBreakdown`, `QuoteRequest`, `PaymentLedgerEntry` (with `provider: 'square' | 'mock-square'`, `squarePaymentId`, `squareCustomerId`, `squareCardId`, `squareInvoiceId`, `idempotencyKey`, `amountCents`, `status`, `createdAt`), `AgreementSignature`, `TowVehicleCheck` (`hasFrameHitch`, `hasSevenPin`, `hasBrakeController`, `vehicleYearMakeModel`), `InspectionChecklistItem`, `InspectionRecord`, `DispatchEntry`, `MaintenanceTask`, `InquiryRecord`, `CmsBlogPost`, `CmsFaqItem`.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R04 — Add `pricingEngine.ts` + pure unit tests**
+- [x] **R04 — Add `pricingEngine.ts` + pure unit tests**
   - **Files:** Create `src/projects/rv-reservations/services/pricingEngine.ts` and `src/projects/rv-reservations/services/pricingEngine.test.ts`.
   - **Must include:** Pure deterministic `calculateQuote(unit, request, addons, deliveryZones, seasonalRates)` returning `QuoteBreakdown`: integer cents math only, applies seasonal multipliers, enforces `minNights` & `deliveryMinNights`, applies free Ocala/WEC delivery at `>= 14` nights, enforces non-stacking discount precedence (long-term `>7` nights overrides repeat-renter `5%`; hero discount handled clearly), computes down payment vs 14-day balance, 3-day security deposit pre-auth flag, **flags trips `> 7` days as needing deposit refresh or refundable charge** (Square auth window!), placeholder FL tax rate marked `TODO(review)`. Write ≥ 8 unit tests covering seasonal rate, Ocala free delivery, discount non-stacking, short vs >7-day deposit rule, add-ons, and invalid dates.
   - **Verify:** `npx vitest run src/projects/rv-reservations/services/pricingEngine.test.ts` then `npm run check:fast`
 
-- [ ] **R05 — Add `config/coastalColors.css` design tokens**
+- [x] **R05 — Add `config/coastalColors.css` design tokens**
   - **Files:** Create `src/projects/rv-reservations/styles-brand.css` (do not delete existing styles yet).
   - **Must include:** Define Coastal Campers brand palette variables scoped inside `.proj-rv-reservations` (coastal teal `#0f766e` / `#0d9488`, deep navy `#0f172a`, warm sand `#f8f5ef`, crisp slate borders, high-contrast white cards, warm amber accent) + responsive typography helpers (`--rvr-font-display`, `--rvr-font-body`) without any external CDN `@import` or font URLs (leave a `TODO(review)` note for adding self-hosted fonts after extraction).
   - **Avoid:** Do not write `:root`, `html`, `body`, or `#root`.
