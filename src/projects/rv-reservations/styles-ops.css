@@ -19,8 +19,8 @@
   justify-content: center;
 }
 .proj-rv-reservations .rvr-nav-link {
-  padding: 6px 9px;
-  font-size: 0.84rem;
+  padding: 6px 8px;
+  font-size: 0.82rem;
   white-space: nowrap;
 }
 .proj-rv-reservations .rvr-nav-actions {
@@ -149,34 +149,34 @@
 .proj-rv-reservations .rvr-gantt-unit {
   position: sticky;
   left: 0;
-  background: #f8fafc;
+  background: #f8f3ea;
   text-align: left !important;
   font-weight: 700;
   min-width: 165px;
   z-index: 2;
 }
-.proj-rv-reservations .rvr-gantt-confirmed { background: #0d9488; color: #ffffff; font-weight: 700; }
-.proj-rv-reservations .rvr-gantt-checked-out { background: #1d4ed8; color: #ffffff; font-weight: 700; }
-.proj-rv-reservations .rvr-gantt-prep { background: #fef3c7; color: #92400e; }
-.proj-rv-reservations .rvr-gantt-maintenance { background: #fee2e2; color: #b91c1c; font-weight: 700; }
-.proj-rv-reservations .rvr-gantt-hold { background: #e0e7ff; color: #3730a3; }
+.proj-rv-reservations .rvr-gantt-confirmed { background: #2d4a34; color: #fffdf9; font-weight: 700; }
+.proj-rv-reservations .rvr-gantt-checked-out { background: #3b556b; color: #fffdf9; font-weight: 700; }
+.proj-rv-reservations .rvr-gantt-prep { background: #fdf1e2; color: #8c4512; }
+.proj-rv-reservations .rvr-gantt-maintenance { background: #fceae7; color: #a62c22; font-weight: 700; }
+.proj-rv-reservations .rvr-gantt-hold { background: #ece8df; color: #473d31; }
 
 .proj-rv-reservations .rvr-ops-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
-  background: #ffffff;
+  background: #fffdf9;
 }
 .proj-rv-reservations .rvr-ops-table th,
 .proj-rv-reservations .rvr-ops-table td {
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e5dccb;
   padding: 8px 10px;
   text-align: left;
 }
 .proj-rv-reservations .rvr-ops-panel {
-  background: #ffffff;
-  border: 1px solid var(--rvr-slate-border, #d7dee6);
-  border-radius: 12px;
+  background: #fffdf9;
+  border: 1px solid var(--rvr-slate-border, #ddd2c0);
+  border-radius: 14px;
   padding: 18px;
   min-width: 0;
 }

@@ -3,6 +3,7 @@
 import { BUSINESS_CONFIG } from '../config/businessConfig.ts'
 import type { FleetUnit, TowClass, UnitClass, UnitFeature, UnitStatus } from '../typesFleet.ts'
 import { COASTAL_SEED_UNITS } from './coastalSeedUnits.ts'
+import { SCAFFOLD_FLEET_PHOTOS, SITE_PHOTOS } from './photoBank.ts'
 
 // TODO(review): units 012-045 are deterministic scaffold placeholders to replace with live fleet inventory
 const PLACEHOLDER_MODELS: ReadonlyArray<{
@@ -61,12 +62,12 @@ const PLACEHOLDER_MODELS: ReadonlyArray<{
 ]
 
 const GRADIENTS = [
-  'linear-gradient(135deg, #0f766e, #0f172a)',
-  'linear-gradient(135deg, #115e59, #1e3a5f)',
-  'linear-gradient(135deg, #0e7490, #334155)',
-  'linear-gradient(135deg, #1e293b, #b45309)',
-  'linear-gradient(135deg, #0369a1, #0d9488)',
-  'linear-gradient(135deg, #166534, #0f172a)',
+  'linear-gradient(135deg, #2d4a34, #231f1a)',
+  'linear-gradient(135deg, #3d6346, #383129)',
+  'linear-gradient(135deg, #6b4b2a, #231f1a)',
+  'linear-gradient(135deg, #383129, #b8621b)',
+  'linear-gradient(135deg, #4b5d44, #2d4a34)',
+  'linear-gradient(135deg, #2f3e34, #231f1a)',
 ]
 
 const PREFIXES = [
@@ -77,13 +78,14 @@ function buildScaffoldUnit(idx: number): FleetUnit {
   const tmpl = PLACEHOLDER_MODELS[(idx - 12) % PLACEHOLDER_MODELS.length] ?? PLACEHOLDER_MODELS[0]
   if (!tmpl) throw new Error('Missing fleet template')
   const pad = String(idx).padStart(3, '0')
-  const prefix = PREFIXES[(idx - 12) % PREFIXES.length] ?? 'Coastal'
+  const prefix = PREFIXES[(idx - 12) % PREFIXES.length] ?? 'Zephyrhills'
   const status: UnitStatus =
     idx >= 42 && idx <= 44 ? 'maintenance' : idx === 45 ? 'storage' : 'active'
   const rateBump = ((idx * 3) % 5) * 300
   const year = 2020 + (idx % 6)
   const nickname = `${prefix} ${idx}`
-  const gradient = GRADIENTS[idx % GRADIENTS.length] ?? 'linear-gradient(135deg, #0f766e, #0f172a)'
+  const gradient = GRADIENTS[idx % GRADIENTS.length] ?? 'linear-gradient(135deg, #2d4a34, #231f1a)'
+  const photo = SCAFFOLD_FLEET_PHOTOS[(idx - 12) % SCAFFOLD_FLEET_PHOTOS.length]
 
   return {
     id: `unit-${pad}`,
@@ -118,10 +120,18 @@ function buildScaffoldUnit(idx: number): FleetUnit {
     media: [
       {
         id: `unit-${pad}-m1`,
-        url: '',
-        caption: `${nickname} — Placeholder Exterior`,
-        alt: `${year} ${tmpl.make} ${tmpl.model} fleet slot ${pad}`,
+        url: photo?.url ?? '',
+        caption: `${nickname} — Representative Fleet Photo`,
+        alt: photo?.alt ?? `${year} ${tmpl.make} ${tmpl.model} fleet slot ${pad}`,
         isPrimary: true,
+        placeholderGradient: gradient,
+      },
+      {
+        id: `unit-${pad}-m2`,
+        url: idx % 2 === 0 ? SITE_PHOTOS.interiorLiving : SITE_PHOTOS.interiorLounge,
+        caption: `${nickname} — Representative Interior`,
+        alt: `Representative camper interior for ${nickname}`,
+        isPrimary: false,
         placeholderGradient: gradient,
       },
     ],

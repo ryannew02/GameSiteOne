@@ -1,4 +1,4 @@
-// src/projects/rv-reservations/components/Nav.tsx — Coastal Campers top navigation chrome
+// src/projects/rv-reservations/components/Nav.tsx — Warm local top navigation with custom pine & camper mark
 
 import { useState } from 'react'
 import { BUSINESS_CONFIG } from '../config/businessConfig.ts'
@@ -17,12 +17,28 @@ interface NavProps {
 const NAV_ITEMS: ReadonlyArray<{ route: RouteName; label: string }> = [
   { route: 'home', label: 'Home' },
   { route: 'search', label: 'Inventory' },
-  { route: 'camping-tips', label: 'Camping Tips' },
+  { route: 'gallery-hub', label: 'Gallery' },
+  { route: 'camping-tips', label: 'Parks' },
   { route: 'faq', label: 'FAQ' },
   { route: 'reviews', label: 'Reviews' },
   { route: 'contact', label: 'Contact' },
   { route: 'checkin', label: 'Check In' },
 ]
+
+export function BrandEmblem({ light = false }: { light?: boolean }) {
+  const stroke = light ? '#f3bd82' : '#2d4a34'
+  const pine = light ? '#a8cbb0' : '#3d6346'
+  return (
+    <svg width="26" height="22" viewBox="0 0 26 22" fill="none" aria-hidden="true">
+      <path d="M2 18h22" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M4 15.5V9.5A2.5 2.5 0 0 1 6.5 7H14a2.5 2.5 0 0 1 2.5 2.5v6H4Z" stroke={stroke} strokeWidth="1.8" strokeLinejoin="round" />
+      <rect x="7.2" y="9.8" width="4.5" height="3.2" rx="0.8" stroke={stroke} strokeWidth="1.4" />
+      <circle cx="9.2" cy="16.4" r="1.7" fill={light ? '#231f1a' : '#fffdf9'} stroke={stroke} strokeWidth="1.5" />
+      <path d="M20.5 4.5 17.6 10.5h5.8L20.5 4.5Z" fill={pine} />
+      <path d="M20.5 8.5 17.2 15h6.6L20.5 8.5Z" fill={pine} />
+    </svg>
+  )
+}
 
 export function Nav({ route, userName, onLogout, isLoggedIn, isAdmin }: NavProps) {
   const [showLogin, setShowLogin] = useState(false)
@@ -37,8 +53,8 @@ export function Nav({ route, userName, onLogout, isLoggedIn, isAdmin }: NavProps
   return (
     <>
       <nav className="rvr-nav" aria-label={`${BUSINESS_CONFIG.brandName} Navigation`}>
-        <button type="button" className="rvr-nav-brand" style={{ color: 'var(--rvr-teal-700)' }} onClick={() => go('home')}>
-          <span aria-hidden="true">🏕️</span>
+        <button type="button" className="rvr-nav-brand" onClick={() => go('home')}>
+          <BrandEmblem />
           <span>{BUSINESS_CONFIG.brandName}</span>
         </button>
 
@@ -95,7 +111,7 @@ export function Nav({ route, userName, onLogout, isLoggedIn, isAdmin }: NavProps
               </button>
             </>
           ) : (
-            <button type="button" className="rvr-btn-teal" onClick={() => setShowLogin(true)}>
+            <button type="button" className="rvr-btn-teal" style={{ padding: '7px 14px', fontSize: '0.84rem' }} onClick={() => setShowLogin(true)}>
               Sign In
             </button>
           )}

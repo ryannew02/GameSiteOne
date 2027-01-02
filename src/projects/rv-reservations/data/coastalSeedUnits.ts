@@ -2,6 +2,7 @@
 
 import { BUSINESS_CONFIG } from '../config/businessConfig.ts'
 import type { FleetUnit, TowClass, UnitClass, UnitFeature } from '../typesFleet.ts'
+import { SEED_UNIT_PHOTOS } from './photoBank.ts'
 
 interface SeedInput {
   idx: number
@@ -37,6 +38,7 @@ const DEFAULT_GEAR = [
 
 function makeUnit(s: SeedInput): FleetUnit {
   const id = `unit-${String(s.idx).padStart(3, '0')}`
+  const photos = SEED_UNIT_PHOTOS[id]
   return {
     id,
     slug: s.slug,
@@ -70,21 +72,28 @@ function makeUnit(s: SeedInput): FleetUnit {
     media: [
       {
         id: `${id}-m1`,
-        // TODO(review): verify exact weights, rates, and replace gradient with CDN photo URL
-        url: '',
-        caption: `${s.nickname} — Exterior Profile`,
-        alt: `${s.year} ${s.make} ${s.model} travel trailer named ${s.nickname}`,
+        url: photos?.primary ?? '',
+        caption: `${s.nickname} — Exterior View`,
+        alt: photos?.primaryAlt ?? `${s.year} ${s.make} ${s.model} travel trailer named ${s.nickname}`,
         isPrimary: true,
         placeholderGradient: s.gradient,
       },
       {
         id: `${id}-m2`,
-        url: '',
-        caption: `${s.nickname} — Interior Lounge & Sleeping`,
-        alt: `Interior layout inside ${s.nickname}`,
+        url: photos?.secondary ?? '',
+        caption: `${s.nickname} — Inside & Camp Life`,
+        alt: photos?.secondaryAlt ?? `Interior layout inside ${s.nickname}`,
         isPrimary: false,
-        placeholderGradient: 'linear-gradient(135deg, #1e293b, #0f766e)',
+        placeholderGradient: 'linear-gradient(135deg, #2d4a34, #383129)',
       },
+      ...(photos?.extra ?? []).map((ex, i) => ({
+        id: `${id}-m${i + 3}`,
+        url: ex.url,
+        caption: `${s.nickname} — ${ex.caption}`,
+        alt: ex.alt,
+        isPrimary: false,
+        placeholderGradient: s.gradient,
+      })),
     ],
     floorPlanId: s.unitClass === 'bunkhouse' ? 'bunk-22' : s.luxuryCollection ? 'lux-26' : 'compact-18',
     featured: Boolean(s.featured),

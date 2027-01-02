@@ -1,4 +1,4 @@
-// src/projects/rv-reservations/components/UnitCard45.tsx — 45-unit catalog card with compare & trip estimate
+// src/projects/rv-reservations/components/UnitCard45.tsx — Photo-first warm fleet card
 
 import { formatCents, formatNightlyRate, TOW_CLASS_LABELS } from '../services/formatters.ts'
 import { navigate } from '../store.ts'
@@ -21,47 +21,49 @@ export function UnitCard45({
 }: UnitCard45Props) {
   const isDeliveryOnly = unit.specs.towClass === 'delivery-only'
   const estTripCents = selectedNights > 0 ? unit.baseNightlyRateCents * selectedNights : null
+  const primary = unit.media[0]
 
   return (
     <article
+      className="rvr-story-card"
       style={{
-        background: '#fff',
-        border: `1px solid ${isCompared ? 'var(--rvr-teal-600)' : 'var(--rvr-slate-border)'}`,
-        borderRadius: 12,
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        boxShadow: 'var(--rvr-shadow-card)',
+        borderColor: isCompared ? 'var(--rvr-pine-600)' : 'var(--rvr-cedar-border)',
+        borderRadius: 14,
       }}
     >
       <div
         className="rvr-card-media-16x10"
-        style={{ background: unit.media[0]?.placeholderGradient ?? 'linear-gradient(135deg, #0f766e, #0f172a)' }}
+        style={{ background: primary?.placeholderGradient ?? 'linear-gradient(135deg, #2d4a34, #231f1a)' }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+        {primary?.url && (
+          <img src={primary.url} alt={primary.alt} loading="lazy" />
+        )}
+        <div className="rvr-media-scrim">
           <span>{unit.year} {unit.make}</span>
           {unit.luxuryCollection && (
-            <span style={{ background: '#d97706', padding: '2px 8px', borderRadius: 999, fontSize: '0.72rem' }}>
+            <span style={{ background: 'var(--rvr-amber-600)', color: '#fffdf9', padding: '2px 9px', borderRadius: 999, fontSize: '0.72rem' }}>
               Luxury
             </span>
           )}
         </div>
       </div>
 
-      <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
+      <div style={{ padding: 15, display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
           <span className={`rvr-tow-badge${isDeliveryOnly ? ' is-delivery' : ''}`}>
             {TOW_CLASS_LABELS[unit.specs.towClass]}
           </span>
           {unit.status !== 'active' && (
-            <span className="rvr-alert-warn" style={{ padding: '2px 6px', fontSize: '0.72rem' }}>
+            <span className="rvr-alert-warn" style={{ padding: '2px 7px', fontSize: '0.72rem' }}>
               {unit.status}
             </span>
           )}
         </div>
 
         <div>
-          <h3 style={{ margin: '2px 0', fontSize: '1.08rem' }}>{unit.nickname}</h3>
+          <h3 className="rvr-display-heading" style={{ margin: '2px 0', fontSize: '1.16rem' }}>
+            {unit.nickname}
+          </h3>
           <p style={{ margin: 0, color: 'var(--rvr-muted)', fontSize: '0.84rem' }}>{unit.model}</p>
         </div>
 
@@ -69,20 +71,20 @@ export function UnitCard45({
           Sleeps {unit.specs.sleeps} · {unit.specs.lengthFt} ft · {unit.specs.dryWeightLbs.toLocaleString()} lbs dry
         </p>
 
-        <div style={{ marginTop: 'auto', paddingTop: 8, borderTop: '1px solid #f1f5f9' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px 10px', marginBottom: 8 }}>
-            <strong style={{ fontSize: '1.05rem', color: 'var(--rvr-navy-900)', whiteSpace: 'nowrap' }}>
+        <div style={{ marginTop: 'auto', paddingTop: 10, borderTop: '1px solid var(--rvr-linen-100)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px 10px', marginBottom: 10 }}>
+            <strong style={{ fontSize: '1.08rem', color: 'var(--rvr-bark-900)', whiteSpace: 'nowrap' }}>
               {formatNightlyRate(unit.baseNightlyRateCents)}
             </strong>
             {estTripCents !== null && (
-              <span style={{ fontSize: '0.8rem', color: 'var(--rvr-teal-700)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--rvr-pine-700)', fontWeight: 700, whiteSpace: 'nowrap' }}>
                 Est. {formatCents(estTripCents)} ({selectedNights}n)
               </span>
             )}
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem', cursor: 'pointer' }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.84rem', color: 'var(--rvr-muted)', cursor: 'pointer' }}>
               <input
                 type="checkbox"
                 checked={isCompared}
@@ -91,7 +93,7 @@ export function UnitCard45({
               />
               Compare
             </label>
-            <button type="button" className="rvr-btn-teal" onClick={() => navigate('detail', unit.slug)}>
+            <button type="button" className="rvr-btn-teal" style={{ padding: '8px 14px', fontSize: '0.85rem' }} onClick={() => navigate('detail', unit.slug)}>
               View Trailer
             </button>
           </div>
