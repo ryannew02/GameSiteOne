@@ -262,22 +262,22 @@ src/projects/rv-reservations/
 
 ## Phase 8 — 45-Unit Admin Operations Dashboard (`R33`–`R36`)
 
-- [ ] **R33 — Create `components/AdminGanttCalendar.tsx` (45-unit availability matrix)**
+- [x] **R33 — Create `components/AdminGanttCalendar.tsx` (45-unit availability matrix)**
   - **Files:** Create `src/projects/rv-reservations/components/AdminGanttCalendar.tsx` and scoped CSS in `styles-ops.css`.
   - **Must include:** 14-day or 30-day horizontal scrolling grid with all 45 units on the Y-axis (filterable by `UnitStatus` and `TowClass`), showing color-coded blocks for `confirmed`, `checked-out`, `prep-buffer`, and `maintenance`. Include prev/next week navigation and click-to-inspect popover.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R34 — Create `components/AdminDispatchOps.tsx` (delivery & turnaround board)**
+- [x] **R34 — Create `components/AdminDispatchOps.tsx` (delivery & turnaround board)**
   - **Files:** Create `src/projects/rv-reservations/components/AdminDispatchOps.tsx`.
   - **Must include:** Two sub-views: (1) Daily Dispatch schedule (pickups, deliveries, setups, returns sorted by zone/WEC, driver assignment dropdown), and (2) Turnaround Prep & Maintenance checklist per unit (sanitizing, propane, tanks, tires, roof seals, chairs/kitchenware) persisted via mock store.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R35 — Create `components/AdminPaymentsConsole.tsx` & bulk rate editor**
+- [x] **R35 — Create `components/AdminPaymentsConsole.tsx` & bulk rate editor**
   - **Files:** Create `src/projects/rv-reservations/components/AdminPaymentsConsole.tsx` and `src/projects/rv-reservations/components/AdminBulkRates.tsx`.
   - **Must include:** `AdminPaymentsConsole` displays Square ledger rows, upcoming 14-day balances, 3-day deposit pre-auth queue, expiring-auth warning badges, and buttons wired to `mockSquareAdapter` (`Trigger Hold`, `Capture`, `Void`, `Issue Refund`). `AdminBulkRates` lets admin select a `UnitClass` and apply a seasonal rate multiplier or minimum-night update across multiple units at once.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R36 — Wire ops tabs into `AdminPage.tsx`, add KPI cards & final QA**
+- [x] **R36 — Wire ops tabs into `AdminPage.tsx`, add KPI cards & final QA**
   - **Files:** Edit `src/projects/rv-reservations/pages/AdminPage.tsx`, `src/projects/rv-reservations/components/AdminLayout.tsx`, and `src/projects/rv-reservations/index.tsx` (plus update `docs/REVIEW_HANDOFF.md`).
   - **Must include:** Add `Calendar`, `Dispatch`, `Payments`, `Bulk Rates` tabs alongside `Listings`, `Reservations`, `Users`, `Reviews` + compact KPI header strip (Active Units, Booked Today, Occupancy %, Scheduled 14-Day Balances, Open Maintenance). Create `src/projects/rv-reservations/docs/REVIEW_HANDOFF.md` listing every remaining `TODO(review)` marker and what passed.
   - **Verify:** `npm run check` (full `verify` + `tsc` + `eslint` + `vitest` + `vite build`).
