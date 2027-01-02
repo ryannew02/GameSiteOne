@@ -136,3 +136,18 @@ export function clearAllData(): void {
     // Ignore storage errors
   }
 }
+
+export function readScopedJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw) return fallback
+    return JSON.parse(raw) as T
+  } catch {
+    return fallback
+  }
+}
+
+export function writeScopedJson<T>(key: string, data: T): void {
+  writeJson(key, data)
+}
+

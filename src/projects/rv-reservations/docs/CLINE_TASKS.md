@@ -126,28 +126,28 @@ src/projects/rv-reservations/
 
 ## Phase 3 — Typed API Client, Mock Backend & Square Adapter (`R10`–`R14`)
 
-- [ ] **R10 — Define `services/apiContracts.ts` (frontend ↔ backend interface)**
+- [x] **R10 — Define `services/apiContracts.ts` (frontend ↔ backend interface)**
   - **Files:** Create `src/projects/rv-reservations/services/apiContracts.ts`.
   - **Must include:** Export `RvApiClient` interface covering `listUnits(query)`, `getUnitBySlug(slug)`, `createQuote(req)`, `listDeliveryZones()`, `listAddons()`, `createReservationHold(req)`, `payReservation(id, paymentReq)`, `lookupReservation(code, email)`, `submitCheckin(id, payload)`, `submitInquiry(req)`, `submitReview(req)`, `listReviews()`, `listBlog()`, `listFaqs()`, and admin stubs (`saveUnit`, `bulkUpdateRates`, `addBlockedDate`, `getAdminCalendar`, `getDispatchSchedule`, `refundReservation`, `triggerDepositHold`, `saveInspection`, `getKpiReport`).
   - **Avoid:** Do not import `fetch` URLs or Node modules in this pure contract file.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R11 — Define `services/paymentAdapter.ts` (Square Business interface + mock)**
+- [x] **R11 — Define `services/paymentAdapter.ts` (Square Business interface + mock)**
   - **Files:** Create `src/projects/rv-reservations/services/paymentAdapter.ts` and `src/projects/rv-reservations/services/paymentAdapter.test.ts`.
   - **Must include:** Export `PaymentProviderAdapter` interface (`tokenizeCard`, `chargePayment`, `saveCardOnFile`, `createDepositAuthorization`, `captureAuthorization`, `voidAuthorization`, `createInvoice`, `issueRefund`) using `idempotencyKey` on every mutating call, plus `mockSquareAdapter` that simulates realistic `sq_mock_*` payment IDs, declines when `amountCents <= 0` or test token `'tok_decline'`, logs ledger entries, and **warns when `stayNights > 7` for pre-auth expiry**. Include unit tests for success, decline, idempotency replay (same key returns same payment ID), and refund validation.
   - **Verify:** `npx vitest run src/projects/rv-reservations/services/paymentAdapter.test.ts` then `npm run check:fast`
 
-- [ ] **R12 — Create `services/availabilityService.ts` (buffer-aware 45-unit conflicts)**
+- [x] **R12 — Create `services/availabilityService.ts` (buffer-aware 45-unit conflicts)**
   - **Files:** Create `src/projects/rv-reservations/services/availabilityService.ts` and `src/projects/rv-reservations/services/availabilityService.test.ts`.
   - **Must include:** Pure functions `addDaysIso(dateStr, days)`, `getEffectiveBlockedRange(checkIn, checkOut, turnaroundBufferDays)`, `isUnitAvailable(unit, checkIn, checkOut, reservations, blocks)`, `filterAvailableUnits(units, query, reservations, blocks)`, and `validateLeadTime(checkIn, minNoticeHours, now?)` using `dateUtils.ts`. Test turnaround buffer (cannot book next day when `buffer = 1`), cancelled bookings ignored, maintenance block respected, and lead-time rejection.
   - **Verify:** `npx vitest run src/projects/rv-reservations/services/availabilityService.test.ts` then `npm run check:fast`
 
-- [ ] **R13 — Create `services/mockApiClient.ts` (in-memory + storage-backed API mock)**
+- [x] **R13 — Create `services/mockApiClient.ts` (in-memory + storage-backed API mock)**
   - **Files:** Create `src/projects/rv-reservations/services/mockApiClient.ts`.
   - **Must include:** Implements `RvApiClient` using `FLEET_45`, `pricingEngine`, `availabilityService`, and `mockSquareAdapter`. Supports **pagination** (`page`, `limit`, default `12`) so 45 units render cleanly. Uses `storage.ts` wrappers (never touches browser storage directly!). Mark `// TODO(review): swap with httpApiClient pointing to standalone API`.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R14 — Create `services/httpApiClient.ts` (production fetch stub)**
+- [x] **R14 — Create `services/httpApiClient.ts` (production fetch stub)**
   - **Files:** Create `src/projects/rv-reservations/services/httpApiClient.ts` and `src/projects/rv-reservations/services/apiFactory.ts`.
   - **Must include:** `httpApiClient` skeleton implementing `RvApiClient` against `VITE_API_BASE_URL` (typed `fetch` wrapper with JSON parsing, error normalization, `credentials: 'include'`), never called unless `VITE_USE_REAL_API === 'true'`. `apiFactory.ts` exports `getApiClient()` defaulting to `mockApiClient`.
   - **Verify:** `npm run check:fast`
