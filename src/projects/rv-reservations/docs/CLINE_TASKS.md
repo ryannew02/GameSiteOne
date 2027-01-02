@@ -233,27 +233,27 @@ src/projects/rv-reservations/
 
 ## Phase 7 — Content, Trust & Legal Pages (`R28`–`R32`)
 
-- [ ] **R28 — Create `pages/ContactPage.tsx` (fixes live site's 404)**
+- [x] **R28 — Create `pages/ContactPage.tsx` (fixes live site's 404)**
   - **Files:** Create `src/projects/rv-reservations/pages/ContactPage.tsx`.
   - **Must include:** Canonical phone/email/hours from `BUSINESS_CONFIG`, Zephyrhills/service-area summary (including Ocala WEC delivery callout), social links, and validated inquiry form (topic selector: *General*, *Delivery Quote*, *Ocala WEC / Long-Term*, *Boondocking*, *Military/Hero Discount*) calling `mockApiClient.submitInquiry()`.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R29 — Create `pages/FaqPage.tsx` (searchable categorized accordion)**
+- [x] **R29 — Create `pages/FaqPage.tsx` (searchable categorized accordion)**
   - **Files:** Create `src/projects/rv-reservations/pages/FaqPage.tsx`.
   - **Must include:** Search input + category tabs over `FAQ_SEED` using accessible `<details>`/`<summary>` or ARIA accordion buttons, Curt Echo Bluetooth brake controller callout box, and CTA link to `/contact`.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R30 — Create `pages/CampingTipsPage.tsx` & `pages/ReviewsPage.tsx`**
+- [x] **R30 — Create `pages/CampingTipsPage.tsx` & `pages/ReviewsPage.tsx`**
   - **Files:** Create `src/projects/rv-reservations/pages/CampingTipsPage.tsx` and `src/projects/rv-reservations/pages/ReviewsPage.tsx`.
   - **Must include:** `CampingTipsPage` renders `CAMPING_TIPS_SEED` cards with HTTPS links + Nov–Apr snowbird alert. `ReviewsPage` shows average rating summary, review cards sourced from `REVIEWS_SEED` + submitted browser reviews, links to Outdoorsy/Google (`TODO(review)` for exact URLs), and filter by trailer.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R31 — Create `pages/BlogPage.tsx` & `pages/GalleryHubPage.tsx`**
+- [x] **R31 — Create `pages/BlogPage.tsx` & `pages/GalleryHubPage.tsx`**
   - **Files:** Create `src/projects/rv-reservations/pages/BlogPage.tsx` and `src/projects/rv-reservations/pages/GalleryHubPage.tsx`.
   - **Must include:** `BlogPage` supports index list + single post reader (`/blog/:slug`) over `BLOG_SEED` with CTA link to Inventory. `GalleryHubPage` renders multi-unit adventure gallery grid with keyboard lightbox (`Escape`/`ArrowLeft`/`ArrowRight`) + clean Instagram link (no broken *"Feed coming soon"* widget).
   - **Verify:** `npm run check:fast`
 
-- [ ] **R32 — Create `pages/TermsPage.tsx` & `pages/PrivacyPage.tsx`**
+- [x] **R32 — Create `pages/TermsPage.tsx` & `pages/PrivacyPage.tsx`**
   - **Files:** Create `src/projects/rv-reservations/pages/TermsPage.tsx` and `src/projects/rv-reservations/pages/PrivacyPage.tsx`.
   - **Must include:** Clean anchored HTML sections for Terms & Conditions generated dynamically from `BUSINESS_CONFIG` (Age, Card & `$1,000` Deposit, Cancellation Tiers, Late/Dumping Fees, Pet/Smoking Rules, Winterization, Permitted Roads, Insurance Requirement) + printable button (`window.print()`) + placeholder PDF link (`TODO(review)`). `PrivacyPage` covers contact forms, Square payment tokenization (no stored raw cards), DL/insurance uploads, and retention.
   - **Verify:** `npm run check:fast`

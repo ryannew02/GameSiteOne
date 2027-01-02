@@ -19,6 +19,14 @@ import { GalleryPage } from './pages/GalleryPage.tsx'
 import { BookingPage } from './pages/BookingPage.tsx'
 import { CheckinPage } from './pages/CheckinPage.tsx'
 import { AccountPage } from './pages/AccountPage.tsx'
+import { ContactPage } from './pages/ContactPage.tsx'
+import { FaqPage } from './pages/FaqPage.tsx'
+import { CampingTipsPage } from './pages/CampingTipsPage.tsx'
+import { ReviewsPage } from './pages/ReviewsPage.tsx'
+import { BlogPage } from './pages/BlogPage.tsx'
+import { GalleryHubPage } from './pages/GalleryHubPage.tsx'
+import { TermsPage } from './pages/TermsPage.tsx'
+import { PrivacyPage } from './pages/PrivacyPage.tsx'
 import { AdminPage } from './pages/AdminPage.tsx'
 import './styles.css'
 import './styles-brand.css'
@@ -48,6 +56,16 @@ export default function RvReservationsApp({ subpath, navigate: platformNavigate 
       case 'booking': return <BookingPage />
       case 'checkin': return <CheckinPage />
       case 'account': return <AccountPage />
+      case 'about':
+      case 'contact': return <ContactPage />
+      case 'faq': return <FaqPage />
+      case 'camping-tips': return <CampingTipsPage />
+      case 'reviews': return <ReviewsPage />
+      case 'blog':
+      case 'blog-post': return <BlogPage />
+      case 'gallery-hub': return <GalleryHubPage />
+      case 'terms': return <TermsPage />
+      case 'privacy': return <PrivacyPage />
       case 'admin':
       case 'admin-listings':
       case 'admin-reservations':
