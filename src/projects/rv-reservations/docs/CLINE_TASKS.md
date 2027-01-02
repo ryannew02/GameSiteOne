@@ -87,7 +87,7 @@ src/projects/rv-reservations/
 
 ## Phase 2 — Real 11-Unit Seed + 45-Unit Fleet Generator (`R06`–`R09`)
 
-- [ ] **R06 — Create `data/coastalSeedUnits.ts` (11 real Coastal Campers trailers)**
+- [x] **R06 — Create `data/coastalSeedUnits.ts` (11 real Coastal Campers trailers)**
   - **Files:** Create `src/projects/rv-reservations/data/coastalSeedUnits.ts`.
   - **Must include:** Encode the 11 real trailers from `coastalcampersfl.com` with clean slugs, nicknames, makes/models/years, tow classes, legacy Wheelbase IDs where known, and `// TODO(review): verify exact weights, rates, and real photos`:
     1. `coastal-comfort` (2018 Forest River Salem Bunkhouse, WB `281593`)
@@ -103,17 +103,17 @@ src/projects/rv-reservations/
     11. `coastal-explorer` (2018 Viking Bunkhouse, midsize-suv, WB `194870`)
   - **Verify:** `npm run check:fast`
 
-- [ ] **R07 — Create `data/fleet45.ts` (expands catalog to 45 deterministic units)**
+- [x] **R07 — Create `data/fleet45.ts` (expands catalog to 45 deterministic units)**
   - **Files:** Create `src/projects/rv-reservations/data/fleet45.ts` and `src/projects/rv-reservations/data/fleet45.test.ts`.
   - **Must include:** Combine `COASTAL_SEED_UNITS` (11 units) with 34 deterministically generated scaffold units (`unit-012` through `unit-045`) across `midsize-suv`, `half-ton`, `three-quarter-ton`, and `delivery-only` classes, with realistic varied nightly rates, weights, features, statuses (e.g., 41 `active`, 3 `maintenance`, 1 `storage`), and `TODO(review)` marker explaining these 34 are replaceable placeholders. Test: exact length `45`, unique `id` & `slug`, valid integer cents rates, non-empty `media`, valid `towClass`.
   - **Verify:** `npx vitest run src/projects/rv-reservations/data/fleet45.test.ts` then `npm run check:fast`
 
-- [ ] **R08 — Create `data/catalogMeta.ts` (addons, delivery zones, seasonal rates)**
+- [x] **R08 — Create `data/catalogMeta.ts` (addons, delivery zones, seasonal rates)**
   - **Files:** Create `src/projects/rv-reservations/data/catalogMeta.ts`.
   - **Must include:** Export `ADDON_CATALOG` (linens `\$60`, Curt Echo brake controller `\$40`, dog pet fee `\$75`, additional driver `\$25`), `DELIVERY_ZONES` (`Hillsborough River State Park`, `Tampa Bay Area`, `St. Petersburg / Pinellas`, `Sarasota`, `Ocala / World Equestrian Center (WEC)` with `freeMinNights: 14`, `Custom Central FL Quote`), and `SEASONAL_RATES` (snowbird Nov–Apr, summer peak, holiday minimum-night examples). All derived from `BUSINESS_CONFIG`.
   - **Verify:** `npm run check:fast`
 
-- [ ] **R09 — Create `data/contentSeed.ts` (FAQ, camping tips, reviews, blog stubs)**
+- [x] **R09 — Create `data/contentSeed.ts` (FAQ, camping tips, reviews, blog stubs)**
   - **Files:** Create `src/projects/rv-reservations/data/contentSeed.ts`.
   - **Must include:** Seed arrays matching `coastalcampersfl.com` categories:
     - `FAQ_SEED` (6 categories: Booking & Discounts, Towing & Brake Controllers, Delivery & Ocala WEC, Included Gear & Add-Ons, Pets & Boondocking, Pickup/Return & Cancellation — explicitly stating no generators provided & dogs only).
