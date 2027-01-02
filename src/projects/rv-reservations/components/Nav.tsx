@@ -83,9 +83,9 @@ export function Nav({ route, userName, onLogout, isLoggedIn, isAdmin }: NavProps
           <a
             href={BUSINESS_CONFIG.canonicalPhoneHref}
             className="rvr-btn rvr-btn--ghost rvr-btn--sm"
-            style={{ textDecoration: 'none' }}
+            style={{ textDecoration: 'none', whiteSpace: 'nowrap', padding: '5px 10px' }}
           >
-            📞 {BUSINESS_CONFIG.canonicalPhone}
+            {BUSINESS_CONFIG.canonicalPhone}
           </a>
           {isLoggedIn ? (
             <>

@@ -1,70 +1,144 @@
 /* src/projects/rv-reservations/styles-ops.css — Responsive layout & 45-unit admin ops styles */
 
+/* Tight single-row desktop navigation */
+.proj-rv-reservations .rvr-nav {
+  flex-wrap: nowrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+.proj-rv-reservations .rvr-nav-brand {
+  white-space: nowrap;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.proj-rv-reservations .rvr-nav-links {
+  flex-wrap: nowrap;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+}
+.proj-rv-reservations .rvr-nav-link {
+  padding: 6px 9px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+.proj-rv-reservations .rvr-nav-actions {
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: 0;
+}
 .proj-rv-reservations .rvr-mobile-toggle {
   display: none;
 }
 
-@media (max-width: 860px) {
-  .proj-rv-reservations .rvr-mobile-toggle {
-    display: inline-flex;
-  }
-  .proj-rv-reservations .rvr-nav-links {
-    display: none;
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .proj-rv-reservations .rvr-nav-links.is-open {
-    display: flex;
-  }
-  .proj-rv-reservations .rvr-nav-actions {
-    width: 100%;
-    margin-left: 0;
-    justify-content: flex-start;
-  }
+/* Responsive 2-column splits that stack cleanly on mobile */
+.proj-rv-reservations .rvr-split-search {
+  display: grid;
+  grid-template-columns: minmax(220px, 255px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.proj-rv-reservations .rvr-split-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.proj-rv-reservations .rvr-split-booking {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.proj-rv-reservations .rvr-split-search > *,
+.proj-rv-reservations .rvr-split-detail > *,
+.proj-rv-reservations .rvr-split-booking > * {
+  min-width: 0;
 }
 
+/* Keep sticky QuoteWidget clear of PlatformShell top bar */
+.proj-rv-reservations .rvr-quote-widget {
+  position: sticky;
+  top: 84px;
+}
+
+/* Scoped control styling for inline ops/check-in inputs & selects */
+.proj-rv-reservations .rvr-control,
+.proj-rv-reservations .rvr-ops-panel select,
+.proj-rv-reservations .rvr-ops-panel input[type='text'],
+.proj-rv-reservations .rvr-ops-panel input[type='email'],
+.proj-rv-reservations .rvr-ops-panel input[type='tel'],
+.proj-rv-reservations .rvr-ops-panel input[type='date'],
+.proj-rv-reservations .rvr-ops-panel input[type='number'],
+.proj-rv-reservations .rvr-ops-panel textarea,
+.proj-rv-reservations .rvr-toolbar-select {
+  width: 100%;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--rvr-slate-border, #d7dee6);
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 0.9rem;
+}
+.proj-rv-reservations .rvr-toolbar-select {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+}
+.proj-rv-reservations .rvr-line-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 3px 0;
+}
+.proj-rv-reservations .rvr-line-row > span:last-child,
+.proj-rv-reservations .rvr-line-row > strong:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* KPI grid & cards */
 .proj-rv-reservations .rvr-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
-
 .proj-rv-reservations .rvr-kpi-card {
   background: #ffffff;
   border: 1px solid var(--rvr-slate-border, #d7dee6);
   border-radius: 10px;
   padding: 14px;
+  min-width: 0;
 }
-
 .proj-rv-reservations .rvr-kpi-label {
   font-size: 0.78rem;
   color: var(--rvr-muted, #475569);
   font-weight: 600;
 }
-
 .proj-rv-reservations .rvr-kpi-value {
-  font-size: 1.55rem;
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
   font-weight: 800;
   color: var(--rvr-navy-900, #0f172a);
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 
+/* Gantt & ops tables */
 .proj-rv-reservations .rvr-gantt-wrap {
   overflow-x: auto;
   border: 1px solid var(--rvr-slate-border, #d7dee6);
   border-radius: 10px;
   background: #ffffff;
 }
-
 .proj-rv-reservations .rvr-gantt-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.78rem;
   min-width: 780px;
 }
-
 .proj-rv-reservations .rvr-gantt-table th,
 .proj-rv-reservations .rvr-gantt-table td {
   border: 1px solid #e2e8f0;
@@ -72,7 +146,6 @@
   text-align: center;
   white-space: nowrap;
 }
-
 .proj-rv-reservations .rvr-gantt-unit {
   position: sticky;
   left: 0;
@@ -82,34 +155,11 @@
   min-width: 165px;
   z-index: 2;
 }
-
-.proj-rv-reservations .rvr-gantt-confirmed {
-  background: #0d9488;
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.proj-rv-reservations .rvr-gantt-checked-out {
-  background: #1d4ed8;
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.proj-rv-reservations .rvr-gantt-prep {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.proj-rv-reservations .rvr-gantt-maintenance {
-  background: #fee2e2;
-  color: #b91c1c;
-  font-weight: 700;
-}
-
-.proj-rv-reservations .rvr-gantt-hold {
-  background: #e0e7ff;
-  color: #3730a3;
-}
+.proj-rv-reservations .rvr-gantt-confirmed { background: #0d9488; color: #ffffff; font-weight: 700; }
+.proj-rv-reservations .rvr-gantt-checked-out { background: #1d4ed8; color: #ffffff; font-weight: 700; }
+.proj-rv-reservations .rvr-gantt-prep { background: #fef3c7; color: #92400e; }
+.proj-rv-reservations .rvr-gantt-maintenance { background: #fee2e2; color: #b91c1c; font-weight: 700; }
+.proj-rv-reservations .rvr-gantt-hold { background: #e0e7ff; color: #3730a3; }
 
 .proj-rv-reservations .rvr-ops-table {
   width: 100%;
@@ -117,19 +167,64 @@
   font-size: 0.88rem;
   background: #ffffff;
 }
-
 .proj-rv-reservations .rvr-ops-table th,
 .proj-rv-reservations .rvr-ops-table td {
   border-bottom: 1px solid #e2e8f0;
   padding: 8px 10px;
   text-align: left;
 }
-
 .proj-rv-reservations .rvr-ops-panel {
   background: #ffffff;
   border: 1px solid var(--rvr-slate-border, #d7dee6);
   border-radius: 12px;
   padding: 18px;
+  min-width: 0;
+}
+
+@media (max-width: 1080px) {
+  .proj-rv-reservations .rvr-nav {
+    flex-wrap: wrap;
+  }
+  .proj-rv-reservations .rvr-mobile-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+  .proj-rv-reservations .rvr-nav-links {
+    display: none;
+    order: 3;
+    width: 100%;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+  }
+  .proj-rv-reservations .rvr-nav-links.is-open {
+    display: flex;
+  }
+  .proj-rv-reservations .rvr-nav-links .rvr-nav-link {
+    text-align: left;
+    padding: 8px 12px;
+  }
+  .proj-rv-reservations .rvr-nav-actions {
+    order: 4;
+    width: 100%;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 860px) {
+  .proj-rv-reservations .rvr-split-search,
+  .proj-rv-reservations .rvr-split-detail,
+  .proj-rv-reservations .rvr-split-booking {
+    grid-template-columns: 1fr;
+  }
+  .proj-rv-reservations .rvr-quote-widget {
+    position: static;
+  }
 }
 
 @media print {

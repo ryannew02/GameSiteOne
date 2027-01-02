@@ -42,6 +42,7 @@ export function SquareCardForm({
         gap: 12,
       }}
     >
+      <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Step 5: Payment (Square Sandbox)</h2>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <strong>Square Business Checkout (Sandbox Mock)</strong>
         <span className="rvr-tow-badge">No raw card numbers stored</span>

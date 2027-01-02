@@ -70,13 +70,13 @@ export function UnitCard45({
         </p>
 
         <div style={{ marginTop: 'auto', paddingTop: 8, borderTop: '1px solid #f1f5f9' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-            <strong style={{ fontSize: '1.05rem', color: 'var(--rvr-navy-900)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px 10px', marginBottom: 8 }}>
+            <strong style={{ fontSize: '1.05rem', color: 'var(--rvr-navy-900)', whiteSpace: 'nowrap' }}>
               {formatNightlyRate(unit.baseNightlyRateCents)}
             </strong>
             {estTripCents !== null && (
-              <span style={{ fontSize: '0.8rem', color: 'var(--rvr-teal-700)', fontWeight: 600 }}>
-                Est. {formatCents(estTripCents)} ({selectedNights}n base)
+              <span style={{ fontSize: '0.8rem', color: 'var(--rvr-teal-700)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                Est. {formatCents(estTripCents)} ({selectedNights}n)
               </span>
             )}
           </div>

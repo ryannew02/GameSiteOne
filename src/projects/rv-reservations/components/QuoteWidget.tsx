@@ -65,6 +65,7 @@ export function QuoteWidget({ unit }: { unit: FleetUnit }) {
 
   return (
     <aside
+      className="rvr-quote-widget"
       style={{
         background: '#fff',
         border: '1px solid var(--rvr-slate-border)',
@@ -75,6 +76,7 @@ export function QuoteWidget({ unit }: { unit: FleetUnit }) {
         flexDirection: 'column',
         gap: 12,
         alignSelf: 'start',
+        minWidth: 0,
       }}
     >
       <div>
@@ -84,14 +86,14 @@ export function QuoteWidget({ unit }: { unit: FleetUnit }) {
         <span style={{ color: 'var(--rvr-muted)' }}> / night base</span>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <div className="rvr-form-group" style={{ margin: 0 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
+        <div className="rvr-form-group" style={{ margin: 0, minWidth: 0 }}>
           <label htmlFor="qw-in">Check-In</label>
-          <input id="qw-in" type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
+          <input id="qw-in" className="rvr-control" type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} />
         </div>
-        <div className="rvr-form-group" style={{ margin: 0 }}>
+        <div className="rvr-form-group" style={{ margin: 0, minWidth: 0 }}>
           <label htmlFor="qw-out">Check-Out</label>
-          <input id="qw-out" type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
+          <input id="qw-out" className="rvr-control" type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} />
         </div>
       </div>
 
@@ -118,7 +120,7 @@ export function QuoteWidget({ unit }: { unit: FleetUnit }) {
       {mode === 'delivery' && (
         <div className="rvr-form-group" style={{ margin: 0 }}>
           <label htmlFor="qw-zone">Delivery Zone</label>
-          <select id="qw-zone" value={zoneId} onChange={(e) => setZoneId(e.target.value)}>
+          <select id="qw-zone" className="rvr-control" value={zoneId} onChange={(e) => setZoneId(e.target.value)}>
             {DELIVERY_ZONES.map((z) => (
               <option key={z.id} value={z.id}>
                 {z.name} {z.customQuoteRequired ? '(Custom)' : `(${formatCents(z.feeCents)})`}
@@ -136,7 +138,7 @@ export function QuoteWidget({ unit }: { unit: FleetUnit }) {
               <input type="checkbox" checked={addonIds.includes(addon.id)} onChange={() => toggleAddon(addon.id)} />
               {addon.name}
             </span>
-            <span>{formatCents(addon.priceCents)}</span>
+            <span style={{ whiteSpace: 'nowrap' }}>{formatCents(addon.priceCents)}</span>
           </label>
         ))}
       </div>
@@ -154,12 +156,12 @@ export function QuoteWidget({ unit }: { unit: FleetUnit }) {
 
       <div style={{ borderTop: '1px solid var(--rvr-slate-border)', paddingTop: 10, fontSize: '0.86rem' }}>
         {quote.lineItems.map((item) => (
-          <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 0' }}>
+          <div key={item.id} className="rvr-line-row">
             <span>{item.label}</span>
             <span>{formatCents(item.amountCents)}</span>
           </div>
         ))}
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, marginTop: 6, fontSize: '1rem' }}>
+        <div className="rvr-line-row" style={{ fontWeight: 800, marginTop: 6, fontSize: '1rem' }}>
           <span>Total Estimate</span>
           <span>{formatCents(quote.totalCents)}</span>
         </div>
